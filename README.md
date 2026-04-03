@@ -4,6 +4,8 @@
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Tests](https://img.shields.io/badge/tests-120%20passed-brightgreen.svg)]()
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
 ---
 
@@ -16,6 +18,172 @@ DockerPulse follows a **Scan → Enrich → Heal** loop:
 3. **Serve** — exposes the same tools as an [MCP server](https://modelcontextprotocol.io/) so Claude Desktop or any MCP client can call them.
 
 Everything runs on your machine. No telemetry, no API keys, no data leaves your network.
+
+---
+
+## Recipes
+
+> Copy-paste any of these and you're done.
+
+### 🔍 Audit an image before shipping
+
+```bash
+dockerpulse scan python:3.8-slim
+```
+```
+ Image: python:3.8-slim   Vulnerabilities: 233
+──────────────────────────────────────────────────────────────────────
+ CVE               Severity   Package        Installed   Fixed
+ CVE-2023-45853    CRITICAL   zlib1g         1:1.2.13    1:1.2.13-1+b1
+ CVE-2024-0727     HIGH       libssl3        3.0.11      3.0.13-1
+ ...
+──────────────────────────────────────────────────────────────────────
+ CRITICAL: 3   HIGH: 36   MEDIUM: 98   LOW: 96
+```
+
+---
+
+### 🎯 Focus only on what you can actually fix
+
+```bash
+dockerpulse scan python:3.8-slim --severity critical,high
+```
+
+Only CRITICAL and HIGH rows are shown — same scan, filtered table.
+
+---
+
+### 🤖 Stream a remediation plan from your local LLM
+
+```bash
+dockerpulse heal python:3.8-slim
+```
+```
+Scanning python:3.8-slim...
+Sending 233 vulnerabilities to LLM...
+
+## Remediation Plan
+
+### 1. Update base image
+Switch from python:3.8-slim to python:3.12-slim. This alone resolves
+the majority of CRITICAL findings as most originate in glibc / openssl
+bundled in the Debian Bullseye layer...
+```
+
+---
+
+### ⚡ Skip noise — only CVEs with a patch available
+
+```bash
+dockerpulse heal python:3.8-slim --severity critical,high --fix-only
+```
+```
+39 of 233 match filters (CRITICAL,HIGH + has fix)
+Sending 39 vulnerabilities to LLM...
+```
+
+---
+
+### 🐳 Generate a hardened Dockerfile (ready to build)
+
+```bash
+dockerpulse heal python:3.8-slim \
+  --severity critical,high \
+  --fix-only \
+  --output dockerfile \
+  --save Dockerfile.hardened
+```
+```dockerfile
+FROM python:3.8-slim
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libexpat1=2.5.0-1+deb12u2 \
+    libgnutls30=3.7.9-2+deb12u5 \
+    libssl3=3.0.13-1 \
+    zlib1g=1:1.2.13-1+b1 \
+    && rm -rf /var/lib/apt/lists/*
+USER nobody
+```
+`Dockerfile.hardened` written — ready to `docker build`.
+
+---
+
+### 🔧 Generate shell patch commands instead
+
+```bash
+dockerpulse heal python:3.8-slim --output commands --fix-only
+```
+```bash
+# apt (Debian/Ubuntu)
+apt-get update && apt-get install -y \
+  libexpat1=2.5.0-1+deb12u2 \
+  libssl3=3.0.13-1 \
+  zlib1g=1:1.2.13-1+b1
+
+# Restart affected services after patching
+systemctl restart openssl-services
+```
+
+---
+
+### 🏥 Diagnose your local setup in one command
+
+```bash
+dockerpulse doctor
+```
+```
+✅ trivy    Trivy (version 0.64.1) at /usr/local/bin/trivy
+✅ ollama   running at http://localhost:11434
+   Models:  deepseek-coder:6.7b, llama3:latest
+```
+
+---
+
+### 🧠 Swap the model on the fly
+
+```bash
+dockerpulse heal nginx:latest --model llama3:latest
+dockerpulse heal nginx:latest --model codellama:13b
+```
+
+Any model available in `ollama list` works.
+
+---
+
+### 🔌 Use it from Claude Desktop (MCP)
+
+```bash
+dockerpulse serve
+```
+
+Add to `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "dockerpulse": {
+      "command": "dockerpulse",
+      "args": ["serve"]
+    }
+  }
+}
+```
+
+Then just ask Claude: _"Scan nginx:latest for vulnerabilities"_ — no terminal needed.
+
+---
+
+### 🛠️ Handy make targets
+
+```bash
+make doctor                  # check dependencies
+make scan                    # scan IMAGE (default: python:3.8-slim)
+make scan IMAGE=nginx:latest SEVERITY=critical
+make heal                    # streaming plan
+make heal-dockerfile         # generate Dockerfile.hardened
+make heal-commands           # generate shell patch script
+make test                    # run all 120 unit tests
+make ci                      # lint + type check + tests in one shot
+```
 
 ---
 

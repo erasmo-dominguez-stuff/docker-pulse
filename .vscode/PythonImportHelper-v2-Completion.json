@@ -18,6 +18,30 @@
         "documentation": {}
     },
     {
+        "label": "Path",
+        "importPath": "pathlib",
+        "description": "pathlib",
+        "isExtraImport": true,
+        "detail": "pathlib",
+        "documentation": {}
+    },
+    {
+        "label": "Path",
+        "importPath": "pathlib",
+        "description": "pathlib",
+        "isExtraImport": true,
+        "detail": "pathlib",
+        "documentation": {}
+    },
+    {
+        "label": "Path",
+        "importPath": "pathlib",
+        "description": "pathlib",
+        "isExtraImport": true,
+        "detail": "pathlib",
+        "documentation": {}
+    },
+    {
         "label": "typer",
         "kind": 6,
         "isExtraImport": true,
@@ -147,7 +171,31 @@
         "documentation": {}
     },
     {
+        "label": "Vulnerability",
+        "importPath": "src.schema.vulnerability",
+        "description": "src.schema.vulnerability",
+        "isExtraImport": true,
+        "detail": "src.schema.vulnerability",
+        "documentation": {}
+    },
+    {
+        "label": "Vulnerability",
+        "importPath": "src.schema.vulnerability",
+        "description": "src.schema.vulnerability",
+        "isExtraImport": true,
+        "detail": "src.schema.vulnerability",
+        "documentation": {}
+    },
+    {
         "label": "ScanResult",
+        "importPath": "src.schema.vulnerability",
+        "description": "src.schema.vulnerability",
+        "isExtraImport": true,
+        "detail": "src.schema.vulnerability",
+        "documentation": {}
+    },
+    {
+        "label": "Vulnerability",
         "importPath": "src.schema.vulnerability",
         "description": "src.schema.vulnerability",
         "isExtraImport": true,
@@ -208,6 +256,14 @@
         "description": "src.schema.vulnerability",
         "isExtraImport": true,
         "detail": "src.schema.vulnerability",
+        "documentation": {}
+    },
+    {
+        "label": "filter_vulnerabilities",
+        "importPath": "src.utils.filter",
+        "description": "src.utils.filter",
+        "isExtraImport": true,
+        "detail": "src.utils.filter",
         "documentation": {}
     },
     {
@@ -276,6 +332,15 @@
         "documentation": {}
     },
     {
+        "label": "openai",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "openai",
+        "description": "openai",
+        "detail": "openai",
+        "documentation": {}
+    },
+    {
         "label": "OpenAI",
         "importPath": "openai",
         "description": "openai",
@@ -314,22 +379,6 @@
         "description": "functools",
         "isExtraImport": true,
         "detail": "functools",
-        "documentation": {}
-    },
-    {
-        "label": "Path",
-        "importPath": "pathlib",
-        "description": "pathlib",
-        "isExtraImport": true,
-        "detail": "pathlib",
-        "documentation": {}
-    },
-    {
-        "label": "Path",
-        "importPath": "pathlib",
-        "description": "pathlib",
-        "isExtraImport": true,
-        "detail": "pathlib",
         "documentation": {}
     },
     {
@@ -410,7 +459,7 @@
         "kind": 2,
         "importPath": "src.cli.main",
         "description": "src.cli.main",
-        "peekOfCode": "def scan(\n    image: str = typer.Argument(..., help=\"Docker image name (e.g. nginx:latest)\"),\n):\n    \"\"\"Scan an image for CVEs with Trivy and display a summary table.\"\"\"\n    from src.core.orchestrator import run_scan\n    with console.status(f\"[bold cyan]Scanning {image} with Trivy...[/]\"):\n        try:\n            result = run_scan(image)\n        except RuntimeError as e:\n            console.print(f\"[bold red]Error:[/] {e}\")",
+        "peekOfCode": "def scan(\n    image: str = typer.Argument(..., help=\"Docker image name (e.g. nginx:latest)\"),\n    severity: str | None = typer.Option(\n        None,\n        \"--severity\",\n        \"-s\",\n        help=\"Show only these severity levels, comma-separated (e.g. critical,high).\",\n    ),\n):\n    \"\"\"Scan an image for CVEs with Trivy and display a summary table.\"\"\"",
         "detail": "src.cli.main",
         "documentation": {}
     },
@@ -419,7 +468,7 @@
         "kind": 2,
         "importPath": "src.cli.main",
         "description": "src.cli.main",
-        "peekOfCode": "def heal(\n    image: str = typer.Argument(..., help=\"Docker image to scan and get a remediation plan for\"),\n    model: str = typer.Option(\"deepseek-coder:6.7b\", \"--model\", \"-m\", help=\"Ollama model to use\"),\n):\n    \"\"\"Scan an image and stream an AI-powered remediation plan via Ollama.\n    This command analyses the vulnerabilities found and generates a remediation\n    plan (Dockerfile changes, package upgrades). It does NOT modify your image.\n    \"\"\"\n    from src.core.orchestrator import run_heal_stream, run_scan\n    from src.providers.ollama import OllamaProvider",
+        "peekOfCode": "def heal(\n    image: str = typer.Argument(..., help=\"Docker image to scan and remediate\"),\n    model: str = typer.Option(\"deepseek-coder:6.7b\", \"--model\", \"-m\", help=\"Ollama model to use\"),\n    severity: str | None = typer.Option(\n        None,\n        \"--severity\",\n        \"-s\",\n        help=\"Only remediate these severity levels, comma-separated (e.g. critical,high).\",\n    ),\n    fix_only: bool = typer.Option(",
         "detail": "src.cli.main",
         "documentation": {}
     },
@@ -446,7 +495,7 @@
         "kind": 5,
         "importPath": "src.cli.main",
         "description": "src.cli.main",
-        "peekOfCode": "app = typer.Typer(help=\"DockerPulse: AI-powered Container SRE\", no_args_is_help=True)\nconsole = Console()\n_SEVERITY_COLOR = {\n    \"critical\": \"bold red\",\n    \"high\": \"red\",\n    \"medium\": \"yellow\",\n    \"low\": \"green\",\n    \"unknown\": \"dim\",\n}\n@app.command()",
+        "peekOfCode": "app = typer.Typer(help=\"DockerPulse: AI-powered Container SRE\", no_args_is_help=True)\nconsole = Console()\n_SEVERITY_COLOR = {\n    \"critical\": \"bold red\",\n    \"high\": \"red\",\n    \"medium\": \"yellow\",\n    \"low\": \"green\",\n    \"unknown\": \"dim\",\n}\n_SEVERITY_ORDER = [\"critical\", \"high\", \"medium\", \"low\", \"unknown\"]",
         "detail": "src.cli.main",
         "documentation": {}
     },
@@ -455,7 +504,7 @@
         "kind": 5,
         "importPath": "src.cli.main",
         "description": "src.cli.main",
-        "peekOfCode": "console = Console()\n_SEVERITY_COLOR = {\n    \"critical\": \"bold red\",\n    \"high\": \"red\",\n    \"medium\": \"yellow\",\n    \"low\": \"green\",\n    \"unknown\": \"dim\",\n}\n@app.command()\ndef scan(",
+        "peekOfCode": "console = Console()\n_SEVERITY_COLOR = {\n    \"critical\": \"bold red\",\n    \"high\": \"red\",\n    \"medium\": \"yellow\",\n    \"low\": \"green\",\n    \"unknown\": \"dim\",\n}\n_SEVERITY_ORDER = [\"critical\", \"high\", \"medium\", \"low\", \"unknown\"]\ndef _parse_severities(severity: str | None) -> list[str] | None:",
         "detail": "src.cli.main",
         "documentation": {}
     },
@@ -464,7 +513,16 @@
         "kind": 5,
         "importPath": "src.cli.main",
         "description": "src.cli.main",
-        "peekOfCode": "_SEVERITY_COLOR = {\n    \"critical\": \"bold red\",\n    \"high\": \"red\",\n    \"medium\": \"yellow\",\n    \"low\": \"green\",\n    \"unknown\": \"dim\",\n}\n@app.command()\ndef scan(\n    image: str = typer.Argument(..., help=\"Docker image name (e.g. nginx:latest)\"),",
+        "peekOfCode": "_SEVERITY_COLOR = {\n    \"critical\": \"bold red\",\n    \"high\": \"red\",\n    \"medium\": \"yellow\",\n    \"low\": \"green\",\n    \"unknown\": \"dim\",\n}\n_SEVERITY_ORDER = [\"critical\", \"high\", \"medium\", \"low\", \"unknown\"]\ndef _parse_severities(severity: str | None) -> list[str] | None:\n    \"\"\"Return a normalised list of severity strings, or None if unset.\"\"\"",
+        "detail": "src.cli.main",
+        "documentation": {}
+    },
+    {
+        "label": "_SEVERITY_ORDER",
+        "kind": 5,
+        "importPath": "src.cli.main",
+        "description": "src.cli.main",
+        "peekOfCode": "_SEVERITY_ORDER = [\"critical\", \"high\", \"medium\", \"low\", \"unknown\"]\ndef _parse_severities(severity: str | None) -> list[str] | None:\n    \"\"\"Return a normalised list of severity strings, or None if unset.\"\"\"\n    if not severity:\n        return None\n    return [s.strip().lower() for s in severity.split(\",\") if s.strip()]\n@app.command()\ndef scan(\n    image: str = typer.Argument(..., help=\"Docker image name (e.g. nginx:latest)\"),\n    severity: str | None = typer.Option(",
         "detail": "src.cli.main",
         "documentation": {}
     },
@@ -473,7 +531,7 @@
         "kind": 2,
         "importPath": "src.core.orchestrator",
         "description": "src.core.orchestrator",
-        "peekOfCode": "def run_scan(target: str) -> ScanResult:\n    raw = run_trivy_scan(target)\n    return parse_trivy_json(raw, target)\ndef _build_heal_prompt(scan_result: ScanResult) -> str | None:\n    \"\"\"Build the user prompt for the LLM. Returns None if there are no vulnerabilities.\"\"\"\n    if not scan_result.vulnerabilities:\n        return None\n    top_vulns = scan_result.vulnerabilities[:20]\n    vulns_summary = \"\\n\".join(\n        f\"- {v.id} | {v.package} {v.current_version} \"",
+        "peekOfCode": "def run_scan(target: str) -> ScanResult:\n    raw = run_trivy_scan(target)\n    return parse_trivy_json(raw, target)\ndef _build_heal_prompt(target: str, vulns: list[Vulnerability]) -> str:\n    \"\"\"Build the user prompt from a pre-filtered vulnerability list.\"\"\"\n    top_vulns = vulns[:20]\n    vulns_summary = \"\\n\".join(\n        f\"- {v.id} | {v.package} {v.current_version} \"\n        f\"→ fix: {v.fixed_in or 'N/A'} | {v.severity.upper()}\"\n        for v in top_vulns",
         "detail": "src.core.orchestrator",
         "documentation": {}
     },
@@ -482,7 +540,7 @@
         "kind": 2,
         "importPath": "src.core.orchestrator",
         "description": "src.core.orchestrator",
-        "peekOfCode": "def run_heal(scan_result: ScanResult, provider: AIProvider) -> str:\n    \"\"\"Generate a remediation plan (blocking). Used by MCP server.\"\"\"\n    prompt = _build_heal_prompt(scan_result)\n    if prompt is None:\n        return \"No vulnerabilities found. Image is clean.\"\n    return provider.complete(load_prompt(\"heal_system\"), prompt)\ndef run_heal_stream(scan_result: ScanResult, provider: AIProvider) -> Iterator[str]:\n    \"\"\"Generate a remediation plan (streaming). Used by CLI.\"\"\"\n    prompt = _build_heal_prompt(scan_result)\n    if prompt is None:",
+        "peekOfCode": "def run_heal(\n    scan_result: ScanResult,\n    provider: AIProvider,\n    severities: list[str] | None = None,\n    fix_only: bool = False,\n    output_format: str = \"plan\",\n) -> str:\n    \"\"\"Generate a remediation plan (blocking). Used by MCP server.\"\"\"\n    vulns = filter_vulnerabilities(scan_result.vulnerabilities, severities, fix_only)\n    if not vulns:",
         "detail": "src.core.orchestrator",
         "documentation": {}
     },
@@ -491,7 +549,16 @@
         "kind": 2,
         "importPath": "src.core.orchestrator",
         "description": "src.core.orchestrator",
-        "peekOfCode": "def run_heal_stream(scan_result: ScanResult, provider: AIProvider) -> Iterator[str]:\n    \"\"\"Generate a remediation plan (streaming). Used by CLI.\"\"\"\n    prompt = _build_heal_prompt(scan_result)\n    if prompt is None:\n        yield \"No vulnerabilities found. Image is clean.\"\n        return\n    yield from provider.stream_complete(load_prompt(\"heal_system\"), prompt)",
+        "peekOfCode": "def run_heal_stream(\n    scan_result: ScanResult,\n    provider: AIProvider,\n    severities: list[str] | None = None,\n    fix_only: bool = False,\n    output_format: str = \"plan\",\n) -> Iterator[str]:\n    \"\"\"Generate a remediation plan (streaming). Used by CLI.\"\"\"\n    vulns = filter_vulnerabilities(scan_result.vulnerabilities, severities, fix_only)\n    if not vulns:",
+        "detail": "src.core.orchestrator",
+        "documentation": {}
+    },
+    {
+        "label": "_NO_VULNS_MSG",
+        "kind": 5,
+        "importPath": "src.core.orchestrator",
+        "description": "src.core.orchestrator",
+        "peekOfCode": "_NO_VULNS_MSG = \"No vulnerabilities found matching the given filters. Image is clean.\"\ndef run_scan(target: str) -> ScanResult:\n    raw = run_trivy_scan(target)\n    return parse_trivy_json(raw, target)\ndef _build_heal_prompt(target: str, vulns: list[Vulnerability]) -> str:\n    \"\"\"Build the user prompt from a pre-filtered vulnerability list.\"\"\"\n    top_vulns = vulns[:20]\n    vulns_summary = \"\\n\".join(\n        f\"- {v.id} | {v.package} {v.current_version} \"\n        f\"→ fix: {v.fixed_in or 'N/A'} | {v.severity.upper()}\"",
         "detail": "src.core.orchestrator",
         "documentation": {}
     },
@@ -545,7 +612,7 @@
         "kind": 6,
         "importPath": "src.providers.ollama",
         "description": "src.providers.ollama",
-        "peekOfCode": "class OllamaProvider(AIProvider):\n    def __init__(\n        self,\n        model: str = \"deepseek-coder:6.7b\",\n        base_url: str | None = None,\n    ) -> None:\n        resolved_url = base_url or os.getenv(\"OLLAMA_BASE_URL\", \"http://localhost:11434/v1\")\n        self._client = OpenAI(api_key=\"ollama\", base_url=resolved_url)\n        self.model = model\n    def complete(self, system_prompt: str, user_prompt: str) -> str:",
+        "peekOfCode": "class OllamaProvider(AIProvider):\n    def __init__(\n        self,\n        model: str = \"deepseek-coder:6.7b\",\n        base_url: str | None = None,\n    ) -> None:\n        self._base_url = base_url or os.getenv(\"OLLAMA_BASE_URL\", \"http://localhost:11434/v1\")\n        self._client = OpenAI(api_key=\"ollama\", base_url=self._base_url)\n        self.model = model\n    def _host(self) -> str:",
         "detail": "src.providers.ollama",
         "documentation": {}
     },
@@ -565,6 +632,24 @@
         "description": "src.schema.vulnerability",
         "peekOfCode": "class ScanResult(BaseModel):\n    target: str\n    scanner: str\n    vulnerabilities: list[Vulnerability]",
         "detail": "src.schema.vulnerability",
+        "documentation": {}
+    },
+    {
+        "label": "filter_vulnerabilities",
+        "kind": 2,
+        "importPath": "src.utils.filter",
+        "description": "src.utils.filter",
+        "peekOfCode": "def filter_vulnerabilities(\n    vulnerabilities: list[Vulnerability],\n    severities: list[str] | None = None,\n    fix_only: bool = False,\n) -> list[Vulnerability]:\n    \"\"\"Return a filtered copy of *vulnerabilities*.\n    Args:\n        vulnerabilities: Full list to filter.\n        severities: If provided, keep only entries whose severity (lowercase)\n            is in this list.  ``None`` means no severity filter.",
+        "detail": "src.utils.filter",
+        "documentation": {}
+    },
+    {
+        "label": "_SEVERITY_ORDER",
+        "kind": 5,
+        "importPath": "src.utils.filter",
+        "description": "src.utils.filter",
+        "peekOfCode": "_SEVERITY_ORDER = [\"critical\", \"high\", \"medium\", \"low\", \"unknown\"]\ndef filter_vulnerabilities(\n    vulnerabilities: list[Vulnerability],\n    severities: list[str] | None = None,\n    fix_only: bool = False,\n) -> list[Vulnerability]:\n    \"\"\"Return a filtered copy of *vulnerabilities*.\n    Args:\n        vulnerabilities: Full list to filter.\n        severities: If provided, keep only entries whose severity (lowercase)",
+        "detail": "src.utils.filter",
         "documentation": {}
     },
     {
@@ -592,6 +677,42 @@
         "description": "src.utils.prompts",
         "peekOfCode": "_BUILTIN_PROMPTS_DIR = Path(__file__).parent.parent / \"prompts\"\ndef _prompts_dir() -> Path:\n    custom = os.getenv(\"DOCKERPULSE_PROMPTS_DIR\")\n    return Path(custom) if custom else _BUILTIN_PROMPTS_DIR\n@lru_cache(maxsize=None)\ndef load_prompt(name: str) -> str:\n    \"\"\"Return the contents of ``<prompts_dir>/<name>.md``.\n    Results are cached so disk reads happen only once per process.\n    Raises ``FileNotFoundError`` with a helpful message if the file is missing.\n    \"\"\"",
         "detail": "src.utils.prompts",
+        "documentation": {}
+    },
+    {
+        "label": "TestNoFilter",
+        "kind": 6,
+        "importPath": "tests.unit.test_filter",
+        "description": "tests.unit.test_filter",
+        "peekOfCode": "class TestNoFilter:\n    \"\"\"With default arguments the function is a no-op.\"\"\"\n    def test_returns_all_when_no_filter(self) -> None:\n        from src.utils.filter import filter_vulnerabilities\n        vulns = [_vuln(\"CVE-1\", \"high\"), _vuln(\"CVE-2\", \"critical\")]\n        assert filter_vulnerabilities(vulns) == vulns\n    def test_returns_new_list_not_same_reference(self) -> None:\n        from src.utils.filter import filter_vulnerabilities\n        vulns = [_vuln()]\n        result = filter_vulnerabilities(vulns)",
+        "detail": "tests.unit.test_filter",
+        "documentation": {}
+    },
+    {
+        "label": "TestSeverityFilter",
+        "kind": 6,
+        "importPath": "tests.unit.test_filter",
+        "description": "tests.unit.test_filter",
+        "peekOfCode": "class TestSeverityFilter:\n    \"\"\"Severity filtering keeps only matching rows.\"\"\"\n    def test_single_severity_keeps_matching(self) -> None:\n        from src.utils.filter import filter_vulnerabilities\n        vulns = [_vuln(\"CVE-1\", \"critical\"), _vuln(\"CVE-2\", \"high\"), _vuln(\"CVE-3\", \"low\")]\n        result = filter_vulnerabilities(vulns, severities=[\"critical\"])\n        assert len(result) == 1\n        assert result[0].id == \"CVE-1\"\n    def test_multiple_severities_keep_all_matching(self) -> None:\n        from src.utils.filter import filter_vulnerabilities",
+        "detail": "tests.unit.test_filter",
+        "documentation": {}
+    },
+    {
+        "label": "TestFixOnlyFilter",
+        "kind": 6,
+        "importPath": "tests.unit.test_filter",
+        "description": "tests.unit.test_filter",
+        "peekOfCode": "class TestFixOnlyFilter:\n    \"\"\"fix_only=True removes vulnerabilities without a known fix.\"\"\"\n    def test_removes_entries_with_no_fix(self) -> None:\n        from src.utils.filter import filter_vulnerabilities\n        vulns = [_vuln(\"CVE-1\", fixed_in=\"1.0.1\"), _vuln(\"CVE-2\", fixed_in=None)]\n        result = filter_vulnerabilities(vulns, fix_only=True)\n        assert len(result) == 1\n        assert result[0].id == \"CVE-1\"\n    def test_keeps_entries_with_a_fix(self) -> None:\n        from src.utils.filter import filter_vulnerabilities",
+        "detail": "tests.unit.test_filter",
+        "documentation": {}
+    },
+    {
+        "label": "TestCombinedFilters",
+        "kind": 6,
+        "importPath": "tests.unit.test_filter",
+        "description": "tests.unit.test_filter",
+        "peekOfCode": "class TestCombinedFilters:\n    \"\"\"Severity and fix_only can be combined.\"\"\"\n    def test_severity_and_fix_only_both_applied(self) -> None:\n        from src.utils.filter import filter_vulnerabilities\n        vulns = [\n            _vuln(\"CVE-1\", \"critical\", fixed_in=\"1.1\"),   # passes both\n            _vuln(\"CVE-2\", \"critical\", fixed_in=None),    # fails fix_only\n            _vuln(\"CVE-3\", \"high\",     fixed_in=\"2.0\"),   # fails severity\n            _vuln(\"CVE-4\", \"high\",     fixed_in=None),    # fails both\n        ]",
+        "detail": "tests.unit.test_filter",
         "documentation": {}
     },
     {
@@ -667,6 +788,15 @@
         "documentation": {}
     },
     {
+        "label": "TestErrorHandling",
+        "kind": 6,
+        "importPath": "tests.unit.test_ollama_provider",
+        "description": "tests.unit.test_ollama_provider",
+        "peekOfCode": "class TestErrorHandling:\n    \"\"\"APIConnectionError and NotFoundError are wrapped as RuntimeError.\"\"\"\n    def _make_provider(self, mock_client: MagicMock):\n        with patch(\"src.providers.ollama.OpenAI\", return_value=mock_client):\n            from src.providers.ollama import OllamaProvider\n            return OllamaProvider(model=\"mymodel\")\n    def test_complete_wraps_connection_error(self) -> None:\n        import openai\n        import pytest\n        client = _make_mock_client()",
+        "detail": "tests.unit.test_ollama_provider",
+        "documentation": {}
+    },
+    {
         "label": "TestRunScan",
         "kind": 6,
         "importPath": "tests.unit.test_orchestrator",
@@ -690,6 +820,24 @@
         "importPath": "tests.unit.test_orchestrator",
         "description": "tests.unit.test_orchestrator",
         "peekOfCode": "class TestRunHealStream:\n    \"\"\"run_heal_stream delegates to provider.stream_complete and yields chunks.\"\"\"\n    def test_yields_chunks_from_provider(self) -> None:\n        from src.core.orchestrator import run_heal_stream\n        scan = _make_scan()\n        provider = MagicMock()\n        provider.stream_complete.return_value = iter([\"Hello\", \" world\", \"!\"])\n        with patch(\"src.core.orchestrator.load_prompt\", return_value=\"sys\"):\n            chunks = list(run_heal_stream(scan, provider))\n        assert chunks == [\"Hello\", \" world\", \"!\"]",
+        "detail": "tests.unit.test_orchestrator",
+        "documentation": {}
+    },
+    {
+        "label": "TestRunHealFiltering",
+        "kind": 6,
+        "importPath": "tests.unit.test_orchestrator",
+        "description": "tests.unit.test_orchestrator",
+        "peekOfCode": "class TestRunHealFiltering:\n    \"\"\"run_heal respects severity and fix_only filters.\"\"\"\n    def test_severity_filter_limits_vulns_sent_to_llm(self) -> None:\n        from src.core.orchestrator import run_heal\n        scan = _make_mixed_scan()\n        provider = MagicMock()\n        provider.complete.return_value = \"plan\"\n        with patch(\"src.core.orchestrator.load_prompt\", return_value=\"sys\"):\n            run_heal(scan, provider, severities=[\"critical\"])\n        user_arg = provider.complete.call_args[0][1]",
+        "detail": "tests.unit.test_orchestrator",
+        "documentation": {}
+    },
+    {
+        "label": "TestRunHealStreamFiltering",
+        "kind": 6,
+        "importPath": "tests.unit.test_orchestrator",
+        "description": "tests.unit.test_orchestrator",
+        "peekOfCode": "class TestRunHealStreamFiltering:\n    \"\"\"run_heal_stream also respects severity and fix_only filters.\"\"\"\n    def test_severity_filter_applied_before_streaming(self) -> None:\n        from src.core.orchestrator import run_heal_stream\n        scan = _make_mixed_scan()\n        provider = MagicMock()\n        provider.stream_complete.return_value = iter([\"token\"])\n        with patch(\"src.core.orchestrator.load_prompt\", return_value=\"sys\"):\n            list(run_heal_stream(scan, provider, severities=[\"critical\"]))\n        user_arg = provider.stream_complete.call_args[0][1]",
         "detail": "tests.unit.test_orchestrator",
         "documentation": {}
     },
