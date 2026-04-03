@@ -91,6 +91,30 @@
         "documentation": {}
     },
     {
+        "label": "_run_native",
+        "importPath": "src.core.trivy",
+        "description": "src.core.trivy",
+        "isExtraImport": true,
+        "detail": "src.core.trivy",
+        "documentation": {}
+    },
+    {
+        "label": "_run_via_docker",
+        "importPath": "src.core.trivy",
+        "description": "src.core.trivy",
+        "isExtraImport": true,
+        "detail": "src.core.trivy",
+        "documentation": {}
+    },
+    {
+        "label": "run_trivy_scan",
+        "importPath": "src.core.trivy",
+        "description": "src.core.trivy",
+        "isExtraImport": true,
+        "detail": "src.core.trivy",
+        "documentation": {}
+    },
+    {
         "label": "AIProvider",
         "importPath": "src.providers.base",
         "description": "src.providers.base",
@@ -116,6 +140,38 @@
     },
     {
         "label": "ScanResult",
+        "importPath": "src.schema.vulnerability",
+        "description": "src.schema.vulnerability",
+        "isExtraImport": true,
+        "detail": "src.schema.vulnerability",
+        "documentation": {}
+    },
+    {
+        "label": "ScanResult",
+        "importPath": "src.schema.vulnerability",
+        "description": "src.schema.vulnerability",
+        "isExtraImport": true,
+        "detail": "src.schema.vulnerability",
+        "documentation": {}
+    },
+    {
+        "label": "Vulnerability",
+        "importPath": "src.schema.vulnerability",
+        "description": "src.schema.vulnerability",
+        "isExtraImport": true,
+        "detail": "src.schema.vulnerability",
+        "documentation": {}
+    },
+    {
+        "label": "ScanResult",
+        "importPath": "src.schema.vulnerability",
+        "description": "src.schema.vulnerability",
+        "isExtraImport": true,
+        "detail": "src.schema.vulnerability",
+        "documentation": {}
+    },
+    {
+        "label": "Vulnerability",
         "importPath": "src.schema.vulnerability",
         "description": "src.schema.vulnerability",
         "isExtraImport": true,
@@ -266,6 +322,78 @@
         "description": "pathlib",
         "isExtraImport": true,
         "detail": "pathlib",
+        "documentation": {}
+    },
+    {
+        "label": "Path",
+        "importPath": "pathlib",
+        "description": "pathlib",
+        "isExtraImport": true,
+        "detail": "pathlib",
+        "documentation": {}
+    },
+    {
+        "label": "MagicMock",
+        "importPath": "unittest.mock",
+        "description": "unittest.mock",
+        "isExtraImport": true,
+        "detail": "unittest.mock",
+        "documentation": {}
+    },
+    {
+        "label": "patch",
+        "importPath": "unittest.mock",
+        "description": "unittest.mock",
+        "isExtraImport": true,
+        "detail": "unittest.mock",
+        "documentation": {}
+    },
+    {
+        "label": "MagicMock",
+        "importPath": "unittest.mock",
+        "description": "unittest.mock",
+        "isExtraImport": true,
+        "detail": "unittest.mock",
+        "documentation": {}
+    },
+    {
+        "label": "patch",
+        "importPath": "unittest.mock",
+        "description": "unittest.mock",
+        "isExtraImport": true,
+        "detail": "unittest.mock",
+        "documentation": {}
+    },
+    {
+        "label": "MagicMock",
+        "importPath": "unittest.mock",
+        "description": "unittest.mock",
+        "isExtraImport": true,
+        "detail": "unittest.mock",
+        "documentation": {}
+    },
+    {
+        "label": "patch",
+        "importPath": "unittest.mock",
+        "description": "unittest.mock",
+        "isExtraImport": true,
+        "detail": "unittest.mock",
+        "documentation": {}
+    },
+    {
+        "label": "MagicMock",
+        "importPath": "unittest.mock",
+        "description": "unittest.mock",
+        "isExtraImport": true,
+        "detail": "unittest.mock",
+        "documentation": {}
+    },
+    {
+        "label": "patch",
+        "importPath": "unittest.mock",
+        "description": "unittest.mock",
+        "isExtraImport": true,
+        "detail": "unittest.mock",
         "documentation": {}
     },
     {
@@ -467,6 +595,114 @@
         "documentation": {}
     },
     {
+        "label": "TestTrivyScanTool",
+        "kind": 6,
+        "importPath": "tests.unit.test_mcp_server",
+        "description": "tests.unit.test_mcp_server",
+        "peekOfCode": "class TestTrivyScanTool:\n    \"\"\"trivy_scan returns structured vulnerability data as a dict.\"\"\"\n    def test_returns_a_dict(self) -> None:\n        from src.mcp.server import trivy_scan\n        with (\n            patch(\"src.mcp.server.run_trivy_scan\", return_value=_FAKE_TRIVY_JSON),\n            patch(\"src.mcp.server.parse_trivy_json\", return_value=_EMPTY_SCAN),\n        ):\n            result = trivy_scan(\"nginx:latest\")\n        assert isinstance(result, dict)",
+        "detail": "tests.unit.test_mcp_server",
+        "documentation": {}
+    },
+    {
+        "label": "TestGetImageHistoryTool",
+        "kind": 6,
+        "importPath": "tests.unit.test_mcp_server",
+        "description": "tests.unit.test_mcp_server",
+        "peekOfCode": "class TestGetImageHistoryTool:\n    \"\"\"get_image_history returns Docker layer history as a string.\"\"\"\n    def test_returns_stdout_on_success(self) -> None:\n        from src.mcp.server import get_image_history\n        proc = MagicMock(returncode=0, stdout=\"IMAGE LAYER HISTORY\\n...\", stderr=\"\")\n        with patch(\"src.mcp.server.subprocess.run\", return_value=proc):\n            result = get_image_history(\"nginx:latest\")\n        assert result == \"IMAGE LAYER HISTORY\\n...\"\n    def test_raises_runtime_error_on_docker_failure(self) -> None:\n        from src.mcp.server import get_image_history",
+        "detail": "tests.unit.test_mcp_server",
+        "documentation": {}
+    },
+    {
+        "label": "_FAKE_TRIVY_JSON",
+        "kind": 5,
+        "importPath": "tests.unit.test_mcp_server",
+        "description": "tests.unit.test_mcp_server",
+        "peekOfCode": "_FAKE_TRIVY_JSON = '{\"Results\": []}'\n_EMPTY_SCAN = ScanResult(target=\"nginx:latest\", scanner=\"trivy\", vulnerabilities=[])\n_SCAN_WITH_VULN = ScanResult(\n    target=\"python:3.8-slim\",\n    scanner=\"trivy\",\n    vulnerabilities=[\n        Vulnerability(\n            id=\"CVE-2024-1234\",\n            package=\"openssl\",\n            current_version=\"1.1.1\",",
+        "detail": "tests.unit.test_mcp_server",
+        "documentation": {}
+    },
+    {
+        "label": "_EMPTY_SCAN",
+        "kind": 5,
+        "importPath": "tests.unit.test_mcp_server",
+        "description": "tests.unit.test_mcp_server",
+        "peekOfCode": "_EMPTY_SCAN = ScanResult(target=\"nginx:latest\", scanner=\"trivy\", vulnerabilities=[])\n_SCAN_WITH_VULN = ScanResult(\n    target=\"python:3.8-slim\",\n    scanner=\"trivy\",\n    vulnerabilities=[\n        Vulnerability(\n            id=\"CVE-2024-1234\",\n            package=\"openssl\",\n            current_version=\"1.1.1\",\n            fixed_in=\"1.1.2\",",
+        "detail": "tests.unit.test_mcp_server",
+        "documentation": {}
+    },
+    {
+        "label": "_SCAN_WITH_VULN",
+        "kind": 5,
+        "importPath": "tests.unit.test_mcp_server",
+        "description": "tests.unit.test_mcp_server",
+        "peekOfCode": "_SCAN_WITH_VULN = ScanResult(\n    target=\"python:3.8-slim\",\n    scanner=\"trivy\",\n    vulnerabilities=[\n        Vulnerability(\n            id=\"CVE-2024-1234\",\n            package=\"openssl\",\n            current_version=\"1.1.1\",\n            fixed_in=\"1.1.2\",\n            severity=\"high\",",
+        "detail": "tests.unit.test_mcp_server",
+        "documentation": {}
+    },
+    {
+        "label": "TestInit",
+        "kind": 6,
+        "importPath": "tests.unit.test_ollama_provider",
+        "description": "tests.unit.test_ollama_provider",
+        "peekOfCode": "class TestInit:\n    \"\"\"OllamaProvider is configured via constructor args and env vars.\"\"\"\n    def test_default_model_is_deepseek_coder(self) -> None:\n        with patch(\"src.providers.ollama.OpenAI\"):\n            from src.providers.ollama import OllamaProvider\n            provider = OllamaProvider()\n        assert provider.model == \"deepseek-coder:6.7b\"\n    def test_custom_model_is_stored(self) -> None:\n        with patch(\"src.providers.ollama.OpenAI\"):\n            from src.providers.ollama import OllamaProvider",
+        "detail": "tests.unit.test_ollama_provider",
+        "documentation": {}
+    },
+    {
+        "label": "TestComplete",
+        "kind": 6,
+        "importPath": "tests.unit.test_ollama_provider",
+        "description": "tests.unit.test_ollama_provider",
+        "peekOfCode": "class TestComplete:\n    \"\"\"complete() makes a blocking chat completion call.\"\"\"\n    def _make_provider(self, mock_client: MagicMock):\n        with patch(\"src.providers.ollama.OpenAI\", return_value=mock_client):\n            from src.providers.ollama import OllamaProvider\n            return OllamaProvider(model=\"test-model\")\n    def test_returns_message_content(self) -> None:\n        client = _make_mock_client()\n        client.chat.completions.create.return_value = _make_completion_response(\n            \"Upgrade to python:3.12-slim.\"",
+        "detail": "tests.unit.test_ollama_provider",
+        "documentation": {}
+    },
+    {
+        "label": "TestStreamComplete",
+        "kind": 6,
+        "importPath": "tests.unit.test_ollama_provider",
+        "description": "tests.unit.test_ollama_provider",
+        "peekOfCode": "class TestStreamComplete:\n    \"\"\"stream_complete() yields non-empty delta tokens from the stream.\"\"\"\n    def _make_provider(self, mock_client: MagicMock):\n        with patch(\"src.providers.ollama.OpenAI\", return_value=mock_client):\n            from src.providers.ollama import OllamaProvider\n            return OllamaProvider(model=\"test-model\")\n    def test_yields_non_empty_delta_tokens(self) -> None:\n        client = _make_mock_client()\n        chunks = [\n            _make_stream_chunk(\"Hello\"),",
+        "detail": "tests.unit.test_ollama_provider",
+        "documentation": {}
+    },
+    {
+        "label": "TestRunScan",
+        "kind": 6,
+        "importPath": "tests.unit.test_orchestrator",
+        "description": "tests.unit.test_orchestrator",
+        "peekOfCode": "class TestRunScan:\n    \"\"\"run_scan orchestrates Trivy invocation and JSON parsing.\"\"\"\n    def test_calls_run_trivy_scan_with_target(self) -> None:\n        from src.core.orchestrator import run_scan\n        with (\n            patch(\n                \"src.core.orchestrator.run_trivy_scan\", return_value=_EMPTY_TRIVY_JSON\n            ) as mock_trivy,\n            patch(\n                \"src.core.orchestrator.parse_trivy_json\",",
+        "detail": "tests.unit.test_orchestrator",
+        "documentation": {}
+    },
+    {
+        "label": "TestRunHeal",
+        "kind": 6,
+        "importPath": "tests.unit.test_orchestrator",
+        "description": "tests.unit.test_orchestrator",
+        "peekOfCode": "class TestRunHeal:\n    \"\"\"run_heal generates a blocking remediation plan via the LLM provider.\"\"\"\n    def test_calls_provider_complete_with_prompts(self) -> None:\n        from src.core.orchestrator import run_heal\n        scan = _make_scan()\n        provider = MagicMock()\n        provider.complete.return_value = \"Update base image.\"\n        with patch(\"src.core.orchestrator.load_prompt\", return_value=\"[system]\"):\n            run_heal(scan, provider)\n        provider.complete.assert_called_once()",
+        "detail": "tests.unit.test_orchestrator",
+        "documentation": {}
+    },
+    {
+        "label": "TestRunHealStream",
+        "kind": 6,
+        "importPath": "tests.unit.test_orchestrator",
+        "description": "tests.unit.test_orchestrator",
+        "peekOfCode": "class TestRunHealStream:\n    \"\"\"run_heal_stream delegates to provider.stream_complete and yields chunks.\"\"\"\n    def test_yields_chunks_from_provider(self) -> None:\n        from src.core.orchestrator import run_heal_stream\n        scan = _make_scan()\n        provider = MagicMock()\n        provider.stream_complete.return_value = iter([\"Hello\", \" world\", \"!\"])\n        with patch(\"src.core.orchestrator.load_prompt\", return_value=\"sys\"):\n            chunks = list(run_heal_stream(scan, provider))\n        assert chunks == [\"Hello\", \" world\", \"!\"]",
+        "detail": "tests.unit.test_orchestrator",
+        "documentation": {}
+    },
+    {
+        "label": "_EMPTY_TRIVY_JSON",
+        "kind": 5,
+        "importPath": "tests.unit.test_orchestrator",
+        "description": "tests.unit.test_orchestrator",
+        "peekOfCode": "_EMPTY_TRIVY_JSON = json.dumps({\"Results\": []})\ndef _make_vuln(cve_id: str = \"CVE-2024-0001\", severity: str = \"high\") -> Vulnerability:\n    return Vulnerability(\n        id=cve_id,\n        package=\"openssl\",\n        current_version=\"1.1.1\",\n        fixed_in=\"1.1.2\",\n        severity=severity,\n        description=\"Test vulnerability\",\n    )",
+        "detail": "tests.unit.test_orchestrator",
+        "documentation": {}
+    },
+    {
         "label": "test_parse_returns_scan_result_with_correct_target",
         "kind": 2,
         "importPath": "tests.unit.test_parser",
@@ -575,6 +811,60 @@
         "documentation": {}
     },
     {
+        "label": "TestBuiltinPrompts",
+        "kind": 6,
+        "importPath": "tests.unit.test_prompts",
+        "description": "tests.unit.test_prompts",
+        "peekOfCode": "class TestBuiltinPrompts:\n    \"\"\"load_prompt works out of the box with the shipped prompt files.\"\"\"\n    def test_loads_heal_system_prompt_without_configuration(self) -> None:\n        from src.utils.prompts import load_prompt\n        content = load_prompt(\"heal_system\")\n        assert isinstance(content, str)\n    def test_heal_system_prompt_is_not_empty(self) -> None:\n        from src.utils.prompts import load_prompt\n        content = load_prompt(\"heal_system\")\n        assert len(content) > 0",
+        "detail": "tests.unit.test_prompts",
+        "documentation": {}
+    },
+    {
+        "label": "TestContentHandling",
+        "kind": 6,
+        "importPath": "tests.unit.test_prompts",
+        "description": "tests.unit.test_prompts",
+        "peekOfCode": "class TestContentHandling:\n    \"\"\"load_prompt normalises file content.\"\"\"\n    def test_strips_leading_and_trailing_whitespace(self, tmp_path: Path, monkeypatch) -> None:\n        from src.utils.prompts import load_prompt\n        (tmp_path / \"padded.md\").write_text(\"  hello world  \\n\\n\")\n        monkeypatch.setenv(\"DOCKERPULSE_PROMPTS_DIR\", str(tmp_path))\n        result = load_prompt(\"padded\")\n        assert result == \"hello world\"\n    def test_preserves_internal_whitespace(self, tmp_path: Path, monkeypatch) -> None:\n        from src.utils.prompts import load_prompt",
+        "detail": "tests.unit.test_prompts",
+        "documentation": {}
+    },
+    {
+        "label": "TestErrorHandling",
+        "kind": 6,
+        "importPath": "tests.unit.test_prompts",
+        "description": "tests.unit.test_prompts",
+        "peekOfCode": "class TestErrorHandling:\n    \"\"\"load_prompt raises descriptive errors for missing prompts.\"\"\"\n    def test_raises_file_not_found_for_missing_prompt(self) -> None:\n        from src.utils.prompts import load_prompt\n        with pytest.raises(FileNotFoundError):\n            load_prompt(\"does_not_exist\")\n    def test_error_message_includes_prompt_name(self) -> None:\n        from src.utils.prompts import load_prompt\n        with pytest.raises(FileNotFoundError, match=\"missing_prompt\"):\n            load_prompt(\"missing_prompt\")",
+        "detail": "tests.unit.test_prompts",
+        "documentation": {}
+    },
+    {
+        "label": "TestCustomDirectory",
+        "kind": 6,
+        "importPath": "tests.unit.test_prompts",
+        "description": "tests.unit.test_prompts",
+        "peekOfCode": "class TestCustomDirectory:\n    \"\"\"DOCKERPULSE_PROMPTS_DIR overrides where prompts are loaded from.\"\"\"\n    def test_loads_prompt_from_custom_directory(self, tmp_path: Path, monkeypatch) -> None:\n        from src.utils.prompts import load_prompt\n        (tmp_path / \"custom.md\").write_text(\"custom content\")\n        monkeypatch.setenv(\"DOCKERPULSE_PROMPTS_DIR\", str(tmp_path))\n        result = load_prompt(\"custom\")\n        assert result == \"custom content\"\n    def test_custom_dir_takes_precedence_over_builtin_dir(\n        self, tmp_path: Path, monkeypatch",
+        "detail": "tests.unit.test_prompts",
+        "documentation": {}
+    },
+    {
+        "label": "TestCaching",
+        "kind": 6,
+        "importPath": "tests.unit.test_prompts",
+        "description": "tests.unit.test_prompts",
+        "peekOfCode": "class TestCaching:\n    \"\"\"Results are cached to avoid repeated disk reads.\"\"\"\n    def test_repeated_calls_return_same_object(self) -> None:\n        from src.utils.prompts import load_prompt\n        result_a = load_prompt(\"heal_system\")\n        result_b = load_prompt(\"heal_system\")\n        assert result_a is result_b\n    def test_cache_is_cleared_between_tests(self) -> None:\n        \"\"\"Verifies the autouse fixture actually clears the cache.\"\"\"\n        from src.utils.prompts import load_prompt",
+        "detail": "tests.unit.test_prompts",
+        "documentation": {}
+    },
+    {
+        "label": "clear_prompt_cache",
+        "kind": 2,
+        "importPath": "tests.unit.test_prompts",
+        "description": "tests.unit.test_prompts",
+        "peekOfCode": "def clear_prompt_cache() -> None:\n    from src.utils.prompts import load_prompt\n    load_prompt.cache_clear()\n    yield\n    load_prompt.cache_clear()\n# ---------------------------------------------------------------------------\n# Built-in prompts\n# ---------------------------------------------------------------------------\nclass TestBuiltinPrompts:\n    \"\"\"load_prompt works out of the box with the shipped prompt files.\"\"\"",
+        "detail": "tests.unit.test_prompts",
+        "documentation": {}
+    },
+    {
         "label": "DummyProvider",
         "kind": 6,
         "importPath": "tests.unit.test_provider_base",
@@ -599,6 +889,42 @@
         "description": "tests.unit.test_provider_base",
         "peekOfCode": "def test_ai_provider_subclass_implements_complete() -> None:\n    provider = DummyProvider()\n    assert provider.complete(\"system\", \"user\") == \"system::user\"",
         "detail": "tests.unit.test_provider_base",
+        "documentation": {}
+    },
+    {
+        "label": "TestDispatch",
+        "kind": 6,
+        "importPath": "tests.unit.test_trivy",
+        "description": "tests.unit.test_trivy",
+        "peekOfCode": "class TestDispatch:\n    \"\"\"run_trivy_scan selects the right backend based on available binaries.\"\"\"\n    def test_uses_native_backend_when_trivy_is_in_path(self) -> None:\n        with (\n            patch(\"src.core.trivy.shutil.which\", return_value=\"/usr/bin/trivy\"),\n            patch(\"src.core.trivy._run_native\", return_value=_FAKE_TRIVY_JSON) as mock_native,\n        ):\n            result = run_trivy_scan(\"nginx:latest\")\n        mock_native.assert_called_once_with(\"nginx:latest\")\n        assert result == _FAKE_TRIVY_JSON",
+        "detail": "tests.unit.test_trivy",
+        "documentation": {}
+    },
+    {
+        "label": "TestNativeBackend",
+        "kind": 6,
+        "importPath": "tests.unit.test_trivy",
+        "description": "tests.unit.test_trivy",
+        "peekOfCode": "class TestNativeBackend:\n    \"\"\"_run_native delegates to the local trivy binary.\"\"\"\n    def test_returns_stdout_on_success(self) -> None:\n        proc = MagicMock(returncode=0, stdout=_FAKE_TRIVY_JSON, stderr=\"\")\n        with patch(\"src.core.trivy.subprocess.run\", return_value=proc):\n            result = _run_native(\"nginx:latest\")\n        assert result == _FAKE_TRIVY_JSON\n    def test_raises_on_non_zero_exit_code(self) -> None:\n        proc = MagicMock(returncode=1, stdout=\"\", stderr=\"image not found\")\n        with patch(\"src.core.trivy.subprocess.run\", return_value=proc):",
+        "detail": "tests.unit.test_trivy",
+        "documentation": {}
+    },
+    {
+        "label": "TestDockerFallback",
+        "kind": 6,
+        "importPath": "tests.unit.test_trivy",
+        "description": "tests.unit.test_trivy",
+        "peekOfCode": "class TestDockerFallback:\n    \"\"\"_run_via_docker runs the aquasec/trivy:latest container.\"\"\"\n    def test_returns_stdout_on_success(self) -> None:\n        proc = MagicMock(returncode=0, stdout=_FAKE_TRIVY_JSON, stderr=\"\")\n        with patch(\"src.core.trivy.subprocess.run\", return_value=proc):\n            result = _run_via_docker(\"alpine:3.18\")\n        assert result == _FAKE_TRIVY_JSON\n    def test_raises_on_non_zero_exit_code(self) -> None:\n        proc = MagicMock(returncode=1, stdout=\"\", stderr=\"pull access denied\")\n        with patch(\"src.core.trivy.subprocess.run\", return_value=proc):",
+        "detail": "tests.unit.test_trivy",
+        "documentation": {}
+    },
+    {
+        "label": "_FAKE_TRIVY_JSON",
+        "kind": 5,
+        "importPath": "tests.unit.test_trivy",
+        "description": "tests.unit.test_trivy",
+        "peekOfCode": "_FAKE_TRIVY_JSON = '{\"Results\": []}'\n# ---------------------------------------------------------------------------\n# Dispatch logic\n# ---------------------------------------------------------------------------\nclass TestDispatch:\n    \"\"\"run_trivy_scan selects the right backend based on available binaries.\"\"\"\n    def test_uses_native_backend_when_trivy_is_in_path(self) -> None:\n        with (\n            patch(\"src.core.trivy.shutil.which\", return_value=\"/usr/bin/trivy\"),\n            patch(\"src.core.trivy._run_native\", return_value=_FAKE_TRIVY_JSON) as mock_native,",
+        "detail": "tests.unit.test_trivy",
         "documentation": {}
     },
     {
