@@ -21,6 +21,119 @@ Everything runs on your machine. No telemetry, no API keys, no data leaves your 
 
 ---
 
+## Architecture
+
+### High-level data flow
+
+```
+┌─────────────┐    ┌──────────────────────────────────────────────────────────┐
+│  User / CI  │    │                      DockerPulse                         │
+│             │    │                                                          │
+│  CLI        │───▶│  cli/main.py          (Typer — input + display only)     │
+│  MCP client │───▶│  mcp/server.py        (FastMCP — tool wrappers only)     │
+└─────────────┘    │         │                                                │
+                   │         ▼                                                │
+                   │  core/orchestrator.py  ◀── business logic lives here    │
+                   │    │            │                                        │
+                   │    ▼            ▼                                        │
+                   │ core/trivy.py  providers/ollama.py                       │
+                   │    │                  │                                  │
+                   │    ▼                  ▼                                  │
+                   │  [Trivy binary]   [Ollama HTTP API]                      │
+                   └──────────────────────────────────────────────────────────┘
+```
+
+### Layer responsibilities
+
+| Layer | Path | Responsibility |
+|---|---|---|
+| **CLI** | `src/cli/main.py` | Parse arguments, render Rich tables/spinners, stream output to terminal |
+| **MCP server** | `src/mcp/server.py` | Expose tools to LLM clients (Claude Desktop, etc.) — thin wrappers only |
+| **Orchestrator** | `src/core/orchestrator.py` | All business logic: coordinate scan → filter → prompt → provider |
+| **Trivy wrapper** | `src/core/trivy.py` | Run Trivy as a subprocess; native binary or Docker fallback |
+| **Providers** | `src/providers/` | Abstract LLM interface; Ollama implementation today, extensible |
+| **Utils** | `src/utils/` | Stateless helpers: JSON parser, prompt loader, vulnerability filter |
+| **Schema** | `src/schema/` | Pydantic v2 models — the only shared data contract |
+
+**Rule**: no business logic in CLI or MCP layers. Both call `orchestrator.py` and only format / display the result.
+
+---
+
+### Scan pipeline
+
+```
+run_scan(image)
+  └─▶ run_trivy_scan(image)          # core/trivy.py
+        ├─ shutil.which("trivy")  → subprocess ["trivy", "image", "--format", "json"]
+        └─ fallback: docker run aquasec/trivy image --format json
+  └─▶ parse_trivy_json(raw, target)  # utils/parser.py
+        └─ walks Results[].Vulnerabilities[] → list[Vulnerability]
+  └─▶ ScanResult(target, scanner="trivy", vulnerabilities=[...])
+```
+
+`ScanResult` and `Vulnerability` are Pydantic v2 models defined in `src/schema/vulnerability.py`. Field names map 1:1 to Trivy's JSON output — never rename them.
+
+---
+
+### Heal pipeline
+
+```
+run_heal_stream(scan_result, provider, severities, fix_only, output_format)
+  └─▶ filter_vulnerabilities(vulns, severities, fix_only)   # utils/filter.py
+        ├─ severity filter  (case-insensitive set membership)
+        └─ fix_only filter  (drop where fixed_in is None)
+  └─▶ _build_heal_prompt(target, filtered_vulns[:20])
+        └─ plain-text CVE list: "- CVE-xxxx | pkg ver → fix | SEVERITY"
+  └─▶ load_prompt(prompt_name)           # utils/prompts.py — LRU-cached file read
+        └─ reads src/prompts/<name>.md
+           ├─ heal_system.md    → --output plan  (default)
+           ├─ heal_dockerfile.md → --output dockerfile
+           └─ heal_commands.md  → --output commands
+  └─▶ provider.stream_complete(system_prompt, user_prompt)
+        └─ Ollama: POST /v1/chat/completions (stream=True)
+           yields tokens → CLI prints them as they arrive
+```
+
+The **top 20** vulnerabilities are sent to the LLM — enough signal for a meaningful plan while keeping prompt size manageable.
+
+---
+
+### Provider abstraction
+
+```python
+# src/providers/base.py
+class AIProvider(ABC):
+    def complete(self, system_prompt, user_prompt) -> str: ...
+    def stream_complete(self, system_prompt, user_prompt) -> Iterator[str]: ...
+```
+
+`OllamaProvider` uses the **OpenAI-compatible** endpoint Ollama exposes at `/v1`. Adding a new provider (OpenAI, Anthropic, LM Studio…) means creating `src/providers/<name>.py`, subclassing `AIProvider`, and wiring it up in `src/cli/main.py`.
+
+Error handling is centralised in `_wrap()` inside `ollama.py` — `APIConnectionError` and `NotFoundError` are converted to descriptive `RuntimeError` with actionable messages before they reach the CLI layer.
+
+---
+
+### Prompt system
+
+Prompts are plain `.md` files in `src/prompts/`. They are loaded at runtime by `load_prompt(name)` (LRU-cached, so the file is read only once per process). The system prompt sets the output format; the user prompt is always the CVE list built by `_build_heal_prompt()`.
+
+To customise prompts without touching source code, set `DOCKERPULSE_PROMPTS_DIR` to a directory of your own `.md` files.
+
+---
+
+### MCP server
+
+`dockerpulse serve` starts a [FastMCP](https://github.com/jlowin/fastmcp) server over stdio. It exposes two tools:
+
+| Tool | Description |
+|---|---|
+| `trivy_scan(image)` | Full scan — returns `ScanResult.model_dump()` |
+| `get_image_history(image)` | Returns `docker history` output for an image |
+
+MCP clients (Claude Desktop, Cursor, etc.) call these tools via the Model Context Protocol, which means an LLM can autonomously scan images and reason about the results without any terminal interaction.
+
+---
+
 ## Recipes
 
 > Copy-paste any of these and you're done.
