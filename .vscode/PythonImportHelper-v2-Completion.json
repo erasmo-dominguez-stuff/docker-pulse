@@ -1,0 +1,582 @@
+[
+    {
+        "label": "typer",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "typer",
+        "description": "typer",
+        "detail": "typer",
+        "documentation": {}
+    },
+    {
+        "label": "Console",
+        "importPath": "rich.console",
+        "description": "rich.console",
+        "isExtraImport": true,
+        "detail": "rich.console",
+        "documentation": {}
+    },
+    {
+        "label": "Table",
+        "importPath": "rich.table",
+        "description": "rich.table",
+        "isExtraImport": true,
+        "detail": "rich.table",
+        "documentation": {}
+    },
+    {
+        "label": "box",
+        "importPath": "rich",
+        "description": "rich",
+        "isExtraImport": true,
+        "detail": "rich",
+        "documentation": {}
+    },
+    {
+        "label": "run_trivy_scan",
+        "importPath": "src.core.trivy",
+        "description": "src.core.trivy",
+        "isExtraImport": true,
+        "detail": "src.core.trivy",
+        "documentation": {}
+    },
+    {
+        "label": "run_trivy_scan",
+        "importPath": "src.core.trivy",
+        "description": "src.core.trivy",
+        "isExtraImport": true,
+        "detail": "src.core.trivy",
+        "documentation": {}
+    },
+    {
+        "label": "AIProvider",
+        "importPath": "src.providers.base",
+        "description": "src.providers.base",
+        "isExtraImport": true,
+        "detail": "src.providers.base",
+        "documentation": {}
+    },
+    {
+        "label": "AIProvider",
+        "importPath": "src.providers.base",
+        "description": "src.providers.base",
+        "isExtraImport": true,
+        "detail": "src.providers.base",
+        "documentation": {}
+    },
+    {
+        "label": "AIProvider",
+        "importPath": "src.providers.base",
+        "description": "src.providers.base",
+        "isExtraImport": true,
+        "detail": "src.providers.base",
+        "documentation": {}
+    },
+    {
+        "label": "ScanResult",
+        "importPath": "src.schema.vulnerability",
+        "description": "src.schema.vulnerability",
+        "isExtraImport": true,
+        "detail": "src.schema.vulnerability",
+        "documentation": {}
+    },
+    {
+        "label": "ScanResult",
+        "importPath": "src.schema.vulnerability",
+        "description": "src.schema.vulnerability",
+        "isExtraImport": true,
+        "detail": "src.schema.vulnerability",
+        "documentation": {}
+    },
+    {
+        "label": "Vulnerability",
+        "importPath": "src.schema.vulnerability",
+        "description": "src.schema.vulnerability",
+        "isExtraImport": true,
+        "detail": "src.schema.vulnerability",
+        "documentation": {}
+    },
+    {
+        "label": "ScanResult",
+        "importPath": "src.schema.vulnerability",
+        "description": "src.schema.vulnerability",
+        "isExtraImport": true,
+        "detail": "src.schema.vulnerability",
+        "documentation": {}
+    },
+    {
+        "label": "Vulnerability",
+        "importPath": "src.schema.vulnerability",
+        "description": "src.schema.vulnerability",
+        "isExtraImport": true,
+        "detail": "src.schema.vulnerability",
+        "documentation": {}
+    },
+    {
+        "label": "parse_trivy_json",
+        "importPath": "src.utils.parser",
+        "description": "src.utils.parser",
+        "isExtraImport": true,
+        "detail": "src.utils.parser",
+        "documentation": {}
+    },
+    {
+        "label": "parse_trivy_json",
+        "importPath": "src.utils.parser",
+        "description": "src.utils.parser",
+        "isExtraImport": true,
+        "detail": "src.utils.parser",
+        "documentation": {}
+    },
+    {
+        "label": "parse_trivy_json",
+        "importPath": "src.utils.parser",
+        "description": "src.utils.parser",
+        "isExtraImport": true,
+        "detail": "src.utils.parser",
+        "documentation": {}
+    },
+    {
+        "label": "subprocess",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "subprocess",
+        "description": "subprocess",
+        "detail": "subprocess",
+        "documentation": {}
+    },
+    {
+        "label": "shutil",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "shutil",
+        "description": "shutil",
+        "detail": "shutil",
+        "documentation": {}
+    },
+    {
+        "label": "FastMCP",
+        "importPath": "mcp.server.fastmcp",
+        "description": "mcp.server.fastmcp",
+        "isExtraImport": true,
+        "detail": "mcp.server.fastmcp",
+        "documentation": {}
+    },
+    {
+        "label": "ABC",
+        "importPath": "abc",
+        "description": "abc",
+        "isExtraImport": true,
+        "detail": "abc",
+        "documentation": {}
+    },
+    {
+        "label": "abstractmethod",
+        "importPath": "abc",
+        "description": "abc",
+        "isExtraImport": true,
+        "detail": "abc",
+        "documentation": {}
+    },
+    {
+        "label": "os",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "os",
+        "description": "os",
+        "detail": "os",
+        "documentation": {}
+    },
+    {
+        "label": "OpenAI",
+        "importPath": "openai",
+        "description": "openai",
+        "isExtraImport": true,
+        "detail": "openai",
+        "documentation": {}
+    },
+    {
+        "label": "BaseModel",
+        "importPath": "pydantic",
+        "description": "pydantic",
+        "isExtraImport": true,
+        "detail": "pydantic",
+        "documentation": {}
+    },
+    {
+        "label": "ValidationError",
+        "importPath": "pydantic",
+        "description": "pydantic",
+        "isExtraImport": true,
+        "detail": "pydantic",
+        "documentation": {}
+    },
+    {
+        "label": "json",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "json",
+        "description": "json",
+        "detail": "json",
+        "documentation": {}
+    },
+    {
+        "label": "pytest",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "pytest",
+        "description": "pytest",
+        "detail": "pytest",
+        "documentation": {}
+    },
+    {
+        "label": "sys",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "sys",
+        "description": "sys",
+        "detail": "sys",
+        "documentation": {}
+    },
+    {
+        "label": "Path",
+        "importPath": "pathlib",
+        "description": "pathlib",
+        "isExtraImport": true,
+        "detail": "pathlib",
+        "documentation": {}
+    },
+    {
+        "label": "scan",
+        "kind": 2,
+        "importPath": "src.cli.main",
+        "description": "src.cli.main",
+        "peekOfCode": "def scan(\n    image: str = typer.Argument(..., help=\"Docker image name (e.g. nginx:latest)\"),\n):\n    \"\"\"Scan an image for CVEs with Trivy and display a summary table.\"\"\"\n    from src.core.orchestrator import run_scan\n    console.print(f\"\\n[bold cyan]🔍 Scanning[/] [white]{image}[/] [bold cyan]...[/]\\n\")\n    try:\n        result = run_scan(image)\n    except RuntimeError as e:\n        console.print(f\"[bold red]Error:[/] {e}\")",
+        "detail": "src.cli.main",
+        "documentation": {}
+    },
+    {
+        "label": "heal",
+        "kind": 2,
+        "importPath": "src.cli.main",
+        "description": "src.cli.main",
+        "peekOfCode": "def heal(\n    image: str = typer.Argument(..., help=\"Docker image to scan and heal\"),\n    model: str = typer.Option(\"deepseek-coder:6.7b\", \"--model\", \"-m\", help=\"Ollama model to use\"),\n):\n    \"\"\"Scan an image and generate an AI-powered remediation plan via Ollama.\"\"\"\n    from src.core.orchestrator import run_scan, run_heal\n    from src.providers.ollama import OllamaProvider\n    console.print(f\"\\n[bold cyan]🔍 Scanning[/] [white]{image}[/] [bold cyan]...[/]\")\n    try:\n        result = run_scan(image)",
+        "detail": "src.cli.main",
+        "documentation": {}
+    },
+    {
+        "label": "serve",
+        "kind": 2,
+        "importPath": "src.cli.main",
+        "description": "src.cli.main",
+        "peekOfCode": "def serve():\n    \"\"\"Start the DockerPulse MCP server (for use with Claude Desktop / MCP clients).\"\"\"\n    from src.mcp.server import mcp\n    console.print(\"[bold green]🚀 Starting DockerPulse MCP server...[/]\")\n    mcp.run()\nif __name__ == \"__main__\":\n    app()",
+        "detail": "src.cli.main",
+        "documentation": {}
+    },
+    {
+        "label": "app",
+        "kind": 5,
+        "importPath": "src.cli.main",
+        "description": "src.cli.main",
+        "peekOfCode": "app = typer.Typer(help=\"DockerPulse: AI-powered Container SRE\", no_args_is_help=True)\nconsole = Console()\n_SEVERITY_COLOR = {\n    \"critical\": \"bold red\",\n    \"high\": \"red\",\n    \"medium\": \"yellow\",\n    \"low\": \"green\",\n    \"unknown\": \"dim\",\n}\n@app.command()",
+        "detail": "src.cli.main",
+        "documentation": {}
+    },
+    {
+        "label": "console",
+        "kind": 5,
+        "importPath": "src.cli.main",
+        "description": "src.cli.main",
+        "peekOfCode": "console = Console()\n_SEVERITY_COLOR = {\n    \"critical\": \"bold red\",\n    \"high\": \"red\",\n    \"medium\": \"yellow\",\n    \"low\": \"green\",\n    \"unknown\": \"dim\",\n}\n@app.command()\ndef scan(",
+        "detail": "src.cli.main",
+        "documentation": {}
+    },
+    {
+        "label": "_SEVERITY_COLOR",
+        "kind": 5,
+        "importPath": "src.cli.main",
+        "description": "src.cli.main",
+        "peekOfCode": "_SEVERITY_COLOR = {\n    \"critical\": \"bold red\",\n    \"high\": \"red\",\n    \"medium\": \"yellow\",\n    \"low\": \"green\",\n    \"unknown\": \"dim\",\n}\n@app.command()\ndef scan(\n    image: str = typer.Argument(..., help=\"Docker image name (e.g. nginx:latest)\"),",
+        "detail": "src.cli.main",
+        "documentation": {}
+    },
+    {
+        "label": "run_scan",
+        "kind": 2,
+        "importPath": "src.core.orchestrator",
+        "description": "src.core.orchestrator",
+        "peekOfCode": "def run_scan(target: str) -> ScanResult:\n    raw = run_trivy_scan(target)\n    return parse_trivy_json(raw, target)\ndef run_heal(scan_result: ScanResult, provider: AIProvider) -> str:\n    if not scan_result.vulnerabilities:\n        return \"No vulnerabilities found. Image is clean.\"\n    top_vulns = scan_result.vulnerabilities[:20]\n    vulns_summary = \"\\n\".join(\n        f\"- {v.id} | {v.package} {v.current_version} \"\n            f\"→ fix: {v.fixed_in or 'N/A'} | {v.severity.upper()}\"",
+        "detail": "src.core.orchestrator",
+        "documentation": {}
+    },
+    {
+        "label": "run_heal",
+        "kind": 2,
+        "importPath": "src.core.orchestrator",
+        "description": "src.core.orchestrator",
+        "peekOfCode": "def run_heal(scan_result: ScanResult, provider: AIProvider) -> str:\n    if not scan_result.vulnerabilities:\n        return \"No vulnerabilities found. Image is clean.\"\n    top_vulns = scan_result.vulnerabilities[:20]\n    vulns_summary = \"\\n\".join(\n        f\"- {v.id} | {v.package} {v.current_version} \"\n            f\"→ fix: {v.fixed_in or 'N/A'} | {v.severity.upper()}\"\n        for v in top_vulns\n    )\n    total = len(scan_result.vulnerabilities)",
+        "detail": "src.core.orchestrator",
+        "documentation": {}
+    },
+    {
+        "label": "_HEAL_SYSTEM_PROMPT",
+        "kind": 5,
+        "importPath": "src.core.orchestrator",
+        "description": "src.core.orchestrator",
+        "peekOfCode": "_HEAL_SYSTEM_PROMPT = \"\"\"\\\nYou are a container security expert. Given a list of CVEs found in a Docker image,\nprovide a concise, actionable remediation plan:\n- Which base image version to upgrade to\n- Which packages to pin or update\n- Specific Dockerfile changes (FROM, RUN apt-get, etc.)\nBe direct and specific. Format your response with clear sections.\"\"\"\ndef run_scan(target: str) -> ScanResult:\n    raw = run_trivy_scan(target)\n    return parse_trivy_json(raw, target)",
+        "detail": "src.core.orchestrator",
+        "documentation": {}
+    },
+    {
+        "label": "run_trivy_scan",
+        "kind": 2,
+        "importPath": "src.core.trivy",
+        "description": "src.core.trivy",
+        "peekOfCode": "def run_trivy_scan(target: str) -> str:\n    if not shutil.which(\"trivy\"):\n        raise RuntimeError(\"trivy not found in PATH. Install it: https://aquasecurity.github.io/trivy\")\n    result = subprocess.run(\n        [\"trivy\", \"image\", \"--format\", \"json\", \"--quiet\", target],\n        capture_output=True,\n        text=True,\n        timeout=120,\n    )\n    if result.returncode != 0:",
+        "detail": "src.core.trivy",
+        "documentation": {}
+    },
+    {
+        "label": "trivy_scan",
+        "kind": 2,
+        "importPath": "src.mcp.server",
+        "description": "src.mcp.server",
+        "peekOfCode": "def trivy_scan(image: str) -> dict:\n    \"\"\"Scan a Docker image for CVEs using Trivy. Returns structured vulnerability data.\"\"\"\n    raw = run_trivy_scan(image)\n    result = parse_trivy_json(raw, image)\n    return result.model_dump()\n@mcp.tool()\ndef get_image_history(image: str) -> str:\n    \"\"\"Get Docker image layer history to analyze size and layer composition.\"\"\"\n    result = subprocess.run(\n        [\"docker\", \"history\", \"--no-trunc\", image],",
+        "detail": "src.mcp.server",
+        "documentation": {}
+    },
+    {
+        "label": "get_image_history",
+        "kind": 2,
+        "importPath": "src.mcp.server",
+        "description": "src.mcp.server",
+        "peekOfCode": "def get_image_history(image: str) -> str:\n    \"\"\"Get Docker image layer history to analyze size and layer composition.\"\"\"\n    result = subprocess.run(\n        [\"docker\", \"history\", \"--no-trunc\", image],\n        capture_output=True,\n        text=True,\n        timeout=30,\n    )\n    if result.returncode != 0:\n        raise RuntimeError(f\"docker history failed: {result.stderr}\")",
+        "detail": "src.mcp.server",
+        "documentation": {}
+    },
+    {
+        "label": "mcp",
+        "kind": 5,
+        "importPath": "src.mcp.server",
+        "description": "src.mcp.server",
+        "peekOfCode": "mcp = FastMCP(\"docker-pulse\")\n@mcp.tool()\ndef trivy_scan(image: str) -> dict:\n    \"\"\"Scan a Docker image for CVEs using Trivy. Returns structured vulnerability data.\"\"\"\n    raw = run_trivy_scan(image)\n    result = parse_trivy_json(raw, image)\n    return result.model_dump()\n@mcp.tool()\ndef get_image_history(image: str) -> str:\n    \"\"\"Get Docker image layer history to analyze size and layer composition.\"\"\"",
+        "detail": "src.mcp.server",
+        "documentation": {}
+    },
+    {
+        "label": "AIProvider",
+        "kind": 6,
+        "importPath": "src.providers.base",
+        "description": "src.providers.base",
+        "peekOfCode": "class AIProvider(ABC):\n    @abstractmethod\n    def complete(self, system_prompt: str, user_prompt: str) -> str:\n        pass",
+        "detail": "src.providers.base",
+        "documentation": {}
+    },
+    {
+        "label": "OllamaProvider",
+        "kind": 6,
+        "importPath": "src.providers.ollama",
+        "description": "src.providers.ollama",
+        "peekOfCode": "class OllamaProvider(AIProvider):\n    def __init__(\n        self,\n        model: str = \"deepseek-coder:6.7b\",\n        base_url: str | None = None,\n    ) -> None:\n        resolved_url = base_url or os.getenv(\"OLLAMA_BASE_URL\", \"http://localhost:11434/v1\")\n        self._client = OpenAI(api_key=\"ollama\", base_url=resolved_url)\n        self._model = model\n    def complete(self, system_prompt: str, user_prompt: str) -> str:",
+        "detail": "src.providers.ollama",
+        "documentation": {}
+    },
+    {
+        "label": "Vulnerability",
+        "kind": 6,
+        "importPath": "src.schema.vulnerability",
+        "description": "src.schema.vulnerability",
+        "peekOfCode": "class Vulnerability(BaseModel):\n    id: str\n    package: str\n    current_version: str\n    fixed_in: str | None\n    severity: str\n    description: str\nclass ScanResult(BaseModel):\n    target: str\n    scanner: str",
+        "detail": "src.schema.vulnerability",
+        "documentation": {}
+    },
+    {
+        "label": "ScanResult",
+        "kind": 6,
+        "importPath": "src.schema.vulnerability",
+        "description": "src.schema.vulnerability",
+        "peekOfCode": "class ScanResult(BaseModel):\n    target: str\n    scanner: str\n    vulnerabilities: list[Vulnerability]",
+        "detail": "src.schema.vulnerability",
+        "documentation": {}
+    },
+    {
+        "label": "parse_trivy_json",
+        "kind": 2,
+        "importPath": "src.utils.parser",
+        "description": "src.utils.parser",
+        "peekOfCode": "def parse_trivy_json(raw_json: str, target: str) -> ScanResult:\n    data = json.loads(raw_json)\n    vulns: list[Vulnerability] = []\n    for result in data.get(\"Results\", []):\n        for v in result.get(\"Vulnerabilities\") or []:\n            vulns.append(\n                Vulnerability(\n                    id=v[\"VulnerabilityID\"],\n                    package=v[\"PkgName\"],\n                    current_version=v[\"InstalledVersion\"],",
+        "detail": "src.utils.parser",
+        "documentation": {}
+    },
+    {
+        "label": "test_parse_returns_scan_result_with_correct_target",
+        "kind": 2,
+        "importPath": "tests.unit.test_parser",
+        "description": "tests.unit.test_parser",
+        "peekOfCode": "def test_parse_returns_scan_result_with_correct_target():\n    result = parse_trivy_json(EMPTY_TRIVY_OUTPUT, \"nginx:latest\")\n    assert result.target == \"nginx:latest\"\ndef test_parse_returns_trivy_as_scanner():\n    result = parse_trivy_json(EMPTY_TRIVY_OUTPUT, \"nginx:latest\")\n    assert result.scanner == \"trivy\"\ndef test_parse_empty_vulnerabilities_returns_empty_list():\n    result = parse_trivy_json(EMPTY_TRIVY_OUTPUT, \"nginx:latest\")\n    assert result.vulnerabilities == []\n# ---------------------------------------------------------------------------",
+        "detail": "tests.unit.test_parser",
+        "documentation": {}
+    },
+    {
+        "label": "test_parse_returns_trivy_as_scanner",
+        "kind": 2,
+        "importPath": "tests.unit.test_parser",
+        "description": "tests.unit.test_parser",
+        "peekOfCode": "def test_parse_returns_trivy_as_scanner():\n    result = parse_trivy_json(EMPTY_TRIVY_OUTPUT, \"nginx:latest\")\n    assert result.scanner == \"trivy\"\ndef test_parse_empty_vulnerabilities_returns_empty_list():\n    result = parse_trivy_json(EMPTY_TRIVY_OUTPUT, \"nginx:latest\")\n    assert result.vulnerabilities == []\n# ---------------------------------------------------------------------------\n# Ciclo 2: un resultado con una vulnerabilidad\n# ---------------------------------------------------------------------------\nONE_VULN_OUTPUT = json.dumps({",
+        "detail": "tests.unit.test_parser",
+        "documentation": {}
+    },
+    {
+        "label": "test_parse_empty_vulnerabilities_returns_empty_list",
+        "kind": 2,
+        "importPath": "tests.unit.test_parser",
+        "description": "tests.unit.test_parser",
+        "peekOfCode": "def test_parse_empty_vulnerabilities_returns_empty_list():\n    result = parse_trivy_json(EMPTY_TRIVY_OUTPUT, \"nginx:latest\")\n    assert result.vulnerabilities == []\n# ---------------------------------------------------------------------------\n# Ciclo 2: un resultado con una vulnerabilidad\n# ---------------------------------------------------------------------------\nONE_VULN_OUTPUT = json.dumps({\n    \"Results\": [\n        {\n            \"Target\": \"nginx:latest\",",
+        "detail": "tests.unit.test_parser",
+        "documentation": {}
+    },
+    {
+        "label": "test_parse_one_vuln_returns_list_with_one_item",
+        "kind": 2,
+        "importPath": "tests.unit.test_parser",
+        "description": "tests.unit.test_parser",
+        "peekOfCode": "def test_parse_one_vuln_returns_list_with_one_item():\n    result = parse_trivy_json(ONE_VULN_OUTPUT, \"nginx:latest\")\n    assert len(result.vulnerabilities) == 1\ndef test_parse_vuln_maps_id_correctly():\n    result = parse_trivy_json(ONE_VULN_OUTPUT, \"nginx:latest\")\n    assert result.vulnerabilities[0].id == \"CVE-2024-1234\"\ndef test_parse_vuln_maps_package_and_versions():\n    result = parse_trivy_json(ONE_VULN_OUTPUT, \"nginx:latest\")\n    vuln = result.vulnerabilities[0]\n    assert vuln.package == \"openssl\"",
+        "detail": "tests.unit.test_parser",
+        "documentation": {}
+    },
+    {
+        "label": "test_parse_vuln_maps_id_correctly",
+        "kind": 2,
+        "importPath": "tests.unit.test_parser",
+        "description": "tests.unit.test_parser",
+        "peekOfCode": "def test_parse_vuln_maps_id_correctly():\n    result = parse_trivy_json(ONE_VULN_OUTPUT, \"nginx:latest\")\n    assert result.vulnerabilities[0].id == \"CVE-2024-1234\"\ndef test_parse_vuln_maps_package_and_versions():\n    result = parse_trivy_json(ONE_VULN_OUTPUT, \"nginx:latest\")\n    vuln = result.vulnerabilities[0]\n    assert vuln.package == \"openssl\"\n    assert vuln.current_version == \"1.1.1\"\n    assert vuln.fixed_in == \"1.1.2\"\ndef test_parse_vuln_severity_is_lowercased():",
+        "detail": "tests.unit.test_parser",
+        "documentation": {}
+    },
+    {
+        "label": "test_parse_vuln_maps_package_and_versions",
+        "kind": 2,
+        "importPath": "tests.unit.test_parser",
+        "description": "tests.unit.test_parser",
+        "peekOfCode": "def test_parse_vuln_maps_package_and_versions():\n    result = parse_trivy_json(ONE_VULN_OUTPUT, \"nginx:latest\")\n    vuln = result.vulnerabilities[0]\n    assert vuln.package == \"openssl\"\n    assert vuln.current_version == \"1.1.1\"\n    assert vuln.fixed_in == \"1.1.2\"\ndef test_parse_vuln_severity_is_lowercased():\n    result = parse_trivy_json(ONE_VULN_OUTPUT, \"nginx:latest\")\n    assert result.vulnerabilities[0].severity == \"high\"\n# ---------------------------------------------------------------------------",
+        "detail": "tests.unit.test_parser",
+        "documentation": {}
+    },
+    {
+        "label": "test_parse_vuln_severity_is_lowercased",
+        "kind": 2,
+        "importPath": "tests.unit.test_parser",
+        "description": "tests.unit.test_parser",
+        "peekOfCode": "def test_parse_vuln_severity_is_lowercased():\n    result = parse_trivy_json(ONE_VULN_OUTPUT, \"nginx:latest\")\n    assert result.vulnerabilities[0].severity == \"high\"\n# ---------------------------------------------------------------------------\n# Ciclo 3: casos edge\n# ---------------------------------------------------------------------------\ndef test_parse_vuln_without_fixed_version_is_none():\n    output = json.dumps({\n        \"Results\": [\n            {",
+        "detail": "tests.unit.test_parser",
+        "documentation": {}
+    },
+    {
+        "label": "test_parse_vuln_without_fixed_version_is_none",
+        "kind": 2,
+        "importPath": "tests.unit.test_parser",
+        "description": "tests.unit.test_parser",
+        "peekOfCode": "def test_parse_vuln_without_fixed_version_is_none():\n    output = json.dumps({\n        \"Results\": [\n            {\n                \"Target\": \"alpine:3.10\",\n                \"Vulnerabilities\": [\n                    {\n                        \"VulnerabilityID\": \"CVE-2024-9999\",\n                        \"PkgName\": \"musl\",\n                        \"InstalledVersion\": \"1.1.22\",",
+        "detail": "tests.unit.test_parser",
+        "documentation": {}
+    },
+    {
+        "label": "test_parse_aggregates_vulns_from_multiple_results",
+        "kind": 2,
+        "importPath": "tests.unit.test_parser",
+        "description": "tests.unit.test_parser",
+        "peekOfCode": "def test_parse_aggregates_vulns_from_multiple_results():\n    output = json.dumps({\n        \"Results\": [\n            {\n                \"Target\": \"os packages\",\n                \"Vulnerabilities\": [\n                    {\n                        \"VulnerabilityID\": \"CVE-2024-0001\",\n                        \"PkgName\": \"libc\",\n                        \"InstalledVersion\": \"2.31\",",
+        "detail": "tests.unit.test_parser",
+        "documentation": {}
+    },
+    {
+        "label": "test_parse_results_with_no_results_key",
+        "kind": 2,
+        "importPath": "tests.unit.test_parser",
+        "description": "tests.unit.test_parser",
+        "peekOfCode": "def test_parse_results_with_no_results_key():\n    result = parse_trivy_json(json.dumps({}), \"scratch:latest\")\n    assert result.vulnerabilities == []",
+        "detail": "tests.unit.test_parser",
+        "documentation": {}
+    },
+    {
+        "label": "EMPTY_TRIVY_OUTPUT",
+        "kind": 5,
+        "importPath": "tests.unit.test_parser",
+        "description": "tests.unit.test_parser",
+        "peekOfCode": "EMPTY_TRIVY_OUTPUT = json.dumps({\n    \"Results\": [\n        {\n            \"Target\": \"nginx:latest\",\n            \"Vulnerabilities\": None,\n        }\n    ]\n})\ndef test_parse_returns_scan_result_with_correct_target():\n    result = parse_trivy_json(EMPTY_TRIVY_OUTPUT, \"nginx:latest\")",
+        "detail": "tests.unit.test_parser",
+        "documentation": {}
+    },
+    {
+        "label": "ONE_VULN_OUTPUT",
+        "kind": 5,
+        "importPath": "tests.unit.test_parser",
+        "description": "tests.unit.test_parser",
+        "peekOfCode": "ONE_VULN_OUTPUT = json.dumps({\n    \"Results\": [\n        {\n            \"Target\": \"nginx:latest\",\n            \"Vulnerabilities\": [\n                {\n                    \"VulnerabilityID\": \"CVE-2024-1234\",\n                    \"PkgName\": \"openssl\",\n                    \"InstalledVersion\": \"1.1.1\",\n                    \"FixedVersion\": \"1.1.2\",",
+        "detail": "tests.unit.test_parser",
+        "documentation": {}
+    },
+    {
+        "label": "DummyProvider",
+        "kind": 6,
+        "importPath": "tests.unit.test_provider_base",
+        "description": "tests.unit.test_provider_base",
+        "peekOfCode": "class DummyProvider(AIProvider):\n    def complete(self, system_prompt: str, user_prompt: str) -> str:\n        return f\"{system_prompt}::{user_prompt}\"\ndef test_ai_provider_cannot_be_instantiated_directly() -> None:\n    with pytest.raises(TypeError):\n        AIProvider()\ndef test_ai_provider_subclass_implements_complete() -> None:\n    provider = DummyProvider()\n    assert provider.complete(\"system\", \"user\") == \"system::user\"",
+        "detail": "tests.unit.test_provider_base",
+        "documentation": {}
+    },
+    {
+        "label": "test_ai_provider_cannot_be_instantiated_directly",
+        "kind": 2,
+        "importPath": "tests.unit.test_provider_base",
+        "description": "tests.unit.test_provider_base",
+        "peekOfCode": "def test_ai_provider_cannot_be_instantiated_directly() -> None:\n    with pytest.raises(TypeError):\n        AIProvider()\ndef test_ai_provider_subclass_implements_complete() -> None:\n    provider = DummyProvider()\n    assert provider.complete(\"system\", \"user\") == \"system::user\"",
+        "detail": "tests.unit.test_provider_base",
+        "documentation": {}
+    },
+    {
+        "label": "test_ai_provider_subclass_implements_complete",
+        "kind": 2,
+        "importPath": "tests.unit.test_provider_base",
+        "description": "tests.unit.test_provider_base",
+        "peekOfCode": "def test_ai_provider_subclass_implements_complete() -> None:\n    provider = DummyProvider()\n    assert provider.complete(\"system\", \"user\") == \"system::user\"",
+        "detail": "tests.unit.test_provider_base",
+        "documentation": {}
+    },
+    {
+        "label": "test_vulnerability_model_accepts_valid_data",
+        "kind": 2,
+        "importPath": "tests.unit.test_vulnerability_schema",
+        "description": "tests.unit.test_vulnerability_schema",
+        "peekOfCode": "def test_vulnerability_model_accepts_valid_data() -> None:\n    vulnerability = Vulnerability(\n        id=\"CVE-2025-0001\",\n        package=\"openssl\",\n        current_version=\"1.1.1\",\n        fixed_in=\"1.1.2\",\n        severity=\"high\",\n        description=\"Example vulnerability\",\n    )\n    assert vulnerability.id == \"CVE-2025-0001\"",
+        "detail": "tests.unit.test_vulnerability_schema",
+        "documentation": {}
+    },
+    {
+        "label": "test_vulnerability_model_rejects_missing_required_field",
+        "kind": 2,
+        "importPath": "tests.unit.test_vulnerability_schema",
+        "description": "tests.unit.test_vulnerability_schema",
+        "peekOfCode": "def test_vulnerability_model_rejects_missing_required_field() -> None:\n    with pytest.raises(ValidationError):\n        Vulnerability(\n            id=\"CVE-2025-0002\",\n            package=\"glibc\",\n            current_version=\"2.31\",\n            fixed_in=None,\n            severity=\"critical\",\n        )\ndef test_scanresult_parses_nested_vulnerabilities() -> None:",
+        "detail": "tests.unit.test_vulnerability_schema",
+        "documentation": {}
+    },
+    {
+        "label": "test_scanresult_parses_nested_vulnerabilities",
+        "kind": 2,
+        "importPath": "tests.unit.test_vulnerability_schema",
+        "description": "tests.unit.test_vulnerability_schema",
+        "peekOfCode": "def test_scanresult_parses_nested_vulnerabilities() -> None:\n    payload = {\n        \"target\": \"my-image:latest\",\n        \"scanner\": \"trivy\",\n        \"vulnerabilities\": [\n            {\n                \"id\": \"CVE-2025-1000\",\n                \"package\": \"curl\",\n                \"current_version\": \"7.70.0\",\n                \"fixed_in\": \"7.80.0\",",
+        "detail": "tests.unit.test_vulnerability_schema",
+        "documentation": {}
+    },
+    {
+        "label": "PROJECT_ROOT",
+        "kind": 5,
+        "importPath": "tests.conftest",
+        "description": "tests.conftest",
+        "peekOfCode": "PROJECT_ROOT = Path(__file__).resolve().parents[1]\nif str(PROJECT_ROOT) not in sys.path:\n    sys.path.insert(0, str(PROJECT_ROOT))",
+        "detail": "tests.conftest",
+        "documentation": {}
+    }
+]
