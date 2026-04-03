@@ -1,18 +1,12 @@
 """Scan → Enrich → Heal orchestration loop."""
 
+from collections.abc import Iterator
+
 from src.core.trivy import run_trivy_scan
 from src.providers.base import AIProvider
 from src.schema.vulnerability import ScanResult
 from src.utils.parser import parse_trivy_json
-
-_HEAL_SYSTEM_PROMPT = """\
-You are a container security expert. Given a list of CVEs found in a Docker image,
-provide a concise, actionable remediation plan:
-- Which base image version to upgrade to
-- Which packages to pin or update
-- Specific Dockerfile changes (FROM, RUN apt-get, etc.)
-
-Be direct and specific. Format your response with clear sections."""
+from src.utils.prompts import load_prompt
 
 
 def run_scan(target: str) -> ScanResult:
@@ -20,9 +14,10 @@ def run_scan(target: str) -> ScanResult:
     return parse_trivy_json(raw, target)
 
 
-def run_heal(scan_result: ScanResult, provider: AIProvider) -> str:
+def _build_heal_prompt(scan_result: ScanResult) -> str | None:
+    """Build the user prompt for the LLM. Returns None if there are no vulnerabilities."""
     if not scan_result.vulnerabilities:
-        return "No vulnerabilities found. Image is clean."
+        return None
 
     top_vulns = scan_result.vulnerabilities[:20]
     vulns_summary = "\n".join(
@@ -33,9 +28,25 @@ def run_heal(scan_result: ScanResult, provider: AIProvider) -> str:
     total = len(scan_result.vulnerabilities)
     truncation_note = f"\n(showing top 20 of {total} total)" if total > 20 else ""
 
-    user_prompt = (
+    return (
         f"Image: {scan_result.target}\n\n"
         f"Vulnerabilities found:{truncation_note}\n{vulns_summary}\n\n"
         "Provide a remediation plan."
     )
-    return provider.complete(_HEAL_SYSTEM_PROMPT, user_prompt)
+
+
+def run_heal(scan_result: ScanResult, provider: AIProvider) -> str:
+    """Generate a remediation plan (blocking). Used by MCP server."""
+    prompt = _build_heal_prompt(scan_result)
+    if prompt is None:
+        return "No vulnerabilities found. Image is clean."
+    return provider.complete(load_prompt("heal_system"), prompt)
+
+
+def run_heal_stream(scan_result: ScanResult, provider: AIProvider) -> Iterator[str]:
+    """Generate a remediation plan (streaming). Used by CLI."""
+    prompt = _build_heal_prompt(scan_result)
+    if prompt is None:
+        yield "No vulnerabilities found. Image is clean."
+        return
+    yield from provider.stream_complete(load_prompt("heal_system"), prompt)

@@ -1,11 +1,37 @@
 [
     {
+        "label": "os",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "os",
+        "description": "os",
+        "detail": "os",
+        "documentation": {}
+    },
+    {
+        "label": "shutil",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "shutil",
+        "description": "shutil",
+        "detail": "shutil",
+        "documentation": {}
+    },
+    {
         "label": "typer",
         "kind": 6,
         "isExtraImport": true,
         "importPath": "typer",
         "description": "typer",
         "detail": "typer",
+        "documentation": {}
+    },
+    {
+        "label": "box",
+        "importPath": "rich",
+        "description": "rich",
+        "isExtraImport": true,
+        "detail": "rich",
         "documentation": {}
     },
     {
@@ -25,11 +51,27 @@
         "documentation": {}
     },
     {
-        "label": "box",
-        "importPath": "rich",
-        "description": "rich",
+        "label": "Iterator",
+        "importPath": "collections.abc",
+        "description": "collections.abc",
         "isExtraImport": true,
-        "detail": "rich",
+        "detail": "collections.abc",
+        "documentation": {}
+    },
+    {
+        "label": "Iterator",
+        "importPath": "collections.abc",
+        "description": "collections.abc",
+        "isExtraImport": true,
+        "detail": "collections.abc",
+        "documentation": {}
+    },
+    {
+        "label": "Iterator",
+        "importPath": "collections.abc",
+        "description": "collections.abc",
+        "isExtraImport": true,
+        "detail": "collections.abc",
         "documentation": {}
     },
     {
@@ -134,6 +176,14 @@
         "description": "src.utils.parser",
         "isExtraImport": true,
         "detail": "src.utils.parser",
+        "documentation": {}
+    },
+    {
+        "label": "load_prompt",
+        "importPath": "src.utils.prompts",
+        "description": "src.utils.prompts",
+        "isExtraImport": true,
+        "detail": "src.utils.prompts",
         "documentation": {}
     },
     {
@@ -143,15 +193,6 @@
         "importPath": "subprocess",
         "description": "subprocess",
         "detail": "subprocess",
-        "documentation": {}
-    },
-    {
-        "label": "shutil",
-        "kind": 6,
-        "isExtraImport": true,
-        "importPath": "shutil",
-        "description": "shutil",
-        "detail": "shutil",
         "documentation": {}
     },
     {
@@ -176,15 +217,6 @@
         "description": "abc",
         "isExtraImport": true,
         "detail": "abc",
-        "documentation": {}
-    },
-    {
-        "label": "os",
-        "kind": 6,
-        "isExtraImport": true,
-        "importPath": "os",
-        "description": "os",
-        "detail": "os",
         "documentation": {}
     },
     {
@@ -221,21 +253,11 @@
         "documentation": {}
     },
     {
-        "label": "pytest",
-        "kind": 6,
+        "label": "lru_cache",
+        "importPath": "functools",
+        "description": "functools",
         "isExtraImport": true,
-        "importPath": "pytest",
-        "description": "pytest",
-        "detail": "pytest",
-        "documentation": {}
-    },
-    {
-        "label": "sys",
-        "kind": 6,
-        "isExtraImport": true,
-        "importPath": "sys",
-        "description": "sys",
-        "detail": "sys",
+        "detail": "functools",
         "documentation": {}
     },
     {
@@ -247,11 +269,20 @@
         "documentation": {}
     },
     {
+        "label": "pytest",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "pytest",
+        "description": "pytest",
+        "detail": "pytest",
+        "documentation": {}
+    },
+    {
         "label": "scan",
         "kind": 2,
         "importPath": "src.cli.main",
         "description": "src.cli.main",
-        "peekOfCode": "def scan(\n    image: str = typer.Argument(..., help=\"Docker image name (e.g. nginx:latest)\"),\n):\n    \"\"\"Scan an image for CVEs with Trivy and display a summary table.\"\"\"\n    from src.core.orchestrator import run_scan\n    console.print(f\"\\n[bold cyan]🔍 Scanning[/] [white]{image}[/] [bold cyan]...[/]\\n\")\n    try:\n        result = run_scan(image)\n    except RuntimeError as e:\n        console.print(f\"[bold red]Error:[/] {e}\")",
+        "peekOfCode": "def scan(\n    image: str = typer.Argument(..., help=\"Docker image name (e.g. nginx:latest)\"),\n):\n    \"\"\"Scan an image for CVEs with Trivy and display a summary table.\"\"\"\n    from src.core.orchestrator import run_scan\n    with console.status(f\"[bold cyan]Scanning {image} with Trivy...[/]\"):\n        try:\n            result = run_scan(image)\n        except RuntimeError as e:\n            console.print(f\"[bold red]Error:[/] {e}\")",
         "detail": "src.cli.main",
         "documentation": {}
     },
@@ -260,7 +291,16 @@
         "kind": 2,
         "importPath": "src.cli.main",
         "description": "src.cli.main",
-        "peekOfCode": "def heal(\n    image: str = typer.Argument(..., help=\"Docker image to scan and heal\"),\n    model: str = typer.Option(\"deepseek-coder:6.7b\", \"--model\", \"-m\", help=\"Ollama model to use\"),\n):\n    \"\"\"Scan an image and generate an AI-powered remediation plan via Ollama.\"\"\"\n    from src.core.orchestrator import run_scan, run_heal\n    from src.providers.ollama import OllamaProvider\n    console.print(f\"\\n[bold cyan]🔍 Scanning[/] [white]{image}[/] [bold cyan]...[/]\")\n    try:\n        result = run_scan(image)",
+        "peekOfCode": "def heal(\n    image: str = typer.Argument(..., help=\"Docker image to scan and get a remediation plan for\"),\n    model: str = typer.Option(\"deepseek-coder:6.7b\", \"--model\", \"-m\", help=\"Ollama model to use\"),\n):\n    \"\"\"Scan an image and stream an AI-powered remediation plan via Ollama.\n    This command analyses the vulnerabilities found and generates a remediation\n    plan (Dockerfile changes, package upgrades). It does NOT modify your image.\n    \"\"\"\n    from src.core.orchestrator import run_heal_stream, run_scan\n    from src.providers.ollama import OllamaProvider",
+        "detail": "src.cli.main",
+        "documentation": {}
+    },
+    {
+        "label": "doctor",
+        "kind": 2,
+        "importPath": "src.cli.main",
+        "description": "src.cli.main",
+        "peekOfCode": "def doctor():\n    \"\"\"Check that all required dependencies are installed and reachable.\"\"\"\n    import httpx\n    all_ok = True\n    # --- Trivy ---\n    if shutil.which(\"trivy\"):\n        import subprocess\n        v = subprocess.run([\"trivy\", \"--version\"], capture_output=True, text=True)\n        ver = v.stdout.splitlines()[0] if v.returncode == 0 else \"unknown\"\n        console.print(f\"[green]✅ trivy[/]    {ver}\")",
         "detail": "src.cli.main",
         "documentation": {}
     },
@@ -305,7 +345,7 @@
         "kind": 2,
         "importPath": "src.core.orchestrator",
         "description": "src.core.orchestrator",
-        "peekOfCode": "def run_scan(target: str) -> ScanResult:\n    raw = run_trivy_scan(target)\n    return parse_trivy_json(raw, target)\ndef run_heal(scan_result: ScanResult, provider: AIProvider) -> str:\n    if not scan_result.vulnerabilities:\n        return \"No vulnerabilities found. Image is clean.\"\n    top_vulns = scan_result.vulnerabilities[:20]\n    vulns_summary = \"\\n\".join(\n        f\"- {v.id} | {v.package} {v.current_version} \"\n            f\"→ fix: {v.fixed_in or 'N/A'} | {v.severity.upper()}\"",
+        "peekOfCode": "def run_scan(target: str) -> ScanResult:\n    raw = run_trivy_scan(target)\n    return parse_trivy_json(raw, target)\ndef _build_heal_prompt(scan_result: ScanResult) -> str | None:\n    \"\"\"Build the user prompt for the LLM. Returns None if there are no vulnerabilities.\"\"\"\n    if not scan_result.vulnerabilities:\n        return None\n    top_vulns = scan_result.vulnerabilities[:20]\n    vulns_summary = \"\\n\".join(\n        f\"- {v.id} | {v.package} {v.current_version} \"",
         "detail": "src.core.orchestrator",
         "documentation": {}
     },
@@ -314,16 +354,16 @@
         "kind": 2,
         "importPath": "src.core.orchestrator",
         "description": "src.core.orchestrator",
-        "peekOfCode": "def run_heal(scan_result: ScanResult, provider: AIProvider) -> str:\n    if not scan_result.vulnerabilities:\n        return \"No vulnerabilities found. Image is clean.\"\n    top_vulns = scan_result.vulnerabilities[:20]\n    vulns_summary = \"\\n\".join(\n        f\"- {v.id} | {v.package} {v.current_version} \"\n            f\"→ fix: {v.fixed_in or 'N/A'} | {v.severity.upper()}\"\n        for v in top_vulns\n    )\n    total = len(scan_result.vulnerabilities)",
+        "peekOfCode": "def run_heal(scan_result: ScanResult, provider: AIProvider) -> str:\n    \"\"\"Generate a remediation plan (blocking). Used by MCP server.\"\"\"\n    prompt = _build_heal_prompt(scan_result)\n    if prompt is None:\n        return \"No vulnerabilities found. Image is clean.\"\n    return provider.complete(load_prompt(\"heal_system\"), prompt)\ndef run_heal_stream(scan_result: ScanResult, provider: AIProvider) -> Iterator[str]:\n    \"\"\"Generate a remediation plan (streaming). Used by CLI.\"\"\"\n    prompt = _build_heal_prompt(scan_result)\n    if prompt is None:",
         "detail": "src.core.orchestrator",
         "documentation": {}
     },
     {
-        "label": "_HEAL_SYSTEM_PROMPT",
-        "kind": 5,
+        "label": "run_heal_stream",
+        "kind": 2,
         "importPath": "src.core.orchestrator",
         "description": "src.core.orchestrator",
-        "peekOfCode": "_HEAL_SYSTEM_PROMPT = \"\"\"\\\nYou are a container security expert. Given a list of CVEs found in a Docker image,\nprovide a concise, actionable remediation plan:\n- Which base image version to upgrade to\n- Which packages to pin or update\n- Specific Dockerfile changes (FROM, RUN apt-get, etc.)\nBe direct and specific. Format your response with clear sections.\"\"\"\ndef run_scan(target: str) -> ScanResult:\n    raw = run_trivy_scan(target)\n    return parse_trivy_json(raw, target)",
+        "peekOfCode": "def run_heal_stream(scan_result: ScanResult, provider: AIProvider) -> Iterator[str]:\n    \"\"\"Generate a remediation plan (streaming). Used by CLI.\"\"\"\n    prompt = _build_heal_prompt(scan_result)\n    if prompt is None:\n        yield \"No vulnerabilities found. Image is clean.\"\n        return\n    yield from provider.stream_complete(load_prompt(\"heal_system\"), prompt)",
         "detail": "src.core.orchestrator",
         "documentation": {}
     },
@@ -332,7 +372,7 @@
         "kind": 2,
         "importPath": "src.core.trivy",
         "description": "src.core.trivy",
-        "peekOfCode": "def run_trivy_scan(target: str) -> str:\n    if not shutil.which(\"trivy\"):\n        raise RuntimeError(\"trivy not found in PATH. Install it: https://aquasecurity.github.io/trivy\")\n    result = subprocess.run(\n        [\"trivy\", \"image\", \"--format\", \"json\", \"--quiet\", target],\n        capture_output=True,\n        text=True,\n        timeout=120,\n    )\n    if result.returncode != 0:",
+        "peekOfCode": "def run_trivy_scan(target: str) -> str:\n    \"\"\"Run a Trivy image scan. Uses the native binary if available, falls back to Docker.\"\"\"\n    if shutil.which(\"trivy\"):\n        return _run_native(target)\n    if shutil.which(\"docker\"):\n        return _run_via_docker(target)\n    raise RuntimeError(\n        \"trivy not found in PATH and Docker is not available.\\n\"\n        \"Install trivy: https://aquasecurity.github.io/trivy/latest/getting-started/installation/\"\n    )",
         "detail": "src.core.trivy",
         "documentation": {}
     },
@@ -368,7 +408,7 @@
         "kind": 6,
         "importPath": "src.providers.base",
         "description": "src.providers.base",
-        "peekOfCode": "class AIProvider(ABC):\n    @abstractmethod\n    def complete(self, system_prompt: str, user_prompt: str) -> str:\n        pass",
+        "peekOfCode": "class AIProvider(ABC):\n    @abstractmethod\n    def complete(self, system_prompt: str, user_prompt: str) -> str:\n        pass\n    def stream_complete(self, system_prompt: str, user_prompt: str) -> Iterator[str]:\n        \"\"\"Stream response tokens. Default: yields the entire response at once.\"\"\"\n        yield self.complete(system_prompt, user_prompt)",
         "detail": "src.providers.base",
         "documentation": {}
     },
@@ -377,7 +417,7 @@
         "kind": 6,
         "importPath": "src.providers.ollama",
         "description": "src.providers.ollama",
-        "peekOfCode": "class OllamaProvider(AIProvider):\n    def __init__(\n        self,\n        model: str = \"deepseek-coder:6.7b\",\n        base_url: str | None = None,\n    ) -> None:\n        resolved_url = base_url or os.getenv(\"OLLAMA_BASE_URL\", \"http://localhost:11434/v1\")\n        self._client = OpenAI(api_key=\"ollama\", base_url=resolved_url)\n        self._model = model\n    def complete(self, system_prompt: str, user_prompt: str) -> str:",
+        "peekOfCode": "class OllamaProvider(AIProvider):\n    def __init__(\n        self,\n        model: str = \"deepseek-coder:6.7b\",\n        base_url: str | None = None,\n    ) -> None:\n        resolved_url = base_url or os.getenv(\"OLLAMA_BASE_URL\", \"http://localhost:11434/v1\")\n        self._client = OpenAI(api_key=\"ollama\", base_url=resolved_url)\n        self.model = model\n    def complete(self, system_prompt: str, user_prompt: str) -> str:",
         "detail": "src.providers.ollama",
         "documentation": {}
     },
@@ -406,6 +446,24 @@
         "description": "src.utils.parser",
         "peekOfCode": "def parse_trivy_json(raw_json: str, target: str) -> ScanResult:\n    data = json.loads(raw_json)\n    vulns: list[Vulnerability] = []\n    for result in data.get(\"Results\", []):\n        for v in result.get(\"Vulnerabilities\") or []:\n            vulns.append(\n                Vulnerability(\n                    id=v[\"VulnerabilityID\"],\n                    package=v[\"PkgName\"],\n                    current_version=v[\"InstalledVersion\"],",
         "detail": "src.utils.parser",
+        "documentation": {}
+    },
+    {
+        "label": "load_prompt",
+        "kind": 2,
+        "importPath": "src.utils.prompts",
+        "description": "src.utils.prompts",
+        "peekOfCode": "def load_prompt(name: str) -> str:\n    \"\"\"Return the contents of ``<prompts_dir>/<name>.md``.\n    Results are cached so disk reads happen only once per process.\n    Raises ``FileNotFoundError`` with a helpful message if the file is missing.\n    \"\"\"\n    path = _prompts_dir() / f\"{name}.md\"\n    if not path.exists():\n        raise FileNotFoundError(\n            f\"Prompt '{name}' not found at {path}. \"\n            \"Create the file or set DOCKERPULSE_PROMPTS_DIR to a directory that contains it.\"",
+        "detail": "src.utils.prompts",
+        "documentation": {}
+    },
+    {
+        "label": "_BUILTIN_PROMPTS_DIR",
+        "kind": 5,
+        "importPath": "src.utils.prompts",
+        "description": "src.utils.prompts",
+        "peekOfCode": "_BUILTIN_PROMPTS_DIR = Path(__file__).parent.parent / \"prompts\"\ndef _prompts_dir() -> Path:\n    custom = os.getenv(\"DOCKERPULSE_PROMPTS_DIR\")\n    return Path(custom) if custom else _BUILTIN_PROMPTS_DIR\n@lru_cache(maxsize=None)\ndef load_prompt(name: str) -> str:\n    \"\"\"Return the contents of ``<prompts_dir>/<name>.md``.\n    Results are cached so disk reads happen only once per process.\n    Raises ``FileNotFoundError`` with a helpful message if the file is missing.\n    \"\"\"",
+        "detail": "src.utils.prompts",
         "documentation": {}
     },
     {
@@ -568,15 +626,6 @@
         "description": "tests.unit.test_vulnerability_schema",
         "peekOfCode": "def test_scanresult_parses_nested_vulnerabilities() -> None:\n    payload = {\n        \"target\": \"my-image:latest\",\n        \"scanner\": \"trivy\",\n        \"vulnerabilities\": [\n            {\n                \"id\": \"CVE-2025-1000\",\n                \"package\": \"curl\",\n                \"current_version\": \"7.70.0\",\n                \"fixed_in\": \"7.80.0\",",
         "detail": "tests.unit.test_vulnerability_schema",
-        "documentation": {}
-    },
-    {
-        "label": "PROJECT_ROOT",
-        "kind": 5,
-        "importPath": "tests.conftest",
-        "description": "tests.conftest",
-        "peekOfCode": "PROJECT_ROOT = Path(__file__).resolve().parents[1]\nif str(PROJECT_ROOT) not in sys.path:\n    sys.path.insert(0, str(PROJECT_ROOT))",
-        "detail": "tests.conftest",
         "documentation": {}
     }
 ]

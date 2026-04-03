@@ -1,7 +1,2 @@
-import sys
-from pathlib import Path
-
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
+# conftest.py — pytest configuration (no manual sys.path needed: package is
+# installed in editable mode with `pip install -e '.[dev]'`).

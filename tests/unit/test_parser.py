@@ -2,10 +2,10 @@
 Tests for src/utils/parser.py — TDD style.
 Ciclo 1: parse un resultado vacío (sin vulnerabilidades).
 """
+
 import json
 
 from src.utils.parser import parse_trivy_json
-
 
 EMPTY_TRIVY_OUTPUT = json.dumps({
     "Results": [
