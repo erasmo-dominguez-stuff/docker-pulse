@@ -1,5 +1,6 @@
 import os
 import shutil
+from pathlib import Path
 
 import typer
 from rich import box
@@ -17,13 +18,29 @@ _SEVERITY_COLOR = {
     "unknown": "dim",
 }
 
+_SEVERITY_ORDER = ["critical", "high", "medium", "low", "unknown"]
+
+
+def _parse_severities(severity: str | None) -> list[str] | None:
+    """Return a normalised list of severity strings, or None if unset."""
+    if not severity:
+        return None
+    return [s.strip().lower() for s in severity.split(",") if s.strip()]
+
 
 @app.command()
 def scan(
     image: str = typer.Argument(..., help="Docker image name (e.g. nginx:latest)"),
+    severity: str | None = typer.Option(
+        None,
+        "--severity",
+        "-s",
+        help="Show only these severity levels, comma-separated (e.g. critical,high).",
+    ),
 ):
     """Scan an image for CVEs with Trivy and display a summary table."""
     from src.core.orchestrator import run_scan
+    from src.utils.filter import filter_vulnerabilities
 
     with console.status(f"[bold cyan]Scanning {image} with Trivy...[/]"):
         try:
@@ -32,8 +49,19 @@ def scan(
             console.print(f"[bold red]Error:[/] {e}")
             raise typer.Exit(1)
 
-    if not result.vulnerabilities:
+    all_vulns = result.vulnerabilities
+    severities = _parse_severities(severity)
+    display_vulns = filter_vulnerabilities(all_vulns, severities=severities)
+
+    if not all_vulns:
         console.print("[bold green]✅ No vulnerabilities found.[/]")
+        return
+
+    if not display_vulns:
+        console.print(
+            f"[bold green]✅ No {severity.upper()} vulnerabilities found.[/]"
+            f"  ([dim]{len(all_vulns)} total at other severities[/])"
+        )
         return
 
     table = Table(
@@ -41,7 +69,7 @@ def scan(
         box=box.ROUNDED,
         show_lines=True,
     )
-    for v in result.vulnerabilities:
+    for v in display_vulns:
         color = _SEVERITY_COLOR.get(v.severity, "white")
         table.add_row(
             v.id,
@@ -52,23 +80,59 @@ def scan(
         )
 
     console.print(table)
-    console.print(
-        f"\n[bold]Total:[/] {len(result.vulnerabilities)} vulnerabilities in [cyan]{image}[/]\n"
-    )
+    if severities:
+        console.print(
+            f"\n[bold]Showing:[/] {len(display_vulns)} of {len(all_vulns)} vulnerabilities"
+            f" (filter: [cyan]{severity.upper()}[/]) in [cyan]{image}[/]\n"
+        )
+    else:
+        console.print(
+            f"\n[bold]Total:[/] {len(all_vulns)} vulnerabilities in [cyan]{image}[/]\n"
+        )
 
 
 @app.command()
 def heal(
-    image: str = typer.Argument(..., help="Docker image to scan and get a remediation plan for"),
+    image: str = typer.Argument(..., help="Docker image to scan and remediate"),
     model: str = typer.Option("deepseek-coder:6.7b", "--model", "-m", help="Ollama model to use"),
+    severity: str | None = typer.Option(
+        None,
+        "--severity",
+        "-s",
+        help="Only remediate these severity levels, comma-separated (e.g. critical,high).",
+    ),
+    fix_only: bool = typer.Option(
+        False,
+        "--fix-only",
+        help="Only include vulnerabilities that have a known fix available.",
+    ),
+    output: str = typer.Option(
+        "plan",
+        "--output",
+        "-o",
+        help="Output format: plan | dockerfile | commands",
+    ),
+    save: str | None = typer.Option(
+        None,
+        "--save",
+        help="Save the generated output to this file path.",
+    ),
 ):
     """Scan an image and stream an AI-powered remediation plan via Ollama.
 
-    This command analyses the vulnerabilities found and generates a remediation
-    plan (Dockerfile changes, package upgrades). It does NOT modify your image.
+    Use --output dockerfile to get a patched Dockerfile, or --output commands
+    to get shell commands you can run inside the container.
+    This command does NOT modify your image.
     """
+    from collections import Counter
+
     from src.core.orchestrator import run_heal_stream, run_scan
     from src.providers.ollama import OllamaProvider
+    from src.utils.filter import filter_vulnerabilities
+
+    if output not in ("plan", "dockerfile", "commands"):
+        console.print("[bold red]Error:[/] --output must be one of: plan, dockerfile, commands")
+        raise typer.Exit(1)
 
     with console.status(f"[bold cyan]Scanning {image} with Trivy...[/]"):
         try:
@@ -82,30 +146,77 @@ def heal(
         console.print("[bold green]✅ No vulnerabilities found. Nothing to remediate.[/]")
         return
 
-    # Show a quick severity breakdown before streaming
-    from collections import Counter
+    # Severity breakdown of the full scan
     counts = Counter(v.severity for v in result.vulnerabilities)
-    _order = ["critical", "high", "medium", "low", "unknown"]
     breakdown = "  ".join(
         f"[{_SEVERITY_COLOR.get(s, 'white')}]{s.upper()}: {n}[/]"
         for s, n in sorted(
             counts.items(),
-            key=lambda x: _order.index(x[0]) if x[0] in _order else 99,
+            key=lambda x: _SEVERITY_ORDER.index(x[0]) if x[0] in _SEVERITY_ORDER else 99,
         )
     )
     console.print(f"\n[bold]Found {total} vulnerabilities:[/]  {breakdown}")
-    if total > 20:
-        console.print(f"[dim](sending top 20 of {total} to the LLM)[/]")
-    console.print(f"\n[bold yellow]🤖 Generating remediation plan with {model}...[/]\n")
+
+    # Pre-compute filtered list so we can show the count and exit early
+    severities = _parse_severities(severity)
+    filtered = filter_vulnerabilities(result.vulnerabilities, severities, fix_only)
+
+    # Show active filters + match count
+    filter_parts = []
+    if severities:
+        filter_parts.append(f"severity=[cyan]{severity.upper()}[/]")
+    if fix_only:
+        filter_parts.append("fix-only=[cyan]yes[/]")
+    if filter_parts:
+        matched = len(filtered)
+        suffix = f"  \u2192  [bold]{matched}[/] of {total} match" if matched != total else ""
+        console.print(f"[dim]Filters: {', '.join(filter_parts)}[/]{suffix}")
+
+    if not filtered:
+        console.print(
+            "[bold yellow]⚠  No vulnerabilities match the current filters.[/]\n"
+            "   Try removing [cyan]--fix-only[/] or broadening [cyan]--severity[/]."
+        )
+        return
+
+    sending = min(len(filtered), 20)
+    cap_note = f" [dim](top {sending} of {len(filtered)})[/]" if len(filtered) > 20 else ""
+    console.print(f"[dim]Sending {sending} vulnerabilities to LLM{cap_note}[/]")
+
+    _output_label = {
+        "plan": "remediation plan",
+        "dockerfile": "Dockerfile",
+        "commands": "shell commands",
+    }
+    console.print(
+        f"\n[bold yellow]🤖 Generating {_output_label[output]} with {model}...[/]\n"
+    )
 
     provider = OllamaProvider(model=model)
+    collected: list[str] = []
     try:
-        for chunk in run_heal_stream(result, provider):
+        for chunk in run_heal_stream(
+            result,
+            provider,
+            severities=severities,
+            fix_only=fix_only,
+            output_format=output,
+        ):
             print(chunk, end="", flush=True)
+            if save:
+                collected.append(chunk)
         print()  # final newline
-    except Exception as e:
-        console.print(f"\n[bold red]LLM error:[/] {e}")
+    except RuntimeError as e:
+        console.print(f"\n[bold red]❌ {e}[/]")
+        console.print("[dim]Run [cyan]dockerpulse doctor[/] to check your setup.[/]")
         raise typer.Exit(1)
+    except Exception as e:
+        console.print(f"\n[bold red]❌ Unexpected error:[/] {e}")
+        raise typer.Exit(1)
+
+    if save:
+        Path(save).write_text("".join(collected), encoding="utf-8")
+        console.print(f"\n[bold green]✅ Saved to[/] [cyan]{save}[/]")
 
 
 @app.command()

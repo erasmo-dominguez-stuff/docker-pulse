@@ -291,3 +291,176 @@ class TestRunHealStream:
 
         system_arg = provider.stream_complete.call_args[0][0]
         assert system_arg == "MY_SYSTEM"
+
+
+# ---------------------------------------------------------------------------
+# Filtering params: severities / fix_only / output_format
+# ---------------------------------------------------------------------------
+
+
+def _make_mixed_scan() -> ScanResult:
+    """Scan with a mix of severities and fix availability."""
+    return ScanResult(
+        target="testimage:latest",
+        scanner="trivy",
+        vulnerabilities=[
+            Vulnerability(
+                id="CVE-CRIT-FIX",
+                package="pkg1",
+                current_version="1.0",
+                fixed_in="1.1",
+                severity="critical",
+                description="critical with fix",
+            ),
+            Vulnerability(
+                id="CVE-HIGH-FIX",
+                package="pkg2",
+                current_version="2.0",
+                fixed_in="2.1",
+                severity="high",
+                description="high with fix",
+            ),
+            Vulnerability(
+                id="CVE-LOW-NOFIX",
+                package="pkg3",
+                current_version="3.0",
+                fixed_in=None,
+                severity="low",
+                description="low no fix",
+            ),
+        ],
+    )
+
+
+class TestRunHealFiltering:
+    """run_heal respects severity and fix_only filters."""
+
+    def test_severity_filter_limits_vulns_sent_to_llm(self) -> None:
+        from src.core.orchestrator import run_heal
+
+        scan = _make_mixed_scan()
+        provider = MagicMock()
+        provider.complete.return_value = "plan"
+
+        with patch("src.core.orchestrator.load_prompt", return_value="sys"):
+            run_heal(scan, provider, severities=["critical"])
+
+        user_arg = provider.complete.call_args[0][1]
+        assert "CVE-CRIT-FIX" in user_arg
+        assert "CVE-HIGH-FIX" not in user_arg
+        assert "CVE-LOW-NOFIX" not in user_arg
+
+    def test_fix_only_removes_unfixable_vulns(self) -> None:
+        from src.core.orchestrator import run_heal
+
+        scan = _make_mixed_scan()
+        provider = MagicMock()
+        provider.complete.return_value = "plan"
+
+        with patch("src.core.orchestrator.load_prompt", return_value="sys"):
+            run_heal(scan, provider, fix_only=True)
+
+        user_arg = provider.complete.call_args[0][1]
+        assert "CVE-LOW-NOFIX" not in user_arg
+
+    def test_returns_no_vulns_msg_when_filter_eliminates_all(self) -> None:
+        from src.core.orchestrator import run_heal
+
+        scan = _make_mixed_scan()
+        provider = MagicMock()
+
+        with patch("src.core.orchestrator.load_prompt", return_value="sys"):
+            result = run_heal(scan, provider, severities=["unknown"])
+
+        provider.complete.assert_not_called()
+        assert "No vulnerabilities" in result
+
+    def test_output_format_dockerfile_loads_correct_prompt(self) -> None:
+        from src.core.orchestrator import run_heal
+
+        scan = _make_scan()
+        provider = MagicMock()
+        provider.complete.return_value = "FROM nginx"
+
+        with patch("src.core.orchestrator.load_prompt", return_value="sys") as mock_load:
+            run_heal(scan, provider, output_format="dockerfile")
+
+        mock_load.assert_called_with("heal_dockerfile")
+
+    def test_output_format_commands_loads_correct_prompt(self) -> None:
+        from src.core.orchestrator import run_heal
+
+        scan = _make_scan()
+        provider = MagicMock()
+        provider.complete.return_value = "apt-get install -y pkg=1.1"
+
+        with patch("src.core.orchestrator.load_prompt", return_value="sys") as mock_load:
+            run_heal(scan, provider, output_format="commands")
+
+        mock_load.assert_called_with("heal_commands")
+
+    def test_output_format_plan_loads_heal_system_prompt(self) -> None:
+        from src.core.orchestrator import run_heal
+
+        scan = _make_scan()
+        provider = MagicMock()
+        provider.complete.return_value = "plan"
+
+        with patch("src.core.orchestrator.load_prompt", return_value="sys") as mock_load:
+            run_heal(scan, provider, output_format="plan")
+
+        mock_load.assert_called_with("heal_system")
+
+    def test_unknown_format_falls_back_to_heal_system(self) -> None:
+        from src.core.orchestrator import run_heal
+
+        scan = _make_scan()
+        provider = MagicMock()
+        provider.complete.return_value = "fallback"
+
+        with patch("src.core.orchestrator.load_prompt", return_value="sys") as mock_load:
+            run_heal(scan, provider, output_format="invalid_format")
+
+        mock_load.assert_called_with("heal_system")
+
+
+class TestRunHealStreamFiltering:
+    """run_heal_stream also respects severity and fix_only filters."""
+
+    def test_severity_filter_applied_before_streaming(self) -> None:
+        from src.core.orchestrator import run_heal_stream
+
+        scan = _make_mixed_scan()
+        provider = MagicMock()
+        provider.stream_complete.return_value = iter(["token"])
+
+        with patch("src.core.orchestrator.load_prompt", return_value="sys"):
+            list(run_heal_stream(scan, provider, severities=["critical"]))
+
+        user_arg = provider.stream_complete.call_args[0][1]
+        assert "CVE-CRIT-FIX" in user_arg
+        assert "CVE-HIGH-FIX" not in user_arg
+
+    def test_yields_no_vulns_msg_when_filter_eliminates_all(self) -> None:
+        from src.core.orchestrator import run_heal_stream
+
+        scan = _make_mixed_scan()
+        provider = MagicMock()
+
+        with patch("src.core.orchestrator.load_prompt", return_value="sys"):
+            chunks = list(run_heal_stream(scan, provider, severities=["unknown"]))
+
+        provider.stream_complete.assert_not_called()
+        assert any("No vulnerabilities" in c for c in chunks)
+
+    def test_output_format_dockerfile_used_in_stream(self) -> None:
+        from src.core.orchestrator import run_heal_stream
+
+        scan = _make_scan()
+        provider = MagicMock()
+        provider.stream_complete.return_value = iter(["FROM nginx"])
+
+        with patch("src.core.orchestrator.load_prompt", return_value="sys") as mock_load:
+            list(run_heal_stream(scan, provider, output_format="dockerfile"))
+
+        mock_load.assert_called_with("heal_dockerfile")

@@ -259,3 +259,88 @@ class TestStreamComplete:
         chunks = list(provider.stream_complete("sys", "user"))
 
         assert chunks == ["full response"]
+
+
+# ---------------------------------------------------------------------------
+# Error handling
+# ---------------------------------------------------------------------------
+
+
+class TestErrorHandling:
+    """APIConnectionError and NotFoundError are wrapped as RuntimeError."""
+
+    def _make_provider(self, mock_client: MagicMock):
+        with patch("src.providers.ollama.OpenAI", return_value=mock_client):
+            from src.providers.ollama import OllamaProvider
+
+            return OllamaProvider(model="mymodel")
+
+    def test_complete_wraps_connection_error(self) -> None:
+        import openai
+        import pytest
+
+        client = _make_mock_client()
+        client.chat.completions.create.side_effect = openai.APIConnectionError(
+            request=MagicMock()
+        )
+        provider = self._make_provider(client)
+
+        with pytest.raises(RuntimeError, match="ollama serve"):
+            provider.complete("sys", "user")
+
+    def test_complete_wraps_not_found_error(self) -> None:
+        import openai
+        import pytest
+
+        client = _make_mock_client()
+        client.chat.completions.create.side_effect = openai.NotFoundError(
+            message="model not found", response=MagicMock(), body={}
+        )
+        provider = self._make_provider(client)
+
+        with pytest.raises(RuntimeError, match="ollama pull mymodel"):
+            provider.complete("sys", "user")
+
+    def test_stream_complete_wraps_connection_error(self) -> None:
+        import openai
+        import pytest
+
+        client = _make_mock_client()
+        client.chat.completions.create.side_effect = openai.APIConnectionError(
+            request=MagicMock()
+        )
+        provider = self._make_provider(client)
+
+        with pytest.raises(RuntimeError, match="ollama serve"):
+            list(provider.stream_complete("sys", "user"))
+
+    def test_stream_complete_wraps_not_found_error(self) -> None:
+        import openai
+        import pytest
+
+        client = _make_mock_client()
+        client.chat.completions.create.side_effect = openai.NotFoundError(
+            message="model not found", response=MagicMock(), body={}
+        )
+        provider = self._make_provider(client)
+
+        with pytest.raises(RuntimeError, match="ollama pull mymodel"):
+            list(provider.stream_complete("sys", "user"))
+
+    def test_connection_error_message_includes_host(self) -> None:
+        import openai
+        import pytest
+
+        client = _make_mock_client()
+        client.chat.completions.create.side_effect = openai.APIConnectionError(
+            request=MagicMock()
+        )
+
+        with patch("src.providers.ollama.OpenAI", return_value=client):
+            from src.providers.ollama import OllamaProvider
+
+            provider = OllamaProvider(base_url="http://myhost:1234/v1")
+
+        with pytest.raises(RuntimeError, match="myhost:1234"):
+            provider.complete("sys", "user")
+
