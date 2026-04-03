@@ -172,10 +172,10 @@ class TestCombinedFilters:
         from src.utils.filter import filter_vulnerabilities
 
         vulns = [
-            _vuln("CVE-1", "critical", fixed_in="1.1"),   # passes both
-            _vuln("CVE-2", "critical", fixed_in=None),    # fails fix_only
-            _vuln("CVE-3", "high",     fixed_in="2.0"),   # fails severity
-            _vuln("CVE-4", "high",     fixed_in=None),    # fails both
+            _vuln("CVE-1", "critical", fixed_in="1.1"),  # passes both
+            _vuln("CVE-2", "critical", fixed_in=None),  # fails fix_only
+            _vuln("CVE-3", "high", fixed_in="2.0"),  # fails severity
+            _vuln("CVE-4", "high", fixed_in=None),  # fails both
         ]
         result = filter_vulnerabilities(vulns, severities=["critical"], fix_only=True)
         assert [v.id for v in result] == ["CVE-1"]

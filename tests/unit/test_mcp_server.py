@@ -134,9 +134,7 @@ class TestTrivyScanTool:
         from src.mcp.server import trivy_scan
 
         with (
-            patch(
-                "src.mcp.server.run_trivy_scan", return_value=_FAKE_TRIVY_JSON
-            ) as mock_trivy,
+            patch("src.mcp.server.run_trivy_scan", return_value=_FAKE_TRIVY_JSON) as mock_trivy,
             patch("src.mcp.server.parse_trivy_json", return_value=_EMPTY_SCAN),
         ):
             trivy_scan("alpine:3.18")

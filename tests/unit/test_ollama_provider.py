@@ -280,9 +280,7 @@ class TestErrorHandling:
         import pytest
 
         client = _make_mock_client()
-        client.chat.completions.create.side_effect = openai.APIConnectionError(
-            request=MagicMock()
-        )
+        client.chat.completions.create.side_effect = openai.APIConnectionError(request=MagicMock())
         provider = self._make_provider(client)
 
         with pytest.raises(RuntimeError, match="ollama serve"):
@@ -306,9 +304,7 @@ class TestErrorHandling:
         import pytest
 
         client = _make_mock_client()
-        client.chat.completions.create.side_effect = openai.APIConnectionError(
-            request=MagicMock()
-        )
+        client.chat.completions.create.side_effect = openai.APIConnectionError(request=MagicMock())
         provider = self._make_provider(client)
 
         with pytest.raises(RuntimeError, match="ollama serve"):
@@ -332,9 +328,7 @@ class TestErrorHandling:
         import pytest
 
         client = _make_mock_client()
-        client.chat.completions.create.side_effect = openai.APIConnectionError(
-            request=MagicMock()
-        )
+        client.chat.completions.create.side_effect = openai.APIConnectionError(request=MagicMock())
 
         with patch("src.providers.ollama.OpenAI", return_value=client):
             from src.providers.ollama import OllamaProvider
@@ -343,4 +337,3 @@ class TestErrorHandling:
 
         with pytest.raises(RuntimeError, match="myhost:1234"):
             provider.complete("sys", "user")
-

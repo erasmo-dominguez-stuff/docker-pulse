@@ -7,14 +7,16 @@ import json
 
 from src.utils.parser import parse_trivy_json
 
-EMPTY_TRIVY_OUTPUT = json.dumps({
-    "Results": [
-        {
-            "Target": "nginx:latest",
-            "Vulnerabilities": None,
-        }
-    ]
-})
+EMPTY_TRIVY_OUTPUT = json.dumps(
+    {
+        "Results": [
+            {
+                "Target": "nginx:latest",
+                "Vulnerabilities": None,
+            }
+        ]
+    }
+)
 
 
 def test_parse_returns_scan_result_with_correct_target():
@@ -39,23 +41,25 @@ def test_parse_empty_vulnerabilities_returns_empty_list():
 # Ciclo 2: un resultado con una vulnerabilidad
 # ---------------------------------------------------------------------------
 
-ONE_VULN_OUTPUT = json.dumps({
-    "Results": [
-        {
-            "Target": "nginx:latest",
-            "Vulnerabilities": [
-                {
-                    "VulnerabilityID": "CVE-2024-1234",
-                    "PkgName": "openssl",
-                    "InstalledVersion": "1.1.1",
-                    "FixedVersion": "1.1.2",
-                    "Severity": "HIGH",
-                    "Description": "A buffer overflow in openssl.",
-                }
-            ],
-        }
-    ]
-})
+ONE_VULN_OUTPUT = json.dumps(
+    {
+        "Results": [
+            {
+                "Target": "nginx:latest",
+                "Vulnerabilities": [
+                    {
+                        "VulnerabilityID": "CVE-2024-1234",
+                        "PkgName": "openssl",
+                        "InstalledVersion": "1.1.1",
+                        "FixedVersion": "1.1.2",
+                        "Severity": "HIGH",
+                        "Description": "A buffer overflow in openssl.",
+                    }
+                ],
+            }
+        ]
+    }
+)
 
 
 def test_parse_one_vuln_returns_list_with_one_item():
@@ -89,24 +93,27 @@ def test_parse_vuln_severity_is_lowercased():
 # Ciclo 3: casos edge
 # ---------------------------------------------------------------------------
 
+
 def test_parse_vuln_without_fixed_version_is_none():
-    output = json.dumps({
-        "Results": [
-            {
-                "Target": "alpine:3.10",
-                "Vulnerabilities": [
-                    {
-                        "VulnerabilityID": "CVE-2024-9999",
-                        "PkgName": "musl",
-                        "InstalledVersion": "1.1.22",
-                        "Severity": "CRITICAL",
-                        "Description": "No fix available yet.",
-                        # FixedVersion ausente intencionalmente
-                    }
-                ],
-            }
-        ]
-    })
+    output = json.dumps(
+        {
+            "Results": [
+                {
+                    "Target": "alpine:3.10",
+                    "Vulnerabilities": [
+                        {
+                            "VulnerabilityID": "CVE-2024-9999",
+                            "PkgName": "musl",
+                            "InstalledVersion": "1.1.22",
+                            "Severity": "CRITICAL",
+                            "Description": "No fix available yet.",
+                            # FixedVersion ausente intencionalmente
+                        }
+                    ],
+                }
+            ]
+        }
+    )
 
     result = parse_trivy_json(output, "alpine:3.10")
 
@@ -114,36 +121,38 @@ def test_parse_vuln_without_fixed_version_is_none():
 
 
 def test_parse_aggregates_vulns_from_multiple_results():
-    output = json.dumps({
-        "Results": [
-            {
-                "Target": "os packages",
-                "Vulnerabilities": [
-                    {
-                        "VulnerabilityID": "CVE-2024-0001",
-                        "PkgName": "libc",
-                        "InstalledVersion": "2.31",
-                        "FixedVersion": "2.32",
-                        "Severity": "MEDIUM",
-                        "Description": "libc issue",
-                    }
-                ],
-            },
-            {
-                "Target": "python packages",
-                "Vulnerabilities": [
-                    {
-                        "VulnerabilityID": "CVE-2024-0002",
-                        "PkgName": "requests",
-                        "InstalledVersion": "2.25.0",
-                        "FixedVersion": "2.31.0",
-                        "Severity": "LOW",
-                        "Description": "requests issue",
-                    }
-                ],
-            },
-        ]
-    })
+    output = json.dumps(
+        {
+            "Results": [
+                {
+                    "Target": "os packages",
+                    "Vulnerabilities": [
+                        {
+                            "VulnerabilityID": "CVE-2024-0001",
+                            "PkgName": "libc",
+                            "InstalledVersion": "2.31",
+                            "FixedVersion": "2.32",
+                            "Severity": "MEDIUM",
+                            "Description": "libc issue",
+                        }
+                    ],
+                },
+                {
+                    "Target": "python packages",
+                    "Vulnerabilities": [
+                        {
+                            "VulnerabilityID": "CVE-2024-0002",
+                            "PkgName": "requests",
+                            "InstalledVersion": "2.25.0",
+                            "FixedVersion": "2.31.0",
+                            "Severity": "LOW",
+                            "Description": "requests issue",
+                        }
+                    ],
+                },
+            ]
+        }
+    )
 
     result = parse_trivy_json(output, "myapp:latest")
 

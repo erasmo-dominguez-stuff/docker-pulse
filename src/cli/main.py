@@ -65,7 +65,11 @@ def scan(
         return
 
     table = Table(
-        "CVE ID", "Package", "Installed", "Fix", "Severity",
+        "CVE ID",
+        "Package",
+        "Installed",
+        "Fix",
+        "Severity",
         box=box.ROUNDED,
         show_lines=True,
     )
@@ -86,9 +90,7 @@ def scan(
             f" (filter: [cyan]{severity.upper()}[/]) in [cyan]{image}[/]\n"
         )
     else:
-        console.print(
-            f"\n[bold]Total:[/] {len(all_vulns)} vulnerabilities in [cyan]{image}[/]\n"
-        )
+        console.print(f"\n[bold]Total:[/] {len(all_vulns)} vulnerabilities in [cyan]{image}[/]\n")
 
 
 @app.command()
@@ -188,9 +190,7 @@ def heal(
         "dockerfile": "Dockerfile",
         "commands": "shell commands",
     }
-    console.print(
-        f"\n[bold yellow]🤖 Generating {_output_label[output]} with {model}...[/]\n"
-    )
+    console.print(f"\n[bold yellow]🤖 Generating {_output_label[output]} with {model}...[/]\n")
 
     provider = OllamaProvider(model=model)
     collected: list[str] = []
@@ -229,6 +229,7 @@ def doctor():
     # --- Trivy ---
     if shutil.which("trivy"):
         import subprocess
+
         v = subprocess.run(["trivy", "--version"], capture_output=True, text=True)
         ver = v.stdout.splitlines()[0] if v.returncode == 0 else "unknown"
         console.print(f"[green]✅ trivy[/]    {ver}")
@@ -251,7 +252,9 @@ def doctor():
         if models:
             console.print(f"   Models: {', '.join(models)}")
         else:
-            console.print("   [yellow]⚠  No models installed[/]  →  ollama pull deepseek-coder:6.7b")  # noqa: E501
+            console.print(
+                "   [yellow]⚠  No models installed[/]  →  ollama pull deepseek-coder:6.7b"
+            )  # noqa: E501
             all_ok = False
     except Exception:
         console.print(f"[red]❌ ollama[/]   not reachable at {base_url}  →  ollama serve")
@@ -276,4 +279,3 @@ def serve():
 
 if __name__ == "__main__":
     app()
-

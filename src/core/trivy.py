@@ -30,10 +30,17 @@ def _run_via_docker(target: str) -> str:
     """Fallback: run trivy inside Docker. Requires Docker socket access."""
     result = subprocess.run(
         [
-            "docker", "run", "--rm",
-            "-v", "/var/run/docker.sock:/var/run/docker.sock",
+            "docker",
+            "run",
+            "--rm",
+            "-v",
+            "/var/run/docker.sock:/var/run/docker.sock",
             "aquasec/trivy:latest",
-            "image", "--format", "json", "--quiet", target,
+            "image",
+            "--format",
+            "json",
+            "--quiet",
+            target,
         ],
         capture_output=True,
         text=True,

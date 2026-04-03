@@ -50,9 +50,7 @@ def _make_scan(
     return ScanResult(
         target=target,
         scanner="trivy",
-        vulnerabilities=[
-            _make_vuln(f"CVE-2024-{i:04d}") for i in range(vuln_count)
-        ],
+        vulnerabilities=[_make_vuln(f"CVE-2024-{i:04d}") for i in range(vuln_count)],
     )
 
 

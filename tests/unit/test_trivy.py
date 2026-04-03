@@ -50,9 +50,7 @@ class TestDispatch:
 
         with (
             patch("src.core.trivy.shutil.which", side_effect=_which),
-            patch(
-                "src.core.trivy._run_via_docker", return_value=_FAKE_TRIVY_JSON
-            ) as mock_docker,
+            patch("src.core.trivy._run_via_docker", return_value=_FAKE_TRIVY_JSON) as mock_docker,
         ):
             result = run_trivy_scan("nginx:latest")
 

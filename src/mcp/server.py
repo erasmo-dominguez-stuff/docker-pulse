@@ -28,4 +28,3 @@ def get_image_history(image: str) -> str:
     if result.returncode != 0:
         raise RuntimeError(f"docker history failed: {result.stderr}")
     return result.stdout
-

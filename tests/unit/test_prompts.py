@@ -117,9 +117,7 @@ class TestErrorHandling:
         with pytest.raises(FileNotFoundError, match=r"\.md"):
             load_prompt("absent")
 
-    def test_raises_when_custom_dir_prompt_is_missing(
-        self, tmp_path: Path, monkeypatch
-    ) -> None:
+    def test_raises_when_custom_dir_prompt_is_missing(self, tmp_path: Path, monkeypatch) -> None:
         from src.utils.prompts import load_prompt
 
         monkeypatch.setenv("DOCKERPULSE_PROMPTS_DIR", str(tmp_path))

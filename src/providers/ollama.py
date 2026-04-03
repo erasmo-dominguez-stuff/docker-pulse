@@ -23,8 +23,7 @@ class OllamaProvider(AIProvider):
     def _wrap(self, exc: Exception) -> RuntimeError:
         if isinstance(exc, openai.APIConnectionError):
             return RuntimeError(
-                f"Cannot reach Ollama at {self._host()}\n"
-                "  Is it running?  →  ollama serve"
+                f"Cannot reach Ollama at {self._host()}\n  Is it running?  →  ollama serve"
             )
         if isinstance(exc, openai.NotFoundError):
             return RuntimeError(
