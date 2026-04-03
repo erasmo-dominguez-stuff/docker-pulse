@@ -1,0 +1,208 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# test-action.yml — Integration tests for the DockerPulse GitHub Action
+#
+# Each job exercises a different combination of inputs to verify the action
+# behaves correctly end-to-end. These tests run against real Docker images
+# using the Trivy binary installed by the action itself.
+#
+# NOTE: jobs that require Ollama (heal command) are gated behind the
+# `self-hosted` runner label and are skipped on standard runners.
+# ─────────────────────────────────────────────────────────────────────────────
+name: Test Action
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/actions/dockerpulse/**'
+      - '.github/workflows/test-action.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/actions/dockerpulse/**'
+      - '.github/workflows/test-action.yml'
+  workflow_dispatch:   # allow manual trigger
+
+jobs:
+  # ── 1. Basic scan — default inputs ─────────────────────────────────────────
+  scan-defaults:
+    name: 'scan | defaults'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scan python:3.8-slim (all severities)
+        id: scan
+        uses: ./.github/actions/dockerpulse
+        with:
+          image: python:3.8-slim
+
+      - name: Verify trivy-json output exists
+        run: |
+          [[ -f "${{ steps.scan.outputs.trivy-json }}" ]] \
+            || { echo "::error::trivy-json output file not found"; exit 1; }
+          echo "trivy-json is at ${{ steps.scan.outputs.trivy-json }}"
+
+  # ── 2. Scan with severity filter ───────────────────────────────────────────
+  scan-severity-filter:
+    name: 'scan | severity=critical,high'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/dockerpulse
+        with:
+          image: python:3.8-slim
+          severity: critical,high
+
+  # ── 3. Scan on a clean image — must NOT fail on CRITICAL ───────────────────
+  scan-clean-image:
+    name: 'scan | clean image (no fail-on trigger)'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # alpine:latest is kept minimal and rarely has CRITICAL CVEs
+      - uses: ./.github/actions/dockerpulse
+        with:
+          image: alpine:latest
+          severity: critical
+          # fail-on intentionally omitted — this job must always pass
+
+  # ── 4. fail-on CRITICAL — expect exit 1 on a known-vulnerable image ────────
+  scan-fail-on-critical:
+    name: 'scan | fail-on=CRITICAL (expected to fail → negated)'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # python:3.8-slim is known to have CRITICAL CVEs; we expect the action to
+      # exit non-zero and then invert the result to confirm the gate works.
+      - name: Run action (expect failure)
+        id: gate
+        continue-on-error: true
+        uses: ./.github/actions/dockerpulse
+        with:
+          image: python:3.8-slim
+          fail-on: CRITICAL
+
+      - name: Assert the action did fail
+        run: |
+          if [[ "${{ steps.gate.outcome }}" != "failure" ]]; then
+            echo "::error::Expected the action to fail on CRITICAL CVEs but it succeeded."
+            exit 1
+          fi
+          echo "Gate correctly triggered on CRITICAL CVEs."
+
+  # ── 5. Scan different images in parallel ───────────────────────────────────
+  scan-matrix:
+    name: 'scan | ${{ matrix.image }}'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - nginx:latest
+          - node:18-slim
+          - ubuntu:22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/dockerpulse
+        with:
+          image: ${{ matrix.image }}
+          severity: critical,high
+
+  # ── 6. Upload trivy-json as artifact ───────────────────────────────────────
+  scan-upload-artifact:
+    name: 'scan | upload trivy-json artifact'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: dp
+        uses: ./.github/actions/dockerpulse
+        with:
+          image: python:3.8-slim
+          severity: critical,high
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trivy-report-${{ github.run_id }}
+          path: ${{ steps.dp.outputs.trivy-json }}
+          retention-days: 3
+
+  # ── 7. Heal — streaming plan (self-hosted runner with Ollama) ───────────────
+  heal-plan:
+    name: 'heal | output=plan (self-hosted)'
+    runs-on: self-hosted
+    if: github.event_name == 'workflow_dispatch'   # only on manual trigger
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/dockerpulse
+        with:
+          image: python:3.8-slim
+          command: heal
+          severity: critical,high
+          fix-only: 'true'
+          output: plan
+          model: deepseek-coder:6.7b
+
+  # ── 8. Heal — generate Dockerfile (self-hosted runner with Ollama) ──────────
+  heal-dockerfile:
+    name: 'heal | output=dockerfile (self-hosted)'
+    runs-on: self-hosted
+    if: github.event_name == 'workflow_dispatch'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/dockerpulse
+        with:
+          image: python:3.8-slim
+          command: heal
+          severity: critical,high
+          fix-only: 'true'
+          output: dockerfile
+          save: Dockerfile.hardened
+
+      - name: Verify Dockerfile.hardened was created
+        run: |
+          [[ -s Dockerfile.hardened ]] \
+            || { echo "::error::Dockerfile.hardened is missing or empty"; exit 1; }
+          echo "Dockerfile.hardened contents:"
+          cat Dockerfile.hardened
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Dockerfile.hardened
+          path: Dockerfile.hardened
+          retention-days: 7
+
+  # ── 9. Heal — generate shell commands (self-hosted runner with Ollama) ──────
+  heal-commands:
+    name: 'heal | output=commands (self-hosted)'
+    runs-on: self-hosted
+    if: github.event_name == 'workflow_dispatch'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/dockerpulse
+        with:
+          image: nginx:latest
+          command: heal
+          severity: critical
+          fix-only: 'true'
+          output: commands
+          save: patch-commands.sh
+
+      - name: Verify patch script was created
+        run: |
+          [[ -s patch-commands.sh ]] \
+            || { echo "::error::patch-commands.sh is missing or empty"; exit 1; }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: patch-commands
+          path: patch-commands.sh
+          retention-days: 7

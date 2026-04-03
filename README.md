@@ -187,6 +187,25 @@ make ci                      # lint + type check + tests in one shot
 
 ---
 
+### 🚦 Use it as a GitHub Action — block PRs on CRITICAL CVEs
+
+```yaml
+# .github/workflows/security.yml
+steps:
+  - name: Scan image
+    uses: erasmo-dominguez-stuff/docker-pulse@main
+    with:
+      image: python:3.8-slim
+      severity: critical,high
+      fail-on: CRITICAL          # workflow fails if any CRITICAL CVE is found
+```
+
+Results are automatically posted to the **job summary**. The raw Trivy JSON is available via the `trivy-json` output for upload as an artifact. For `heal` (LLM-powered patch generation), point the action at a self-hosted runner with Ollama running, or pass `ollama-url` to an external endpoint stored as a secret.
+
+See [examples/workflows/ci-scan.yml](examples/workflows/ci-scan.yml) for all four usage patterns.
+
+---
+
 ## Requirements
 
 | Dependency | Install |
@@ -306,10 +325,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for how to add new providers, new CLI com
 - [x] `heal` — streaming LLM remediation plan
 - [x] `doctor` — dependency checker
 - [x] MCP server
+- [x] GitHub Actions — reusable workflow action (`fail-on` threshold, job summary, artifact upload)
 - [ ] `harden` — Dockerfile best-practice linter
 - [ ] `optimize` — multi-stage build suggester
 - [ ] OpenAI / Anthropic provider (as alternative to Ollama)
-- [ ] GitHub Actions integration
 
 ---
 

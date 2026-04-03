@@ -1,0 +1,83 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# ci.yml — DockerPulse project CI
+#
+# Runs on every push and PR:
+#   lint     → ruff (style + imports)
+#   test     → pytest unit tests (no network, no subprocesses)
+#   build    → verify the package is installable
+# ─────────────────────────────────────────────────────────────────────────────
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dev dependencies
+        run: pip install --quiet '.[dev]'
+
+      - name: ruff check (style + imports)
+        run: ruff check src tests
+
+      - name: ruff format (check only)
+        run: ruff format --check src tests
+
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dev dependencies
+        run: pip install --quiet '.[dev]'
+
+      - name: Run unit tests with coverage
+        run: pytest tests/unit/ -v --tb=short --cov=src --cov-report=term-missing
+
+      - name: Upload coverage report
+        if: matrix.python-version == '3.11'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: .coverage
+          retention-days: 7
+
+  build:
+    name: Package build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install build tool
+        run: pip install --quiet build
+
+      - name: Build wheel + sdist
+        run: python -m build --wheel --sdist
+
+      - name: Verify CLI entry point is present
+        run: |
+          pip install --quiet dist/*.whl
+          dockerpulse --help
