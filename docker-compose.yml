@@ -1,0 +1,28 @@
+services:
+  ollama:
+    image: ollama/ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama   # models persist across restarts
+
+    # Uncomment the block below to use a GPU (requires nvidia-container-toolkit)
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+  dockerpulse:
+    build: .
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434/v1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock   # Trivy needs the Docker socket
+    depends_on:
+      - ollama
+
+volumes:
+  ollama_data:

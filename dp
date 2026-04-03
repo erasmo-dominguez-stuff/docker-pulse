@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Thin wrapper — runs dockerpulse inside Docker Compose.
+# Usage: ./dp <command> [options]
+#   ./dp scan python:3.8-slim
+#   ./dp heal python:3.8-slim --severity critical,high --output dockerfile
+#   ./dp doctor
+set -euo pipefail
+docker compose run --rm dockerpulse "$@"

@@ -319,7 +319,45 @@ See [examples/workflows/ci-scan.yml](examples/workflows/ci-scan.yml) for all fou
 
 ---
 
-## Requirements
+## Quick Start — zero install (Docker Compose)
+
+The only thing you need on your machine is **Docker**. No Python, no Trivy, no Ollama.
+
+```bash
+# 1. Clone and start the stack
+git clone https://github.com/erasmo-dominguez-stuff/docker-pulse
+cd docker-pulse
+docker compose up -d --build
+
+# 2. Pull a model into Ollama (once — models are cached in a volume)
+docker compose exec ollama ollama pull deepseek-coder:6.7b
+
+# 3. Scan away
+./dp scan python:3.8-slim
+./dp heal python:3.8-slim --severity critical,high --output dockerfile
+./dp doctor
+```
+
+`./dp` is a tiny wrapper that calls `docker compose run --rm dockerpulse "$@"`. Every `dockerpulse` command works:
+
+```bash
+./dp scan nginx:latest --severity critical
+./dp heal nginx:latest --fix-only --output commands
+./dp serve           # starts the MCP server inside the container
+```
+
+> **How it works**: the `dockerpulse` container has Trivy built in and mounts `/var/run/docker.sock`
+> so it can scan images from your local Docker daemon. The `ollama` service runs as a sidecar and
+> its downloaded models persist in a named volume (`ollama_data`) across restarts.
+
+> **GPU (Ollama)**: see the commented-out `deploy` block in [docker-compose.yml](docker-compose.yml)
+> to enable NVIDIA GPU pass-through.
+
+---
+
+## Requirements (native install)
+
+> Skip this section if you are using the Docker Compose setup above.
 
 | Dependency | Install |
 |---|---|
@@ -332,7 +370,7 @@ See [examples/workflows/ci-scan.yml](examples/workflows/ci-scan.yml) for all fou
 
 ---
 
-## Installation
+## Installation (native)
 
 ```bash
 git clone https://github.com/erasmo-dominguez-stuff/docker-pulse
