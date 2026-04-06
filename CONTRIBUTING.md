@@ -6,6 +6,30 @@ Thank you for your interest! This document explains how the codebase is organise
 
 ## Setup
 
+### Option A — Dev Container (recommended)
+
+Open the repo in VS Code and choose **Reopen in Container** when prompted (or
+**Ctrl/Cmd+Shift+P → Dev Containers: Reopen in Container**).
+
+The dev container builds the DockerPulse image, installs all dev dependencies,
+configures the Ruff formatter, and mounts the Docker socket. Ollama should be
+running on your host machine (`ollama serve`) — the container reaches it at
+`http://host.docker.internal:11434` by default.
+
+### Option B — Run the Docker Compose stack + `./dp`
+
+For end-to-end testing with a real Ollama backend (no local Python needed):
+
+```bash
+make stack-up          # builds image, pulls model, starts MCP server
+./dp doctor            # verify everything is healthy
+./dp scan nginx:latest
+```
+
+The MCP SSE endpoint is available at `http://localhost:8000/sse`.
+
+### Option C — Native Python install
+
 ```bash
 git clone https://github.com/erasmo-dominguez-stuff/docker-pulse
 cd docker-pulse
@@ -98,6 +122,22 @@ ruff format src tests     # format
 ```
 
 Rules are defined in `pyproject.toml` (`[tool.ruff]`). The CI gate enforces them.
+
+---
+
+## Key make targets
+
+| Target | What it does |
+|---|---|
+| `make stack-up` | Build & start the full Docker Compose stack |
+| `make stack-down` | Stop containers (volumes preserved) |
+| `make stack-restart` | Rebuild `dockerpulse` image and restart it |
+| `make stack-logs` | Follow live logs |
+| `make test` | Run unit tests |
+| `make lint` | Ruff linter |
+| `make ci` | Full pipeline: lint + format-check + tests |
+| `make scan IMAGE=...` | Scan an image (native install) |
+| `make heal IMAGE=...` | Stream a remediation plan (native install) |
 
 ---
 

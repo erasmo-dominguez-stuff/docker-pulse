@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Thin wrapper — runs a dockerpulse CLI command against the running stack.
+#
+# Prerequisites: start the stack first with:
+#   make stack-up        (builds the image, pulls the model, starts everything)
+#
+# Usage:
+#   ./dp scan python:3.8-slim
+#   ./dp heal python:3.8-slim --severity critical,high --output dockerfile
+#   ./dp doctor
+#
+# The MCP/SSE server is already running as a background service after
+# `make stack-up`. Use ./dp only for one-shot CLI commands.
+set -euo pipefail
+
+if [ $# -eq 0 ]; then
+    # Show help without starting any dependencies.
+    docker compose run --rm --no-deps dockerpulse --help
+    exit 0
+fi
+
+# --no-deps: Ollama is already healthy (started by `make stack-up`).
+# Avoids the healthcheck wait on every CLI invocation.
+docker compose run --rm --no-deps dockerpulse "$@"

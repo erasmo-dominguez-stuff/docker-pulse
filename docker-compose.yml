@@ -1,12 +1,19 @@
 services:
   ollama:
-    image: ollama/ollama
+    image: ollama/ollama:latest
     ports:
       - "11434:11434"
     volumes:
       - ollama_data:/root/.ollama   # models persist across restarts
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
 
-    # Uncomment the block below to use a GPU (requires nvidia-container-toolkit)
+    # Uncomment to use a GPU (requires nvidia-container-toolkit):
     # deploy:
     #   resources:
     #     reservations:
@@ -15,14 +22,33 @@ services:
     #           count: all
     #           capabilities: [gpu]
 
+  # One-shot service: pulls the model into Ollama before dockerpulse starts.
+  # Runs once; if the model is already present, ollama pull is a no-op.
+  ollama-pull:
+    image: ollama/ollama:latest
+    environment:
+      OLLAMA_HOST: "http://ollama:11434"
+    entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-deepseek-coder:6.7b}"]
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: "no"
+
   dockerpulse:
     build: .
+    command: ["serve", "--transport", "sse", "--port", "8000"]
+    ports:
+      - "${DOCKERPULSE_PORT:-8000}:8000"   # MCP SSE endpoint → http://localhost:8000/sse
     environment:
-      OLLAMA_BASE_URL: http://ollama:11434/v1
+      OLLAMA_BASE_URL: "http://ollama:11434/v1"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock   # Trivy needs the Docker socket
     depends_on:
-      - ollama
+      ollama:
+        condition: service_healthy
+      ollama-pull:
+        condition: service_completed_successfully
+    restart: unless-stopped
 
 volumes:
   ollama_data:

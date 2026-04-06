@@ -486,7 +486,7 @@
         "kind": 2,
         "importPath": "src.cli.main",
         "description": "src.cli.main",
-        "peekOfCode": "def serve():\n    \"\"\"Start the DockerPulse MCP server (for use with Claude Desktop / MCP clients).\"\"\"\n    from src.mcp.server import mcp\n    console.print(\"[bold green]🚀 Starting DockerPulse MCP server...[/]\")\n    mcp.run()\nif __name__ == \"__main__\":\n    app()",
+        "peekOfCode": "def serve(\n    transport: str = typer.Option(\n        \"stdio\",\n        \"--transport\",\n        \"-t\",\n        help=\"MCP transport: stdio (Claude Desktop) or sse (HTTP — for containers/remote).\",\n    ),\n    port: int = typer.Option(\n        8000,\n        \"--port\",",
         "detail": "src.cli.main",
         "documentation": {}
     },

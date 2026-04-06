@@ -262,7 +262,7 @@ Any model available in `ollama list` works.
 
 ---
 
-### 🔌 Use it from Claude Desktop (MCP)
+### 🔌 Use it from Claude Desktop (MCP — native install)
 
 ```bash
 dockerpulse serve
@@ -283,19 +283,31 @@ Add to `claude_desktop_config.json`:
 
 Then just ask Claude: _"Scan nginx:latest for vulnerabilities"_ — no terminal needed.
 
+> **Using the Docker stack instead?** The MCP SSE server starts automatically with `make stack-up`.
+> Connect your client to `http://localhost:8000/sse` — no local Python install required.
+
 ---
 
 ### 🛠️ Handy make targets
 
 ```bash
+# Stack (containerised — for end-users)
+make stack-up                # build & start full stack (Ollama + MCP server)
+make stack-down              # stop containers
+make stack-logs              # follow logs
+make stack-restart           # rebuild dockerpulse after code changes
+
+# Native CLI (requires local Python + Trivy + Ollama)
 make doctor                  # check dependencies
-make scan                    # scan IMAGE (default: python:3.8-slim)
+make scan IMAGE=nginx:latest # scan an image
 make scan IMAGE=nginx:latest SEVERITY=critical
-make heal                    # streaming plan
-make heal-dockerfile         # generate Dockerfile.hardened
-make heal-commands           # generate shell patch script
-make test                    # run all 120 unit tests
-make ci                      # lint + type check + tests in one shot
+make heal IMAGE=nginx:latest # streaming remediation plan
+make heal-dockerfile         # save Dockerfile.hardened
+make heal-commands           # generate shell patch commands
+
+# Development
+make test                    # run all unit tests
+make ci                      # lint + format-check + tests
 ```
 
 ---
@@ -324,34 +336,67 @@ See [examples/workflows/ci-scan.yml](examples/workflows/ci-scan.yml) for all fou
 The only thing you need on your machine is **Docker**. No Python, no Trivy, no Ollama.
 
 ```bash
-# 1. Clone and start the stack
+# 1. Clone the repo
 git clone https://github.com/erasmo-dominguez-stuff/docker-pulse
 cd docker-pulse
-docker compose up -d --build
 
-# 2. Pull a model into Ollama (once — models are cached in a volume)
-docker compose exec ollama ollama pull deepseek-coder:6.7b
-
-# 3. Scan away
-./dp scan python:3.8-slim
-./dp heal python:3.8-slim --severity critical,high --output dockerfile
-./dp doctor
+# 2. (Optional) configure model and port, then start the full stack
+cp .env.example .env      # edit OLLAMA_MODEL or DOCKERPULSE_PORT if needed
+make stack-up             # builds image, pulls model automatically, starts all services
 ```
 
-`./dp` is a tiny wrapper that calls `docker compose run --rm dockerpulse "$@"`. Every `dockerpulse` command works:
+`make stack-up` starts three services:
+- **ollama** — LLM backend; downloaded models persist across restarts in a Docker volume
+- **ollama-pull** — one-shot init container that pulls the configured model (no-op on subsequent starts)
+- **dockerpulse** — MCP server reachable at **`http://localhost:8000/sse`** (SSE transport)
+
+Once the stack is up, use the `./dp` CLI wrapper for one-shot commands:
 
 ```bash
-./dp scan nginx:latest --severity critical
+./dp doctor                                                       # verify the stack is healthy
+./dp scan python:3.8-slim                                        # CVE table
+./dp scan nginx:latest --severity critical,high
+./dp heal python:3.8-slim --severity critical,high --output dockerfile
 ./dp heal nginx:latest --fix-only --output commands
-./dp serve           # starts the MCP server inside the container
 ```
 
-> **How it works**: the `dockerpulse` container has Trivy built in and mounts `/var/run/docker.sock`
-> so it can scan images from your local Docker daemon. The `ollama` service runs as a sidecar and
-> its downloaded models persist in a named volume (`ollama_data`) across restarts.
+`./dp` runs `docker compose run --rm --no-deps dockerpulse <args>` — it reuses the already-running
+Ollama sidecar without restarting it, so every invocation is fast.
 
 > **GPU (Ollama)**: see the commented-out `deploy` block in [docker-compose.yml](docker-compose.yml)
 > to enable NVIDIA GPU pass-through.
+
+### Connecting an MCP client (Claude Desktop / Cursor / …)
+
+With the stack running, point your MCP client at the **SSE endpoint**:
+
+```
+http://localhost:8000/sse
+```
+
+Claude Desktop (`claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "dockerpulse": {
+      "url": "http://localhost:8000/sse"
+    }
+  }
+}
+```
+
+Then ask Claude: _"Scan nginx:latest for vulnerabilities"_ — no terminal needed.
+
+### Useful make targets for the stack
+
+```bash
+make stack-up       # build & start (Ollama + model pull + MCP server)
+make stack-down     # stop and remove containers (volumes kept)
+make stack-logs     # follow live logs
+make stack-ps       # show container status
+make stack-restart  # rebuild and restart only dockerpulse (after a code change)
+```
 
 ---
 
@@ -455,15 +500,34 @@ docker-pulse/
 
 ## Development
 
+### Option A — Dev Container (recommended, zero local setup)
+
+Open the repo in VS Code, then press **Ctrl/Cmd+Shift+P → Dev Containers: Reopen in Container**.
+
+The dev container:
+- Builds the DockerPulse image with all dev dependencies pre-installed
+- Mounts the Docker socket so Trivy scans work out of the box
+- Sets `OLLAMA_BASE_URL=http://host.docker.internal:11434` — point Ollama at your host machine
+- Installs the Python + Ruff VS Code extensions and configures format-on-save
+- Runs `pip install -e '.[dev]'` automatically on first open
+
+Start Ollama on your host (`ollama serve`) before opening the container, or run
+`make stack-up` to start the full Compose stack and change `OLLAMA_BASE_URL` to
+`http://ollama:11434/v1` inside the container.
+
+### Option B — Native install
+
 ```bash
-# Run tests
-pytest
+pip install -e '.[dev]'
+dockerpulse doctor   # verify setup
+```
 
-# Lint
-ruff check src tests
+### Running tests and lint
 
-# Format check
-ruff format --check src tests
+```bash
+make test            # pytest tests/unit/ -v
+make lint            # ruff check src tests
+make ci              # lint + format-check + tests in one shot
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how to add new providers, new CLI commands, or new MCP tools.

@@ -269,12 +269,40 @@ def doctor():
 
 
 @app.command()
-def serve():
-    """Start the DockerPulse MCP server (for use with Claude Desktop / MCP clients)."""
+def serve(
+    transport: str = typer.Option(
+        "stdio",
+        "--transport",
+        "-t",
+        help="MCP transport: stdio (Claude Desktop) or sse (HTTP — for containers/remote).",
+    ),
+    port: int = typer.Option(
+        8000,
+        "--port",
+        "-p",
+        help="Port to bind when using --transport sse.",
+    ),
+):
+    """Start the DockerPulse MCP server.
+
+    Use --transport stdio (default) with Claude Desktop.
+    Use --transport sse to expose an HTTP endpoint for containers or remote clients.
+    """
     from src.mcp.server import mcp
 
-    console.print("[bold green]🚀 Starting DockerPulse MCP server...[/]")
-    mcp.run()
+    if transport == "sse":
+        console.print(
+            f"[bold green]🚀 DockerPulse MCP server (SSE) → http://0.0.0.0:{port}/sse[/]"
+        )
+        mcp.run(transport="sse", host="0.0.0.0", port=port)
+    elif transport == "stdio":
+        console.print("[bold green]🚀 Starting DockerPulse MCP server (stdio)...[/]")
+        mcp.run()
+    else:
+        console.print(
+            f"[bold red]Error:[/] unknown transport '{transport}'. Use [cyan]stdio[/] or [cyan]sse[/]."
+        )
+        raise typer.Exit(1)
 
 
 if __name__ == "__main__":

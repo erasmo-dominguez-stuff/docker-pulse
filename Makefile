@@ -129,8 +129,36 @@ heal-commands:  ## Generate shell patch commands  [make heal-commands IMAGE=...]
 		--output commands --model $(MODEL)
 
 .PHONY: serve
-serve:          ## Start the MCP server (stdio transport)
+serve:          ## Start the MCP server (stdio transport, for Claude Desktop)
 	dockerpulse serve
+
+.PHONY: serve-sse
+serve-sse:      ## Start the MCP server over HTTP/SSE on port 8000 (local dev)
+	dockerpulse serve --transport sse
+
+# ────────────────────────────────────────────────────────────────────────────
+# Stack  (containerised deployment — for end-users)
+# ────────────────────────────────────────────────────────────────────────────
+
+.PHONY: stack-up
+stack-up:       ## Build & start the full stack (Ollama + model pull + MCP server)
+	docker compose up --build -d
+
+.PHONY: stack-down
+stack-down:     ## Stop and remove stack containers (volumes are preserved)
+	docker compose down
+
+.PHONY: stack-logs
+stack-logs:     ## Follow live logs for all stack services
+	docker compose logs -f
+
+.PHONY: stack-ps
+stack-ps:       ## Show status of stack containers
+	docker compose ps
+
+.PHONY: stack-restart
+stack-restart:  ## Restart only the dockerpulse service (after a code change)
+	docker compose up --build -d dockerpulse
 
 # ────────────────────────────────────────────────────────────────────────────
 # Build & release
