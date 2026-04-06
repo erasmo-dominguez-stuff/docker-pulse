@@ -23,13 +23,18 @@ on:
       - '.github/workflows/test-action.yml'
   workflow_dispatch:   # allow manual trigger
 
+# Least-privilege: read-only token is sufficient; artifact uploads use
+# the runner-scoped token, not the GITHUB_TOKEN write path.
+permissions:
+  contents: read
+
 jobs:
   # ── 1. Basic scan — default inputs ─────────────────────────────────────────
   scan-defaults:
     name: 'scan | defaults'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
 
       - name: Scan python:3.8-slim (all severities)
         id: scan
@@ -48,7 +53,7 @@ jobs:
     name: 'scan | severity=critical,high'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
 
       - uses: ./.github/actions/dockerpulse
         with:
@@ -60,7 +65,7 @@ jobs:
     name: 'scan | clean image (no fail-on trigger)'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
 
       # alpine:latest is kept minimal and rarely has CRITICAL CVEs
       - uses: ./.github/actions/dockerpulse
@@ -74,7 +79,7 @@ jobs:
     name: 'scan | fail-on=CRITICAL (expected to fail → negated)'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
 
       # python:3.8-slim is known to have CRITICAL CVEs; we expect the action to
       # exit non-zero and then invert the result to confirm the gate works.
@@ -106,7 +111,7 @@ jobs:
           - node:18-slim
           - ubuntu:22.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
 
       - uses: ./.github/actions/dockerpulse
         with:
@@ -118,7 +123,7 @@ jobs:
     name: 'scan | upload trivy-json artifact'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
 
       - id: dp
         uses: ./.github/actions/dockerpulse
@@ -126,7 +131,7 @@ jobs:
           image: python:3.8-slim
           severity: critical,high
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf882  # v4.4.3
         with:
           name: trivy-report-${{ github.run_id }}
           path: ${{ steps.dp.outputs.trivy-json }}
@@ -138,7 +143,7 @@ jobs:
     runs-on: self-hosted
     if: github.event_name == 'workflow_dispatch'   # only on manual trigger
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
 
       - uses: ./.github/actions/dockerpulse
         with:
@@ -155,7 +160,7 @@ jobs:
     runs-on: self-hosted
     if: github.event_name == 'workflow_dispatch'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
 
       - uses: ./.github/actions/dockerpulse
         with:
@@ -173,7 +178,7 @@ jobs:
           echo "Dockerfile.hardened contents:"
           cat Dockerfile.hardened
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf882  # v4.4.3
         with:
           name: Dockerfile.hardened
           path: Dockerfile.hardened
@@ -185,7 +190,7 @@ jobs:
     runs-on: self-hosted
     if: github.event_name == 'workflow_dispatch'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
 
       - uses: ./.github/actions/dockerpulse
         with:
@@ -201,7 +206,7 @@ jobs:
           [[ -s patch-commands.sh ]] \
             || { echo "::error::patch-commands.sh is missing or empty"; exit 1; }
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf882  # v4.4.3
         with:
           name: patch-commands
           path: patch-commands.sh

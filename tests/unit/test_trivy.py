@@ -14,7 +14,7 @@ Spec: src/core/trivy.py
   _run_via_docker(target)
     - on successful subprocess exit           → returns raw stdout
     - on non-zero exit code                   → raises RuntimeError mentioning Docker fallback
-    - invokes aquasec/trivy:latest image      → subprocess command contains that image name
+    - invokes pinned aquasec/trivy image      → subprocess command contains that image name
 """
 
 from unittest.mock import MagicMock, patch
@@ -127,7 +127,7 @@ class TestNativeBackend:
 
 
 class TestDockerFallback:
-    """_run_via_docker runs the aquasec/trivy:latest container."""
+    """_run_via_docker runs the pinned aquasec/trivy container."""
 
     def test_returns_stdout_on_success(self) -> None:
         proc = MagicMock(returncode=0, stdout=_FAKE_TRIVY_JSON, stderr="")
@@ -154,7 +154,7 @@ class TestDockerFallback:
             _run_via_docker("nginx:latest")
 
         cmd = mock_run.call_args[0][0]
-        assert "aquasec/trivy:latest" in cmd
+        assert "aquasec/trivy:0.69.3" in cmd
 
     def test_command_mounts_docker_socket(self) -> None:
         proc = MagicMock(returncode=0, stdout=_FAKE_TRIVY_JSON, stderr="")

@@ -78,13 +78,15 @@ runs:
       elif [[ "$RUNNER_OS" == "macOS" ]]; then
         brew install trivy
       else
+        # Pin to a specific Trivy release — never install from main.
+        TRIVY_VERSION="v0.69.3"
         curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh \
-          | sh -s -- -b /usr/local/bin
+          | sh -s -- -b /usr/local/bin "${TRIVY_VERSION}"
         echo "Installed: $(trivy --version | head -1)"
       fi
 
   - name: Set up Python 3.11
-    uses: actions/setup-python@v5
+    uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b # v5.3.0
     with:
       python-version: '3.11'
 
@@ -103,30 +105,39 @@ runs:
   - name: Run DockerPulse
     id: run
     shell: bash
+    # Security: pass all user-controlled inputs via env vars — never inline
+    # ${{ inputs.* }} directly in shell code (expression injection risk).
     env:
       OLLAMA_BASE_URL: '${{ inputs.ollama-url }}/v1'
       NO_COLOR: '1'
+      DP_IMAGE: ${{ inputs.image }}
+      DP_SEVERITY: ${{ inputs.severity }}
+      DP_COMMAND: ${{ inputs.command }}
+      DP_MODEL: ${{ inputs.model }}
+      DP_FIX_ONLY: ${{ inputs.fix-only }}
+      DP_OUTPUT: ${{ inputs.output }}
+      DP_SAVE: ${{ inputs.save }}
     run: |
       TRIVY_JSON="$(mktemp /tmp/trivy-XXXXXX.json)"
       echo "trivy-json=$TRIVY_JSON" >> "$GITHUB_OUTPUT"
 
-      CMD_ARGS=("${{ inputs.image }}")
-      [[ -n "${{ inputs.severity }}" ]] && CMD_ARGS+=(--severity "${{ inputs.severity }}")
+      CMD_ARGS=("$DP_IMAGE")
+      [[ -n "$DP_SEVERITY" ]] && CMD_ARGS+=(--severity "$DP_SEVERITY")
 
-      if [[ "${{ inputs.command }}" == "heal" ]]; then
-        CMD_ARGS+=(--model "${{ inputs.model }}")
-        [[ "${{ inputs.fix-only }}" == "true" ]] && CMD_ARGS+=(--fix-only)
-        [[ -n "${{ inputs.output }}" ]]           && CMD_ARGS+=(--output "${{ inputs.output }}")
-        [[ -n "${{ inputs.save }}"   ]]           && CMD_ARGS+=(--save   "${{ inputs.save }}"  )
+      if [[ "$DP_COMMAND" == "heal" ]]; then
+        CMD_ARGS+=(--model "$DP_MODEL")
+        [[ "$DP_FIX_ONLY" == "true" ]] && CMD_ARGS+=(--fix-only)
+        [[ -n "$DP_OUTPUT" ]]           && CMD_ARGS+=(--output "$DP_OUTPUT")
+        [[ -n "$DP_SAVE"   ]]           && CMD_ARGS+=(--save   "$DP_SAVE"  )
         {
-          echo "## DockerPulse Heal — \`${{ inputs.image }}\`"
+          echo "## DockerPulse Heal — \`$DP_IMAGE\`"
           echo '```'
           dockerpulse heal "${CMD_ARGS[@]}"
           echo '```'
         } >> "$GITHUB_STEP_SUMMARY"
       else
         {
-          echo "## DockerPulse Scan — \`${{ inputs.image }}\`"
+          echo "## DockerPulse Scan — \`$DP_IMAGE\`"
           echo '```'
           dockerpulse scan "${CMD_ARGS[@]}"
           echo '```'
@@ -136,12 +147,15 @@ runs:
   - name: Enforce severity threshold
     if: inputs.fail-on != ''
     shell: bash
+    env:
+      DP_FAIL_ON: ${{ inputs.fail-on }}
+      DP_IMAGE: ${{ inputs.image }}
     run: |
-      SEVERITY_UPPER=$(echo "${{ inputs.fail-on }}" | tr '[:lower:]' '[:upper:]')
-      echo "Checking for ${SEVERITY_UPPER} vulnerabilities in ${{ inputs.image }}..."
+      SEVERITY_UPPER=$(echo "$DP_FAIL_ON" | tr '[:lower:]' '[:upper:]')
+      echo "Checking for ${SEVERITY_UPPER} vulnerabilities in $DP_IMAGE..."
       trivy image \
         --exit-code 1 \
         --severity  "${SEVERITY_UPPER}" \
         --quiet \
-        "${{ inputs.image }}" \
-        || { echo "::error::${SEVERITY_UPPER} CVEs found in ${{ inputs.image }}"; exit 1; }
+        "$DP_IMAGE" \
+        || { echo "::error::${SEVERITY_UPPER} CVEs found in $DP_IMAGE"; exit 1; }

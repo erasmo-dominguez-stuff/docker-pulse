@@ -35,7 +35,7 @@ def _run_via_docker(target: str) -> str:
             "--rm",
             "-v",
             "/var/run/docker.sock:/var/run/docker.sock",
-            "aquasec/trivy:latest",
+            "aquasec/trivy:0.69.3",  # pinned — update alongside Dockerfile
             "image",
             "--format",
             "json",

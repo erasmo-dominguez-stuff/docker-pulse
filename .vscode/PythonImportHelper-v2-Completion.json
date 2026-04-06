@@ -1062,7 +1062,7 @@
         "kind": 6,
         "importPath": "tests.unit.test_trivy",
         "description": "tests.unit.test_trivy",
-        "peekOfCode": "class TestDockerFallback:\n    \"\"\"_run_via_docker runs the aquasec/trivy:latest container.\"\"\"\n    def test_returns_stdout_on_success(self) -> None:\n        proc = MagicMock(returncode=0, stdout=_FAKE_TRIVY_JSON, stderr=\"\")\n        with patch(\"src.core.trivy.subprocess.run\", return_value=proc):\n            result = _run_via_docker(\"alpine:3.18\")\n        assert result == _FAKE_TRIVY_JSON\n    def test_raises_on_non_zero_exit_code(self) -> None:\n        proc = MagicMock(returncode=1, stdout=\"\", stderr=\"pull access denied\")\n        with patch(\"src.core.trivy.subprocess.run\", return_value=proc):",
+        "peekOfCode": "class TestDockerFallback:\n    \"\"\"_run_via_docker runs the pinned aquasec/trivy container.\"\"\"\n    def test_returns_stdout_on_success(self) -> None:\n        proc = MagicMock(returncode=0, stdout=_FAKE_TRIVY_JSON, stderr=\"\")\n        with patch(\"src.core.trivy.subprocess.run\", return_value=proc):\n            result = _run_via_docker(\"alpine:3.18\")\n        assert result == _FAKE_TRIVY_JSON\n    def test_raises_on_non_zero_exit_code(self) -> None:\n        proc = MagicMock(returncode=1, stdout=\"\", stderr=\"pull access denied\")\n        with patch(\"src.core.trivy.subprocess.run\", return_value=proc):",
         "detail": "tests.unit.test_trivy",
         "documentation": {}
     },
