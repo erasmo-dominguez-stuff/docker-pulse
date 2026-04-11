@@ -8,6 +8,7 @@ SEVERITY      ?= critical,high
 MODEL         ?= deepseek-coder:6.7b
 OUTPUT        ?= plan
 SAVE          ?=
+PORT          ?= 8000
 
 # ── Colours ──────────────────────────────────────────────────────────────────
 BOLD  := \033[1m
@@ -133,8 +134,8 @@ serve:          ## Start the MCP server (stdio transport, for Claude Desktop)
 	dockerpulse serve
 
 .PHONY: serve-sse
-serve-sse:      ## Start the MCP server over HTTP/SSE on port 8000 (local dev)
-	dockerpulse serve --transport sse
+serve-sse:      ## Start the MCP server over HTTP/SSE  [make serve-sse PORT=8000]
+	dockerpulse serve --transport sse --port $(PORT)
 
 # ────────────────────────────────────────────────────────────────────────────
 # Stack  (containerised deployment — for end-users)

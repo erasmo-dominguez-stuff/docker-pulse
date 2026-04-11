@@ -1,7 +1,9 @@
 import os
 import shutil
+import subprocess
 from pathlib import Path
 
+import httpx
 import typer
 from rich import box
 from rich.console import Console
@@ -9,6 +11,62 @@ from rich.table import Table
 
 app = typer.Typer(help="DockerPulse: AI-powered Container SRE", no_args_is_help=True)
 console = Console()
+
+
+# ── Pre-flight helpers ────────────────────────────────────────────────────────
+
+
+def _check_trivy() -> None:
+    """Abort with a clear message if neither trivy nor docker is available."""
+    if shutil.which("trivy"):
+        return
+    if shutil.which("docker"):
+        console.print(
+            "[yellow]⚠  trivy binary not found[/] — using Docker fallback"
+            " (first scan will pull aquasec/trivy)."
+        )
+        return
+    console.print(
+        "[bold red]❌ trivy not found.[/]\n"
+        "   Install it:  [cyan]brew install trivy[/]\n"
+        "   Or Docker must be running for the fallback to work."
+    )
+    raise typer.Exit(1)
+
+
+def _check_ollama(model: str) -> None:
+    """Abort with a clear message if Ollama is unreachable or the model is missing."""
+    raw_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434/v1")
+    base_url = raw_url.rstrip("/").removesuffix("/v1")
+    try:
+        resp = httpx.get(f"{base_url}/api/tags", timeout=3)
+        resp.raise_for_status()
+        models = [m["name"] for m in resp.json().get("models", [])]
+    except Exception:
+        console.print(
+            f"[bold red]❌ Ollama is not running[/] (expected at [cyan]{base_url}[/]).\n"
+            "   Start it:  [cyan]ollama serve[/]"
+        )
+        raise typer.Exit(1)
+
+    if not models:
+        console.print(
+            "[bold red]❌ Ollama has no models installed.[/]\n"
+            f"   Pull one:  [cyan]ollama pull {model}[/]"
+        )
+        raise typer.Exit(1)
+
+    # Fuzzy match: model name without tag is also acceptable
+    base_model = model.split(":")[0]
+    if not any(m == model or m.startswith(base_model + ":") for m in models):
+        available = ", ".join(models)
+        console.print(
+            f"[bold red]❌ Model [cyan]{model}[/] is not installed in Ollama.[/]\n"
+            f"   Pull it:   [cyan]ollama pull {model}[/]\n"
+            f"   Available: [dim]{available}[/]"
+        )
+        raise typer.Exit(1)
+
 
 _SEVERITY_COLOR = {
     "critical": "bold red",
@@ -44,6 +102,9 @@ def scan(
     ),
 ):
     """Scan an image for CVEs and display a summary table."""
+    if not trivy_json_file:
+        _check_trivy()
+
     from src.core.factory import create_scanner
     from src.core.filter import filter_vulnerabilities
     from src.core.orchestrator import run_scan
@@ -139,6 +200,10 @@ def heal(
     to get shell commands you can run inside the container.
     This command does NOT modify your image.
     """
+    if not trivy_json_file:
+        _check_trivy()
+    _check_ollama(model)
+
     from collections import Counter
 
     from src.core.factory import create_provider, create_scanner
@@ -237,14 +302,10 @@ def heal(
 @app.command()
 def doctor():
     """Check that all required dependencies are installed and reachable."""
-    import httpx
-
     all_ok = True
 
     # --- Trivy ---
     if shutil.which("trivy"):
-        import subprocess
-
         v = subprocess.run(["trivy", "--version"], capture_output=True, text=True)
         ver = v.stdout.splitlines()[0] if v.returncode == 0 else "unknown"
         console.print(f"[green]✅ trivy[/]    {ver}")
@@ -307,7 +368,9 @@ def serve(
 
     if transport == "sse":
         console.print(f"[bold green]🚀 DockerPulse MCP server (SSE) → http://0.0.0.0:{port}/sse[/]")
-        mcp.run(transport="sse", host="0.0.0.0", port=port)
+        mcp.settings.host = "0.0.0.0"
+        mcp.settings.port = port
+        mcp.run(transport="sse")
     elif transport == "stdio":
         console.print("[bold green]🚀 Starting DockerPulse MCP server (stdio)...[/]")
         mcp.run()
