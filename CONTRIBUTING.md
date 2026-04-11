@@ -48,27 +48,34 @@ pytest
 
 ```
 src/
-├── cli/main.py           # Public interface — Typer commands
+├── cli/main.py                  # Public interface — Typer commands
 ├── core/
-│   ├── trivy.py          # External tool integration (scan)
-│   └── orchestrator.py   # Combines scanner + provider into a result
-├── mcp/server.py         # MCP tools (thin wrappers around core/)
-├── prompts/              # LLM prompt templates (.md files, one per prompt)
-├── providers/
-│   ├── base.py           # AIProvider ABC
-│   └── ollama.py         # Ollama implementation
-├── schema/vulnerability.py  # Pydantic data models
-└── utils/
-    ├── parser.py         # Trivy JSON → ScanResult
-    └── prompts.py        # Prompt file loader
+│   ├── factory.py               # Wires adapters from config
+│   ├── filter.py                # Severity + fix_only filtering
+│   └── orchestrator.py          # scan → filter → prompt → provider loop
+├── mcp/server.py                # MCP tools (thin wrappers around core/)
+├── ports/
+│   ├── scanner.py               # Scanner ABC — scan(image) → ScanResult
+│   └── ai_provider.py           # AIProvider ABC — complete() + stream_complete()
+├── adapters/
+│   ├── trivy_scanner.py         # Trivy binary + Docker fallback
+│   ├── json_file_scanner.py     # Reads pre-generated Trivy JSON
+│   ├── trivy_parser.py          # Trivy JSON → ScanResult
+│   ├── docker_history.py        # docker history wrapper
+│   └── ollama.py                # OllamaProvider (OpenAI-compatible)
+├── prompts/                     # LLM system prompts (.md, one per format)
+├── schema/vulnerability.py      # Pydantic data models
+└── utils/prompts.py             # Prompt file loader (LRU-cached)
 ```
 
 The data flow is always:
 
 ```
-CLI command
-  → orchestrator.run_scan()    → trivy.py → parser.py → ScanResult
-  → orchestrator.run_heal*()   → prompts.py + provider.py → str/Iterator[str]
+CLI command / MCP tool
+  → core/factory.py          → create_scanner()  → Scanner adapter
+                               → create_provider() → AIProvider adapter
+  → orchestrator.run_scan()   → scanner.scan(image) → ScanResult
+  → orchestrator.run_heal*()  → filter + prompt + provider → str / Iterator[str]
 ```
 
 ---
@@ -81,12 +88,33 @@ CLI command
 
 ---
 
+## How to add a new scanner adapter
+
+1. Create `src/adapters/<name>_scanner.py`.
+2. Subclass `Scanner` from `src/ports/scanner.py`.
+3. Implement `scan(image: str) -> ScanResult`. Raise `RuntimeError` on scanner failure.
+4. Add a branch in `create_scanner()` in `src/core/factory.py`.
+5. Add tests to `tests/unit/test_adapters.py`.
+
+Example skeleton:
+```python
+from src.ports.scanner import Scanner
+from src.schema.vulnerability import ScanResult
+
+class GryperScanner(Scanner):
+    def scan(self, image: str) -> ScanResult:
+        ...
+```
+
+---
+
 ## How to add a new AI provider
 
-1. Create `src/providers/<name>.py`.
-2. Subclass `AIProvider` from `src/providers/base.py`.
-3. Implement `complete()` (required) and optionally `stream_complete()` (defaults to yielding the full response).
-4. Accept configuration via constructor parameters or environment variables — document them in the README.
+1. Create `src/adapters/<name>.py`.
+2. Subclass `AIProvider` from `src/ports/ai_provider.py`.
+3. Implement `complete()` (required). `stream_complete()` defaults to yielding the full response.
+4. Add a branch in `create_provider()` in `src/core/factory.py`.
+5. Document any new environment variables in the README.
 
 Example skeleton:
 ```python

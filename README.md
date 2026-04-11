@@ -4,7 +4,7 @@
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-120%20passed-brightgreen.svg)]()
+[![Tests](https://img.shields.io/badge/tests-67%20passed-brightgreen.svg)]()
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
 ---
@@ -62,15 +62,14 @@ Everything runs on your machine. No telemetry, no API keys, no data leaves your 
 ### Scan pipeline
 
 ```
-run_scan(trivy_json, image)
-  └─▶ parse_trivy_json(trivy_json, image)  # utils/parser.py
-    └─ walks Results[].Vulnerabilities[] → list[Vulnerability]
+run_scan(scanner: Scanner, image: str) → ScanResult
+  └─▶ scanner.scan(image)
+        ├─ TrivyScanner     → subprocess trivy / docker fallback → parse JSON
+        └─ JsonFileScanner  → file read → parse JSON
   └─▶ ScanResult(target, scanner="trivy", vulnerabilities=[...])
 ```
 
-`ScanResult` and `Vulnerability` are Pydantic v2 models defined in `src/schema/vulnerability.py`. Field names map 1:1 to Trivy's JSON output — never rename them.
-
-`ScanResult` and `Vulnerability` are Pydantic v2 models defined in `src/schema/vulnerability.py`. Field names map 1:1 to Trivy's JSON output — never rename them.
+`ScanResult` and `Vulnerability` are Pydantic v2 models defined in `src/schema/vulnerability.py`.
 
 ---
 
@@ -78,58 +77,74 @@ run_scan(trivy_json, image)
 
 ```
 run_heal_stream(scan_result, provider, severities, fix_only, output_format)
-  └─▶ filter_vulnerabilities(vulns, severities, fix_only)   # utils/filter.py
+  └─▶ filter_vulnerabilities(vulns, severities, fix_only)   # core/filter.py
         ├─ severity filter  (case-insensitive set membership)
         └─ fix_only filter  (drop where fixed_in is None)
   └─▶ _build_heal_prompt(target, filtered_vulns[:20])
         └─ plain-text CVE list: "- CVE-xxxx | pkg ver → fix | SEVERITY"
-  └─▶ load_prompt(prompt_name)           # utils/prompts.py — LRU-cached file read
+  └─▶ load_prompt(prompt_name)           # utils/prompts.py — LRU-cached
         └─ reads src/prompts/<name>.md
-           ├─ heal_system.md    → --output plan  (default)
+           ├─ heal_system.md     → --output plan  (default)
            ├─ heal_dockerfile.md → --output dockerfile
-           └─ heal_commands.md  → --output commands
+           └─ heal_commands.md   → --output commands
   └─▶ provider.stream_complete(system_prompt, user_prompt)
-        └─ Ollama: POST /v1/chat/completions (stream=True)
+        └─ OllamaProvider: POST /v1/chat/completions (stream=True)
            yields tokens → CLI prints them as they arrive
 ```
 
-The **top 20** vulnerabilities are sent to the LLM — enough signal for a meaningful plan while keeping prompt size manageable.
+The **top 20** vulnerabilities are sent to the LLM — enough signal while keeping prompt size manageable.
 
 ---
 
-### Provider abstraction
+### Scanner port
 
 ```python
-# src/providers/base.py
+# src/ports/scanner.py
+class Scanner(ABC):
+    @abstractmethod
+    def scan(self, image: str) -> ScanResult: ...
+```
+
+Adding a new scanner (Grype, Snyk CLI, etc.) means creating `src/adapters/<name>_scanner.py`, subclassing `Scanner`, and adding one branch to `create_scanner()` in `src/core/factory.py`.
+
+---
+
+### Provider port
+
+```python
+# src/ports/ai_provider.py
 class AIProvider(ABC):
     def complete(self, system_prompt, user_prompt) -> str: ...
     def stream_complete(self, system_prompt, user_prompt) -> Iterator[str]: ...
 ```
 
-`OllamaProvider` uses the **OpenAI-compatible** endpoint Ollama exposes at `/v1`. Adding a new provider (OpenAI, Anthropic, LM Studio…) means creating `src/providers/<name>.py`, subclassing `AIProvider`, and wiring it up in `src/cli/main.py`.
+`OllamaProvider` uses the **OpenAI-compatible** endpoint Ollama exposes at `/v1`. Adding OpenAI or Anthropic means one new file in `src/adapters/`, zero changes elsewhere.
 
-Error handling is centralised in `_wrap()` inside `ollama.py` — `APIConnectionError` and `NotFoundError` are converted to descriptive `RuntimeError` with actionable messages before they reach the CLI layer.
+Error handling is centralised in `_wrap()` inside `ollama.py` — `APIConnectionError` and `NotFoundError` become descriptive `RuntimeError` with actionable messages before reaching the CLI.
 
 ---
 
 ### Prompt system
 
-Prompts are plain `.md` files in `src/prompts/`. They are loaded at runtime by `load_prompt(name)` (LRU-cached, so the file is read only once per process). The system prompt sets the output format; the user prompt is always the CVE list built by `_build_heal_prompt()`.
+Prompts are plain `.md` files in `src/prompts/`, loaded at runtime by `load_prompt(name)` (LRU-cached). To customise without touching source code:
 
-To customise prompts without touching source code, set `DOCKERPULSE_PROMPTS_DIR` to a directory of your own `.md` files.
+```bash
+DOCKERPULSE_PROMPTS_DIR=~/my-prompts dockerpulse heal python:3.8-slim
+```
 
 ---
 
-### MCP server
+### MCP tools
 
-`dockerpulse serve` starts a [FastMCP](https://github.com/jlowin/fastmcp) server over stdio. It exposes two tools:
+`dockerpulse serve` starts a [FastMCP](https://github.com/jlowin/fastmcp) server over stdio. It exposes three tools:
 
 | Tool | Description |
 |---|---|
-| `trivy_scan(image)` | Full scan — returns `ScanResult.model_dump()` |
-| `get_image_history(image)` | Returns `docker history` output for an image |
+| `scan_image(image)` | Scan and return `ScanResult` as a dict |
+| `heal_image(image, severity?, fix_only?, output_format?)` | AI-powered remediation plan |
+| `get_image_history(image)` | `docker history --no-trunc` output |
 
-MCP clients (Claude Desktop, Cursor, etc.) call these tools via the Model Context Protocol, which means an LLM can autonomously scan images and reason about the results without any terminal interaction.
+MCP clients (Claude Desktop, Cursor, etc.) call these tools via the Model Context Protocol — an LLM can autonomously scan images and reason about the results without terminal interaction.
 
 ---
 
@@ -476,21 +491,31 @@ DOCKERPULSE_PROMPTS_DIR=~/my-prompts dockerpulse heal python:3.8-slim
 ```
 docker-pulse/
 ├── src/
-│   ├── cli/main.py           # Typer CLI (scan, heal, serve, doctor)
+│   ├── cli/main.py                  # Typer CLI (scan, heal, serve, doctor)
 │   ├── core/
-│   │   ├── trivy.py          # Trivy subprocess wrapper (native + Docker fallback)
-│   │   └── orchestrator.py   # Scan → Enrich → Heal loop
-│   ├── mcp/server.py         # FastMCP server (trivy_scan, get_image_history)
-│   ├── prompts/              # LLM prompt templates (Markdown, one file per prompt)
-│   ├── providers/
-│   │   ├── base.py           # AIProvider ABC (complete + stream_complete)
-│   │   └── ollama.py         # Ollama implementation
-│   ├── schema/vulnerability.py  # Pydantic models (Vulnerability, ScanResult)
-│   └── utils/
-│       ├── parser.py         # Trivy JSON → ScanResult
-│       └── prompts.py        # Prompt loader (file-based, LRU-cached)
-├── tests/unit/               # Pytest unit tests (TDD)
-├── examples/dirty/Dockerfile # Intentionally insecure image for testing
+│   │   ├── factory.py               # Creates scanner/provider from config
+│   │   ├── filter.py                # Severity + fix_only filtering
+│   │   └── orchestrator.py          # scan → filter → prompt → provider loop
+│   ├── mcp/server.py                # FastMCP tools (scan_image, heal_image, get_image_history)
+│   ├── ports/
+│   │   ├── scanner.py               # Scanner ABC — scan(image) → ScanResult
+│   │   └── ai_provider.py           # AIProvider ABC — complete() + stream_complete()
+│   ├── adapters/
+│   │   ├── trivy_scanner.py         # Trivy binary + Docker fallback
+│   │   ├── json_file_scanner.py     # Reads pre-generated Trivy JSON from disk
+│   │   ├── trivy_parser.py          # Trivy JSON → ScanResult
+│   │   ├── docker_history.py        # docker history --no-trunc wrapper
+│   │   └── ollama.py                # OllamaProvider (OpenAI-compatible endpoint)
+│   ├── prompts/                     # LLM system prompts (.md, one per output format)
+│   ├── schema/vulnerability.py      # Pydantic v2: Vulnerability, ScanResult
+│   └── utils/prompts.py             # load_prompt() — LRU-cached file read
+├── tests/unit/
+│   ├── test_adapters.py             # TrivyScanner, JsonFileScanner, parser, DockerHistory
+│   ├── test_core.py                 # orchestrator, filter, factory
+│   ├── test_mcp_server.py           # MCP tool delegation
+│   ├── test_ollama.py               # OllamaProvider
+│   └── test_prompts.py              # load_prompt()
+├── examples/dirty/Dockerfile        # Intentionally insecure image for testing
 ├── pyproject.toml
 └── CONTRIBUTING.md
 ```
@@ -533,16 +558,82 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for how to add new providers, new CLI com
 
 ---
 
+## Landscape & Honest Comparison
+
+DockerPulse is a local-first, open-source **AI remediation layer** on top of Trivy. It is not a full security platform — there is no dashboard, no policy engine, no registry integration. Here is an honest comparison with the main alternatives:
+
+| Feature | DockerPulse | Docker Scout | Snyk Container | Grype (Anchore) | Trivy (standalone) |
+|---|:---:|:---:|:---:|:---:|:---:|
+| **CVE scanning** | ✅ via Trivy | ✅ | ✅ | ✅ | ✅ |
+| **AI remediation** | ✅ streaming | ⚠️ static tips | ✅ DeepCode AI | ❌ | ❌ |
+| **Runs fully local — no cloud** | ✅ | ❌ | ❌ | ✅ | ✅ |
+| **Local LLM support** | ✅ Ollama | ❌ | ❌ | ❌ | ❌ |
+| **Multiple output formats** | ✅ plan / Dockerfile / commands | ❌ | ❌ | ❌ | ❌ |
+| **Custom prompts** | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **MCP server (AI agent integration)** | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **Pluggable scanner/LLM architecture** | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **SBOM generation** | ❌ | ✅ | ✅ | ✅ via Syft | ✅ |
+| **IaC / Dockerfile linting** | ❌ | ❌ | ✅ | ❌ | ✅ |
+| **Secret scanning** | ❌ | ❌ | ✅ | ❌ | ✅ |
+| **Registry webhook / auto-scan** | ❌ | ✅ Docker Hub | ✅ | ❌ | ❌ |
+| **GUI / Dashboard** | ❌ | ✅ | ✅ | ❌ | ❌ |
+| **Auto PR with fix** | ❌ | ❌ | ✅ | ❌ | ❌ |
+| **Policy as code** | ❌ | ✅ | ✅ | ❌ | ✅ |
+| **Open source / self-hosted** | ✅ | ⚠️ CLI only | ❌ | ✅ | ✅ |
+| **Price** | Free | Freemium + paid | Freemium + paid | Free | Free |
+
+Legend: ✅ fully supported · ⚠️ partial · ❌ not available
+
+**Where DockerPulse wins:** local LLM remediation with streaming output, MCP agent integration, custom prompts, and a pluggable scanner/provider architecture — everything self-hosted with zero data leaving your machine.
+
+**Where DockerPulse loses:** no SBOM, no IaC/secret scanning, no dashboard, no registry webhooks, no PR generation, no compliance reporting. For those needs, Trivy (scanner) + Snyk (remediation + PRs) is a proven combination. DockerPulse and Trivy standalone are complementary, not competing.
+
+---
+
+## Features to build — competitive gaps
+
+Features that exist in the market but not in DockerPulse yet, ordered by strategic value:
+
+| Priority | Feature | Why it matters | Effort |
+|---|---|---|---|
+| 🔴 High | **RAG + real-time CVE enrichment** | LLM gets live NVD / GHSA / OSV data → less hallucination, better plans. Full proposal: [docs/rag-architecture.md](docs/rag-architecture.md) | M |
+| 🔴 High | **SBOM generation** (CycloneDX / SPDX) | Required by EU CRA, US EO 14028, most enterprise procurement | S |
+| 🔴 High | **Grype adapter** | Second scanner; better SBOM integration than Trivy | S |
+| 🟡 Medium | **OpenAI / Anthropic provider** | Teams already paying for cloud LLMs want a toggle | S |
+| 🟡 Medium | **IaC linting adapter** | Expose Trivy's `--scanners config` — Dockerfile + compose security | S |
+| 🟡 Medium | **Image diff** | Compare security posture between `nginx:1.24` and `nginx:1.26` | M |
+| 🟡 Medium | **Scan history** (SQLite) | Track CVE count trends per image over time | M |
+| 🟠 Medium-low | **Auto PR generation** | Open a GitHub PR with the hardened Dockerfile after `heal` | L |
+| 🟠 Medium-low | **Secret scanning adapter** | Surface Trivy's `--scanners secret` output with LLM triage | S |
+| 🟠 Medium-low | **Policy as code** (OPA/Rego) | Enforce thresholds in CI without writing custom YAML | L |
+| ⚪ Low | **VS Code / Cursor extension** | Right-click Scan from Dockerfile | L |
+| ⚪ Low | **Compliance mapping** | Map CVEs to SOC2 / PCI-DSS / ISO 27001 controls | L |
+
+Effort: S = days · M = 1-2 weeks · L = sprint+
+
+### Where to double down — already unique
+
+- **MCP server**: no scanner competitor has native MCP. As agentic AI workflows become standard, this is a structural moat worth investing in (RAG-powered tools, multi-step agent scans).
+- **Local LLM + custom prompts**: privacy-sensitive industries (finance, healthcare, defence) cannot send CVE data to OpenAI. DockerPulse is the only tool that keeps everything on-premises and lets teams control the prompt.
+- **Pluggable architecture**: when a new scanner (Grype, Snyk CLI) or model (Llama 4, Gemma 3, Mistral) ships, adopting it takes one adapter file and one factory line — competitors require configuration changes across their entire platform.
+
+---
+
 ## Roadmap
 
 - [x] `scan` — CVE table with Trivy
-- [x] `heal` — streaming LLM remediation plan
+- [x] `heal` — streaming LLM remediation plan (plan / Dockerfile / commands)
 - [x] `doctor` — dependency checker
-- [x] MCP server
-- [x] GitHub Actions — reusable workflow action (`fail-on` threshold, job summary, artifact upload)
-- [ ] `harden` — Dockerfile best-practice linter
-- [ ] `optimize` — multi-stage build suggester
-- [ ] OpenAI / Anthropic provider (as alternative to Ollama)
+- [x] MCP server — 3 tools: `scan_image`, `heal_image`, `get_image_history`
+- [x] Hexagonal architecture — pluggable `Scanner` and `AIProvider` ports
+- [x] GitHub Actions — reusable workflow (`fail-on` threshold, job summary, artifact upload)
+- [ ] RAG + CVE enrichment — real-time NVD/GHSA context (see [docs/rag-architecture.md](docs/rag-architecture.md))
+- [ ] SBOM generation — CycloneDX / SPDX
+- [ ] Grype adapter — second scanner source
+- [ ] OpenAI / Anthropic provider
+- [ ] Scan history — SQLite persistence per image
+- [ ] Auto PR generation — GitHub PR with hardened Dockerfile
+- [ ] `diff` — compare security posture between image versions
 
 ---
 
