@@ -22,19 +22,22 @@ class TestMcpTools:
         expected = _empty_scan()
 
         with (
-            patch("src.mcp.server.create_scanner", return_value=MagicMock()),
-            patch("src.mcp.server.run_scan", return_value=expected),
+            patch("src.core.factory.TrivyScanner"),
+            patch("src.core.orchestrator.run_scan", return_value=expected),
         ):
-            assert scan_image("nginx:latest") == expected.model_dump()
+            with patch("src.core.orchestrator.run_scan", return_value=expected):
+                result = scan_image("nginx:latest")
+
+        assert result == expected.model_dump()
 
     def test_heal_image_returns_response(self) -> None:
         from src.mcp.server import heal_image
 
         with (
-            patch("src.mcp.server.create_scanner", return_value=MagicMock()),
-            patch("src.mcp.server.run_scan", return_value=_empty_scan()),
-            patch("src.mcp.server.create_provider", return_value=MagicMock()),
-            patch("src.mcp.server.run_heal", return_value="Upgrade base image."),
+            patch("src.core.factory.TrivyScanner"),
+            patch("src.core.orchestrator.run_scan", return_value=_empty_scan()),
+            patch("src.core.factory.OllamaProvider"),
+            patch("src.core.orchestrator.run_heal", return_value="Upgrade base image."),
         ):
             assert heal_image("nginx:latest") == "Upgrade base image."
 
@@ -44,7 +47,10 @@ class TestMcpTools:
         mock_adapter = MagicMock()
         mock_adapter.get_history.return_value = "IMAGE LAYER HISTORY"
 
-        with patch("src.mcp.server.DockerHistoryAdapter", return_value=mock_adapter):
+        with patch(
+            "src.adapters.docker_history.DockerHistoryAdapter",
+            return_value=mock_adapter,
+        ):
             result = get_image_history("nginx:latest")
 
         mock_adapter.get_history.assert_called_once_with("nginx:latest")
