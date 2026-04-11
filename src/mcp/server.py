@@ -2,18 +2,13 @@ import subprocess
 
 from mcp.server.fastmcp import FastMCP
 
-from src.core.trivy import run_trivy_scan
 from src.utils.parser import parse_trivy_json
 
 mcp = FastMCP("docker-pulse")
 
 
-@mcp.tool()
-def trivy_scan(image: str) -> dict:
-    """Scan a Docker image for CVEs using Trivy. Returns structured vulnerability data."""
-    raw = run_trivy_scan(image)
-    result = parse_trivy_json(raw, image)
-    return result.model_dump()
+
+# Deprecated: trivy_scan tool removed. Use parse_trivy_json directly if needed.
 
 
 @mcp.tool()

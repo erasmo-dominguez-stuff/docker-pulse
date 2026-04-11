@@ -66,46 +66,24 @@ def _make_empty_scan(target: str = "scratch:latest") -> ScanResult:
 class TestRunScan:
     """run_scan orchestrates Trivy invocation and JSON parsing."""
 
-    def test_calls_run_trivy_scan_with_target(self) -> None:
+    def test_calls_parse_trivy_json_with_target(self) -> None:
         from src.core.orchestrator import run_scan
 
-        with (
-            patch(
-                "src.core.orchestrator.run_trivy_scan", return_value=_EMPTY_TRIVY_JSON
-            ) as mock_trivy,
-            patch(
-                "src.core.orchestrator.parse_trivy_json",
-                return_value=_make_empty_scan(),
-            ),
-        ):
-            run_scan("nginx:latest")
+        trivy_json = '{"Results": [{"Target": "nginx:latest", "Vulnerabilities": null}]}'
+        with patch(
+            "src.core.orchestrator.parse_trivy_json",
+            return_value=_make_empty_scan(),
+        ) as mock_parse:
+            run_scan(trivy_json, "nginx:latest")
 
-        mock_trivy.assert_called_once_with("nginx:latest")
-
-    def test_passes_raw_output_to_parser(self) -> None:
-        from src.core.orchestrator import run_scan
-
-        raw = '{"Results": [{"Target": "nginx:latest", "Vulnerabilities": null}]}'
-        with (
-            patch("src.core.orchestrator.run_trivy_scan", return_value=raw),
-            patch(
-                "src.core.orchestrator.parse_trivy_json",
-                return_value=_make_empty_scan(),
-            ) as mock_parse,
-        ):
-            run_scan("nginx:latest")
-
-        mock_parse.assert_called_once_with(raw, "nginx:latest")
+        mock_parse.assert_called_once_with(trivy_json, "nginx:latest")
 
     def test_returns_scan_result_from_parser(self) -> None:
         from src.core.orchestrator import run_scan
 
         expected = _make_scan("nginx:latest", vuln_count=3)
-        with (
-            patch("src.core.orchestrator.run_trivy_scan", return_value=_EMPTY_TRIVY_JSON),
-            patch("src.core.orchestrator.parse_trivy_json", return_value=expected),
-        ):
-            result = run_scan("nginx:latest")
+        with patch("src.core.orchestrator.parse_trivy_json", return_value=expected):
+            result = run_scan(_EMPTY_TRIVY_JSON, "nginx:latest")
 
         assert result is expected
 

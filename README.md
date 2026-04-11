@@ -50,7 +50,7 @@ Everything runs on your machine. No telemetry, no API keys, no data leaves your 
 | **CLI** | `src/cli/main.py` | Parse arguments, render Rich tables/spinners, stream output to terminal |
 | **MCP server** | `src/mcp/server.py` | Expose tools to LLM clients (Claude Desktop, etc.) — thin wrappers only |
 | **Orchestrator** | `src/core/orchestrator.py` | All business logic: coordinate scan → filter → prompt → provider |
-| **Trivy wrapper** | `src/core/trivy.py` | Run Trivy as a subprocess; native binary or Docker fallback |
+| **Trivy input** | Trivy JSON file | Accepts Trivy JSON as input; does not run Trivy directly |
 | **Providers** | `src/providers/` | Abstract LLM interface; Ollama implementation today, extensible |
 | **Utils** | `src/utils/` | Stateless helpers: JSON parser, prompt loader, vulnerability filter |
 | **Schema** | `src/schema/` | Pydantic v2 models — the only shared data contract |
@@ -62,14 +62,13 @@ Everything runs on your machine. No telemetry, no API keys, no data leaves your 
 ### Scan pipeline
 
 ```
-run_scan(image)
-  └─▶ run_trivy_scan(image)          # core/trivy.py
-        ├─ shutil.which("trivy")  → subprocess ["trivy", "image", "--format", "json"]
-        └─ fallback: docker run aquasec/trivy image --format json
-  └─▶ parse_trivy_json(raw, target)  # utils/parser.py
-        └─ walks Results[].Vulnerabilities[] → list[Vulnerability]
+run_scan(trivy_json, image)
+  └─▶ parse_trivy_json(trivy_json, image)  # utils/parser.py
+    └─ walks Results[].Vulnerabilities[] → list[Vulnerability]
   └─▶ ScanResult(target, scanner="trivy", vulnerabilities=[...])
 ```
+
+`ScanResult` and `Vulnerability` are Pydantic v2 models defined in `src/schema/vulnerability.py`. Field names map 1:1 to Trivy's JSON output — never rename them.
 
 `ScanResult` and `Vulnerability` are Pydantic v2 models defined in `src/schema/vulnerability.py`. Field names map 1:1 to Trivy's JSON output — never rename them.
 
