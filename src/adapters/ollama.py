@@ -4,7 +4,7 @@ from collections.abc import Iterator
 import openai
 from openai import OpenAI
 
-from src.providers.base import AIProvider
+from src.ports.ai_provider import AIProvider
 
 
 class OllamaProvider(AIProvider):

@@ -1,6 +1,6 @@
 services:
   ollama:
-    image: ollama/ollama:latest
+    image: ollama/ollama@sha256:63f052826604a28a83795df1a66d9e364410c0b8d1357a62a885c62cef05cdbb
     ports:
       - "11434:11434"
     volumes:
@@ -25,7 +25,7 @@ services:
   # One-shot service: pulls the model into Ollama before dockerpulse starts.
   # Runs once; if the model is already present, ollama pull is a no-op.
   ollama-pull:
-    image: ollama/ollama:latest
+    image: ollama/ollama@sha256:63f052826604a28a83795df1a66d9e364410c0b8d1357a62a885c62cef05cdbb
     environment:
       OLLAMA_HOST: "http://ollama:11434"
     entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-deepseek-coder:6.7b}"]

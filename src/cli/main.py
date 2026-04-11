@@ -31,6 +31,11 @@ def _parse_severities(severity: str | None) -> list[str] | None:
 @app.command()
 def scan(
     image: str = typer.Argument(..., help="Docker image name (e.g. nginx:latest)"),
+    trivy_json_file: str | None = typer.Option(
+        None,
+        "--trivy-json",
+        help="Path to a pre-generated Trivy JSON file. If omitted, Trivy runs automatically.",
+    ),
     severity: str | None = typer.Option(
         None,
         "--severity",
@@ -38,14 +43,17 @@ def scan(
         help="Show only these severity levels, comma-separated (e.g. critical,high).",
     ),
 ):
-    """Scan an image for CVEs with Trivy and display a summary table."""
+    """Scan an image for CVEs and display a summary table."""
+    from src.core.factory import create_scanner
+    from src.core.filter import filter_vulnerabilities
     from src.core.orchestrator import run_scan
-    from src.utils.filter import filter_vulnerabilities
 
-    with console.status(f"[bold cyan]Scanning {image} with Trivy...[/]"):
+    scanner = create_scanner(trivy_json_file)
+
+    with console.status(f"[bold cyan]Scanning {image}...[/]"):
         try:
-            result = run_scan(image)
-        except RuntimeError as e:
+            result = run_scan(scanner, image)
+        except (RuntimeError, FileNotFoundError) as e:
             console.print(f"[bold red]Error:[/] {e}")
             raise typer.Exit(1)
 
@@ -96,6 +104,11 @@ def scan(
 @app.command()
 def heal(
     image: str = typer.Argument(..., help="Docker image to scan and remediate"),
+    trivy_json_file: str | None = typer.Option(
+        None,
+        "--trivy-json",
+        help="Path to a pre-generated Trivy JSON file. If omitted, Trivy runs automatically.",
+    ),
     model: str = typer.Option("deepseek-coder:6.7b", "--model", "-m", help="Ollama model to use"),
     severity: str | None = typer.Option(
         None,
@@ -128,18 +141,20 @@ def heal(
     """
     from collections import Counter
 
+    from src.core.factory import create_provider, create_scanner
+    from src.core.filter import filter_vulnerabilities
     from src.core.orchestrator import run_heal_stream, run_scan
-    from src.providers.ollama import OllamaProvider
-    from src.utils.filter import filter_vulnerabilities
 
     if output not in ("plan", "dockerfile", "commands"):
         console.print("[bold red]Error:[/] --output must be one of: plan, dockerfile, commands")
         raise typer.Exit(1)
 
-    with console.status(f"[bold cyan]Scanning {image} with Trivy...[/]"):
+    scanner = create_scanner(trivy_json_file)
+
+    with console.status(f"[bold cyan]Scanning {image}...[/]"):
         try:
-            result = run_scan(image)
-        except RuntimeError as e:
+            result = run_scan(scanner, image)
+        except (RuntimeError, FileNotFoundError) as e:
             console.print(f"[bold red]Error:[/] {e}")
             raise typer.Exit(1)
 
@@ -192,7 +207,7 @@ def heal(
     }
     console.print(f"\n[bold yellow]🤖 Generating {_output_label[output]} with {model}...[/]\n")
 
-    provider = OllamaProvider(model=model)
+    provider = create_provider(model=model)
     collected: list[str] = []
     try:
         for chunk in run_heal_stream(
@@ -291,16 +306,15 @@ def serve(
     from src.mcp.server import mcp
 
     if transport == "sse":
-        console.print(
-            f"[bold green]🚀 DockerPulse MCP server (SSE) → http://0.0.0.0:{port}/sse[/]"
-        )
+        console.print(f"[bold green]🚀 DockerPulse MCP server (SSE) → http://0.0.0.0:{port}/sse[/]")
         mcp.run(transport="sse", host="0.0.0.0", port=port)
     elif transport == "stdio":
         console.print("[bold green]🚀 Starting DockerPulse MCP server (stdio)...[/]")
         mcp.run()
     else:
         console.print(
-            f"[bold red]Error:[/] unknown transport '{transport}'. Use [cyan]stdio[/] or [cyan]sse[/]."
+            f"[bold red]Error:[/] unknown transport '{transport}'."
+            " Use [cyan]stdio[/] or [cyan]sse[/]."
         )
         raise typer.Exit(1)
 

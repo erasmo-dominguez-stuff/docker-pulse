@@ -90,7 +90,7 @@ CLI command
 
 Example skeleton:
 ```python
-from src.providers.base import AIProvider
+from src.ports.ai_provider import AIProvider
 
 class MyProvider(AIProvider):
     def complete(self, system_prompt: str, user_prompt: str) -> str:

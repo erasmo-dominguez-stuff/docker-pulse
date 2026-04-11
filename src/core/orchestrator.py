@@ -2,11 +2,10 @@
 
 from collections.abc import Iterator
 
-import json
-from src.providers.base import AIProvider
+from src.core.filter import filter_vulnerabilities
+from src.ports.ai_provider import AIProvider
+from src.ports.scanner import Scanner
 from src.schema.vulnerability import ScanResult, Vulnerability
-from src.utils.filter import filter_vulnerabilities
-from src.utils.parser import parse_trivy_json
 from src.utils.prompts import load_prompt
 
 # Maps --output values to their system prompt files in src/prompts/
@@ -19,11 +18,9 @@ _OUTPUT_PROMPT: dict[str, str] = {
 _NO_VULNS_MSG = "No vulnerabilities found matching the given filters. Image is clean."
 
 
-def run_scan(trivy_json: str, target: str) -> ScanResult:
-    """
-    Accepts Trivy JSON output as a string and parses it into a ScanResult.
-    """
-    return parse_trivy_json(trivy_json, target)
+def run_scan(scanner: Scanner, image: str) -> ScanResult:
+    """Scan an image using the provided Scanner adapter."""
+    return scanner.scan(image)
 
 
 def _build_heal_prompt(target: str, vulns: list[Vulnerability]) -> str:
