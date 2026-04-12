@@ -70,7 +70,32 @@ class TrivyScanner(Scanner):
 
     def scan(self, image: str) -> ScanResult:
         raw_json = self._run_trivy(image)
-        return parse_trivy_json(raw_json, image)
+        result = parse_trivy_json(raw_json, image)
+        # Trivy doesn't always populate RepoDigests (e.g. for local images).
+        # Fall back to `docker inspect` to get the content-addressable reference.
+        if result.digest is None:
+            result = result.model_copy(update={"digest": self._get_digest(image)})
+        return result
+
+    @staticmethod
+    def _get_digest(image: str) -> str | None:
+        """Return the first RepoDigest for *image* from the local Docker daemon.
+
+        Returns ``None`` if Docker is unavailable or the image has no digest
+        (e.g. it was built locally and never pushed to a registry).
+        """
+        if not shutil.which("docker"):
+            return None
+        proc = subprocess.run(
+            ["docker", "inspect", image, "--format", "{{index .RepoDigests 0}}"],
+            capture_output=True,
+            text=True,
+        )
+        if proc.returncode != 0:
+            return None
+        value = proc.stdout.strip()
+        # Docker returns the literal string "<no value>" when the list is empty.
+        return value if value and value != "<no value>" else None
 
     def _run_trivy(self, image: str) -> str:
         # ── Fast-fail: avoid a multi-minute TCP timeout ─────────────────────

@@ -29,7 +29,12 @@ def run_scan(scanner: Scanner, image: str) -> ScanResult:
     return result
 
 
-def _build_heal_prompt(target: str, vulns: list[Vulnerability], vuln_cap: int = 10) -> str:
+def _build_heal_prompt(
+    target: str,
+    vulns: list[Vulnerability],
+    vuln_cap: int = 10,
+    digest: str | None = None,
+) -> str:
     """Build the user prompt from a pre-filtered vulnerability list."""
     top_vulns = vulns[:vuln_cap]
     total = len(vulns)
@@ -41,10 +46,12 @@ def _build_heal_prompt(target: str, vulns: list[Vulnerability], vuln_cap: int = 
         for v in top_vulns
     )
     truncation_note = f"\n(showing top {vuln_cap} of {total} total)" if total > vuln_cap else ""
+    pinned_ref = f"Pinned reference: {digest}\n" if digest else ""
 
     return (
-        f"Image: {target}\n\n"
-        f"Vulnerabilities found:{truncation_note}\n{vulns_summary}\n\n"
+        f"Image: {target}\n"
+        f"{pinned_ref}"
+        f"\nVulnerabilities found:{truncation_note}\n{vulns_summary}\n\n"
         "Provide a remediation plan."
     )
 
@@ -67,7 +74,7 @@ def run_heal(
     )
     if not vulns:
         return _NO_VULNS_MSG
-    prompt = _build_heal_prompt(scan_result.target, vulns, vuln_cap)
+    prompt = _build_heal_prompt(scan_result.target, vulns, vuln_cap, scan_result.digest)
     prompt_name = _OUTPUT_PROMPT.get(output_format, "heal_system")
     return provider.complete(load_prompt(prompt_name), prompt)
 
@@ -86,6 +93,6 @@ def run_heal_stream(
     if not vulns:
         yield _NO_VULNS_MSG
         return
-    prompt = _build_heal_prompt(scan_result.target, vulns, vuln_cap)
+    prompt = _build_heal_prompt(scan_result.target, vulns, vuln_cap, scan_result.digest)
     prompt_name = _OUTPUT_PROMPT.get(output_format, "heal_system")
     yield from provider.stream_complete(load_prompt(prompt_name), prompt)

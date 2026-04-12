@@ -441,6 +441,127 @@ class TestTrivyParser:
         result = parse_trivy_json(json.dumps({}), "scratch:latest")
         assert result.vulnerabilities == []
 
+    def test_extracts_digest_from_metadata(self) -> None:
+        from src.adapters.trivy_parser import parse_trivy_json
+
+        raw = json.dumps(
+            {
+                "Metadata": {"RepoDigests": ["python@sha256:deadbeef1234"]},
+                "Results": [],
+            }
+        )
+        result = parse_trivy_json(raw, "python:3.8-slim")
+        assert result.digest == "python@sha256:deadbeef1234"
+
+    def test_digest_is_none_when_metadata_absent(self) -> None:
+        from src.adapters.trivy_parser import parse_trivy_json
+
+        result = parse_trivy_json(json.dumps({"Results": []}), "python:3.8-slim")
+        assert result.digest is None
+
+    def test_digest_is_none_when_repo_digests_empty(self) -> None:
+        from src.adapters.trivy_parser import parse_trivy_json
+
+        raw = json.dumps({"Metadata": {"RepoDigests": []}, "Results": []})
+        result = parse_trivy_json(raw, "python:3.8-slim")
+        assert result.digest is None
+
+
+# ===========================================================================
+# TrivyScanner._get_digest
+# ===========================================================================
+
+
+class TestGetDigest:
+    """TrivyScanner._get_digest falls back to docker inspect for the digest."""
+
+    def test_returns_digest_on_success(self) -> None:
+        from src.adapters.trivy_scanner import TrivyScanner
+
+        proc = MagicMock(returncode=0, stdout="python@sha256:abc123\n")
+        with (
+            patch("src.adapters.trivy_scanner.shutil.which", return_value="/usr/bin/docker"),
+            patch("src.adapters.trivy_scanner.subprocess.run", return_value=proc),
+        ):
+            assert TrivyScanner._get_digest("python:3.8-slim") == "python@sha256:abc123"
+
+    def test_returns_none_when_docker_unavailable(self) -> None:
+        from src.adapters.trivy_scanner import TrivyScanner
+
+        with patch("src.adapters.trivy_scanner.shutil.which", return_value=None):
+            assert TrivyScanner._get_digest("python:3.8-slim") is None
+
+    def test_returns_none_on_inspect_failure(self) -> None:
+        from src.adapters.trivy_scanner import TrivyScanner
+
+        proc = MagicMock(returncode=1, stdout="")
+        with (
+            patch("src.adapters.trivy_scanner.shutil.which", return_value="/usr/bin/docker"),
+            patch("src.adapters.trivy_scanner.subprocess.run", return_value=proc),
+        ):
+            assert TrivyScanner._get_digest("local-build:latest") is None
+
+    def test_returns_none_for_no_value_sentinel(self) -> None:
+        """docker inspect returns '<no value>' for locally-built images with no registry push."""
+        from src.adapters.trivy_scanner import TrivyScanner
+
+        proc = MagicMock(returncode=0, stdout="<no value>\n")
+        with (
+            patch("src.adapters.trivy_scanner.shutil.which", return_value="/usr/bin/docker"),
+            patch("src.adapters.trivy_scanner.subprocess.run", return_value=proc),
+        ):
+            assert TrivyScanner._get_digest("local-build:latest") is None
+
+    def test_scan_uses_trivy_digest_when_present(self) -> None:
+        """Digest from Trivy metadata takes priority; _get_digest should not be called."""
+        from src.adapters.trivy_scanner import TrivyScanner
+
+        trivy_json = json.dumps(
+            {
+                "Metadata": {"RepoDigests": ["python@sha256:from_trivy"]},
+                "Results": [],
+            }
+        )
+        inspect_ok = MagicMock(returncode=0, stdout="sha256:localid")
+        trivy_ok = MagicMock(returncode=0, stdout=trivy_json, stderr="")
+
+        def fake_run(cmd, **_kwargs):
+            return inspect_ok if "inspect" in cmd else trivy_ok
+
+        with (
+            patch("src.adapters.trivy_scanner.shutil.which", return_value="/usr/bin/trivy"),
+            patch("src.adapters.trivy_scanner.subprocess.run", side_effect=fake_run),
+        ):
+            result = TrivyScanner().scan("python:3.8-slim")
+
+        assert result.digest == "python@sha256:from_trivy"
+
+    def test_scan_falls_back_to_inspect_when_trivy_has_no_digest(self) -> None:
+        from src.adapters.trivy_scanner import TrivyScanner
+
+        trivy_json = json.dumps({"Results": []})  # no Metadata/RepoDigests
+        inspect_ok = MagicMock(returncode=0, stdout="sha256:localid")  # _is_image_local
+        inspect_digest = MagicMock(returncode=0, stdout="python@sha256:from_inspect\n")
+        trivy_ok = MagicMock(returncode=0, stdout=trivy_json, stderr="")
+
+        call_count = {"inspect": 0}
+
+        def fake_run(cmd, **_kwargs):
+            if "inspect" in cmd and "--format" in cmd:
+                call_count["inspect"] += 1
+                if call_count["inspect"] == 1:
+                    return inspect_ok  # _is_image_local call
+                return inspect_digest  # _get_digest call
+            return trivy_ok
+
+        with (
+            patch("src.adapters.trivy_scanner.shutil.which", return_value="/usr/bin/trivy"),
+            patch("src.adapters.trivy_scanner.subprocess.run", side_effect=fake_run),
+        ):
+            result = TrivyScanner().scan("python:3.8-slim")
+
+        assert result.digest == "python@sha256:from_inspect"
+
 
 # ===========================================================================
 # DockerHistoryAdapter

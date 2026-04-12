@@ -141,6 +141,33 @@ class TestRunHeal:
         assert "CVE-2024-0009" in user_arg
         assert "CVE-2024-0010" not in user_arg
 
+    def test_digest_included_in_prompt_when_present(self) -> None:
+        from src.core.orchestrator import run_heal
+
+        provider = MagicMock()
+        provider.complete.return_value = "plan"
+        scan = _scan()
+        scan = scan.model_copy(update={"digest": "python@sha256:deadbeef"})
+
+        with patch("src.core.orchestrator.load_prompt", return_value="sys"):
+            run_heal(scan, provider)
+
+        user_arg = provider.complete.call_args[0][1]
+        assert "python@sha256:deadbeef" in user_arg
+
+    def test_digest_absent_from_prompt_when_none(self) -> None:
+        from src.core.orchestrator import run_heal
+
+        provider = MagicMock()
+        provider.complete.return_value = "plan"
+
+        with patch("src.core.orchestrator.load_prompt", return_value="sys"):
+            run_heal(_scan(), provider)  # digest=None by default
+
+        user_arg = provider.complete.call_args[0][1]
+        assert "sha256" not in user_arg
+        assert "Pinned reference" not in user_arg
+
 
 # ===========================================================================
 # run_heal filtering
