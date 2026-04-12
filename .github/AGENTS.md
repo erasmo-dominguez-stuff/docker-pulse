@@ -20,10 +20,10 @@ Stack: Python 3.11+, Typer, Rich, Pydantic v2, FastMCP, OpenAI-compatible client
 
 | Layer | Path | Allowed to call |
 |---|---|---|
-| CLI | `src/cli/main.py` | `src/core/`, `src/providers/` |
-| Core | `src/core/` | `src/utils/`, `src/schema/`, `src/providers/` (via ABC) |
+| CLI | `src/cli/main.py` | `src/core/` only |
+| Core | `src/core/` | `src/utils/`, `src/schema/`, ports (via ABC) |
 | MCP server | `src/mcp/server.py` | `src/core/` only |
-| Providers | `src/providers/` | external APIs only |
+| Adapters | `src/adapters/` | external systems only |
 | Utils | `src/utils/` | `src/schema/` only |
 
 **No circular imports. No business logic in `src/cli/` or `src/mcp/`.**
@@ -69,11 +69,11 @@ def my_command(image: str = typer.Argument(..., help="...")):
 ```
 
 ### Adding a new provider
-- Subclass `AIProvider` from `src/providers/base.py`.
+- Subclass `AIProvider` from `src/ports/ai_provider.py`.
 - Implement `complete(system_prompt, user_prompt) -> str`.
 - Optionally override `stream_complete()` for token streaming.
-- Read config from constructor args + env vars. Document env vars in README.
-- File: `src/providers/<name>.py`.
+- Read config from constructor args + env vars. Document in `docs/configuration.md`.
+- File: `src/adapters/<name>.py`.
 
 ### Adding a new prompt
 - Create `src/prompts/<name>.md` — plain text, context-free (no Python).
@@ -122,12 +122,14 @@ def my_tool(image: str) -> dict:
 | File | Purpose |
 |---|---|
 | `src/schema/vulnerability.py` | `Vulnerability` and `ScanResult` Pydantic models |
-| `src/utils/parser.py` | `parse_trivy_json(raw_json, target) -> ScanResult` |
-| `src/core/trivy.py` | `run_trivy_scan(target) -> str` (native + Docker fallback) |
-| `src/providers/base.py` | `AIProvider` ABC |
-| `src/providers/ollama.py` | Ollama via OpenAI-compatible client |
+| `src/adapters/trivy_parser.py` | `parse_trivy_json(raw_json, target) -> ScanResult` |
+| `src/adapters/trivy_scanner.py` | `TrivyScanner` — binary + Docker fallback + digest extraction |
+| `src/ports/ai_provider.py` | `AIProvider` ABC |
+| `src/adapters/ollama.py` | `OllamaProvider` — local Ollama via OpenAI-compatible HTTP |
+| `src/adapters/openai_compatible.py` | `OpenAICompatibleProvider` — Groq, Cerebras, OpenRouter, vLLM |
 | `src/core/orchestrator.py` | `run_scan()`, `run_heal()`, `run_heal_stream()` |
 | `src/utils/prompts.py` | `load_prompt(name) -> str` (LRU-cached file reader) |
-| `src/prompts/heal_system.md` | System prompt for the heal command |
+| `src/prompts/heal_system.md` | System prompt for `--output plan` (default) |
+| `src/prompts/heal_dockerfile.md` | System prompt for `--output dockerfile` |
 | `src/cli/main.py` | Commands: `scan`, `heal`, `doctor`, `serve` |
-| `src/mcp/server.py` | MCP tools: `trivy_scan`, `get_image_history` |
+| `src/mcp/server.py` | MCP tools: `scan_image`, `heal_image`, `get_image_history` |

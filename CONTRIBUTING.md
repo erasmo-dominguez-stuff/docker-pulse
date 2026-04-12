@@ -44,71 +44,7 @@ pytest
 
 DockerPulse uses a **hexagonal architecture** (ports & adapters). Business logic lives in `core/`, entry points (CLI, MCP) are thin wrappers, and all I/O goes through abstract ports implemented by concrete adapters.
 
-```
-src/
-├── cli/main.py                  # Typer commands — argument parsing + Rich display only
-├── core/
-│   ├── factory.py               # Wires adapters from config (create_scanner, create_provider)
-│   ├── filter.py                # Severity + fix_only filtering
-│   └── orchestrator.py          # scan → filter → prompt → provider loop
-├── mcp/server.py                # MCP tools (thin wrappers around core/)
-├── ports/
-│   ├── scanner.py               # Scanner ABC — scan(image) → ScanResult
-│   └── ai_provider.py           # AIProvider ABC — complete() + stream_complete()
-├── adapters/
-│   ├── trivy_scanner.py         # Trivy binary + Docker fallback + digest extraction
-│   ├── json_file_scanner.py     # Reads pre-generated Trivy JSON
-│   ├── trivy_parser.py          # Trivy JSON → ScanResult (digest from RepoDigests)
-│   ├── docker_history.py        # docker history wrapper
-│   ├── ollama.py                # OllamaProvider (local Ollama — OpenAI-compatible HTTP)
-│   └── openai_compatible.py     # OpenAICompatibleProvider (Groq, Cerebras, OpenRouter, …)
-├── prompts/                     # LLM system prompts (.md, one per output format)
-├── schema/vulnerability.py      # Pydantic v2: Vulnerability, ScanResult (+ digest)
-└── utils/
-    ├── config.py                # Layered config loader (TOML files + env vars)
-    ├── prompts.py               # load_prompt() — LRU-cached file reader
-    └── trace.py                 # get_logger(), setup_logging(verbose) — Rich logging
-```
-
-### Data flow
-
-Every user action — whether it comes from the CLI or an MCP client — follows the same path through the system:
-
-```
-CLI command / MCP tool
-  → core/factory.py
-      → create_scanner()    → TrivyScanner | JsonFileScanner
-      → create_provider()   → OllamaProvider | OpenAICompatibleProvider
-  → orchestrator.run_scan()
-      → scanner.scan(image) → ScanResult (includes digest when available)
-  → orchestrator.run_heal*()
-      → filter_vulnerabilities(vulns, severities, fix_only)
-      → _build_heal_prompt(target, capped_vulns, digest)
-      → load_prompt(format)
-      → provider.stream_complete(system, user)
-      → yields tokens → CLI prints / MCP returns
-```
-
-### Provider routing
-
-`create_provider()` in `factory.py` checks whether `api_key` is present:
-
-- **`api_key` set** → `OpenAICompatibleProvider` — works with Groq, Cerebras, OpenRouter, Together AI, Mistral, self-hosted vLLM, or any `/v1/chat/completions` endpoint.
-- **`api_key` not set** → `OllamaProvider` — assumes a local Ollama instance.
-
-Both providers share the same port interface (`AIProvider`), so the orchestrator and CLI are completely unaware of which one is in use.
-
-### Config system
-
-The config system is implemented in `src/utils/config.py`. It merges four layers (highest priority first):
-
-1. **CLI flags** — passed directly as function arguments (never stored)
-2. **Environment variables** — `DOCKERPULSE_*` prefix
-3. **Project config** — `.dockerpulse.toml` in the current or any parent directory
-4. **User config** — `~/.config/dockerpulse/config.toml`
-5. **Built-in defaults** — `_DEFAULTS` dictionary in `config.py`
-
-The merge is shallow per section (`[defaults]`, `[ollama]`, `[provider]`, `[server]`). A project config partially overrides the user config — only keys explicitly set are replaced.
+For the full component diagram, data flow, config layering, and provider routing diagrams see **[docs/architecture.md](docs/architecture.md)**.
 
 ---
 
@@ -181,7 +117,7 @@ The existing `OpenAICompatibleProvider` in `src/adapters/openai_compatible.py` i
 2. Add a default value to the `_DEFAULTS` dict.
 3. Map an env var in the `# --- env overrides ---` section of `load_config()`.
 4. Add the key to the appropriate TOML section in `sample_config()`.
-5. Update the README environment variables table.
+5. Update the env vars table in [docs/configuration.md](docs/configuration.md).
 6. Add test cases in `tests/unit/test_config.py`.
 
 ---
@@ -274,6 +210,7 @@ Each source module has a corresponding test file in `tests/unit/`:
 ## Pull request checklist
 
 - [ ] `make ci` passes (lint + format + tests)
-- [ ] README updated if new command or env var added
-- [ ] CONTRIBUTING architecture tree updated if new module added
+- [ ] [docs/cli.md](docs/cli.md) updated if new command added
+- [ ] [docs/configuration.md](docs/configuration.md) updated if new env var or config key added
+- [ ] [docs/architecture.md](docs/architecture.md) source tree updated if new module added
 - [ ] New prompt files committed if added
