@@ -5,6 +5,9 @@ import subprocess
 from src.adapters.trivy_parser import parse_trivy_json
 from src.ports.scanner import Scanner
 from src.schema.vulnerability import ScanResult
+from src.utils.trace import get_logger
+
+_log = get_logger("trivy")
 
 _NETWORK_HINTS = (
     "dial tcp",
@@ -46,15 +49,19 @@ def _is_image_local(image: str) -> bool:
         capture_output=True,
         text=True,
     )
-    return proc.returncode == 0
+    local = proc.returncode == 0
+    _log.debug("image local check: %s → %s", image, local)
+    return local
 
 
 def _probe_registry(host: str, timeout: float = 4.0) -> bool:
     """Return True if we can open a TCP connection to the registry on port 443."""
     try:
         with socket.create_connection((host, 443), timeout=timeout):
+            _log.debug("registry probe: %s → reachable", host)
             return True
     except OSError:
+        _log.debug("registry probe: %s → unreachable", host)
         return False
 
 
@@ -69,6 +76,7 @@ class TrivyScanner(Scanner):
         # ── Fast-fail: avoid a multi-minute TCP timeout ─────────────────────
         if not _is_image_local(image):
             registry = _parse_registry(image)
+            _log.debug("image not local — probing registry %s", registry)
             if not _probe_registry(registry):
                 raise RuntimeError(
                     f"Registry '{registry}' is unreachable (4 s probe failed).\n\n"
@@ -82,6 +90,7 @@ class TrivyScanner(Scanner):
                 )
         # ── Run Trivy with a hard subprocess timeout as a safety net ────────
         cmd = self._build_command(image)
+        _log.debug("running: %s", " ".join(cmd))
         try:
             proc = subprocess.run(cmd, capture_output=True, text=True, timeout=_TRIVY_TIMEOUT)
         except subprocess.TimeoutExpired:
@@ -102,6 +111,7 @@ class TrivyScanner(Scanner):
                     "  3. Check your internet / VPN / proxy settings."
                 )
             raise RuntimeError(f"Trivy scan failed:\n{proc.stderr}")
+        _log.debug("trivy returned %d bytes of JSON", len(proc.stdout))
         return proc.stdout
 
     @staticmethod

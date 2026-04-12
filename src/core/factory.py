@@ -19,10 +19,28 @@ def create_scanner(trivy_json_file: str | None = None) -> Scanner:
     return TrivyScanner()
 
 
-def create_provider(model: str = "deepseek-coder:6.7b") -> AIProvider:
-    """Return an AIProvider adapter.
+def create_provider(
+    model: str,
+    api_key: str | None = None,
+    provider_base_url: str | None = None,
+    ollama_base_url: str | None = None,
+) -> AIProvider:
+    """Return an AIProvider.
 
-    Today only Ollama; tomorrow: read ``DOCKERPULSE_LLM`` env var to
-    select OpenAI, Anthropic, etc.
+    - If *api_key* is set → ``OpenAICompatibleProvider`` (Groq, Cerebras, etc.)
+    - Otherwise          → ``OllamaProvider`` (local, no key needed)
     """
-    return OllamaProvider(model=model)
+    if api_key:
+        from src.adapters.openai_compatible import OpenAICompatibleProvider
+
+        if not provider_base_url:
+            raise ValueError(
+                "provider_base_url is required when api_key is set.\n"
+                '  Add [provider] base_url = "https://api.groq.com/openai/v1" to your config.'
+            )
+        return OpenAICompatibleProvider(
+            model=model,
+            base_url=provider_base_url,
+            api_key=api_key,
+        )
+    return OllamaProvider(model=model, base_url=ollama_base_url)

@@ -1,10 +1,14 @@
 import os
+import time
 from collections.abc import Iterator
 
 import openai
 from openai import OpenAI
 
 from src.ports.ai_provider import AIProvider
+from src.utils.trace import get_logger
+
+_log = get_logger("ollama")
 
 
 class OllamaProvider(AIProvider):
@@ -44,7 +48,14 @@ class OllamaProvider(AIProvider):
         return RuntimeError(msg)
 
     def complete(self, system_prompt: str, user_prompt: str) -> str:
+        _log.debug(
+            "complete: model=%s sys=%d chars user=%d chars",
+            self.model,
+            len(system_prompt),
+            len(user_prompt),
+        )
         try:
+            t0 = time.monotonic()
             response = self._client.chat.completions.create(
                 model=self.model,
                 messages=[
@@ -52,11 +63,18 @@ class OllamaProvider(AIProvider):
                     {"role": "user", "content": user_prompt},
                 ],
             )
+            _log.debug("complete: done in %.1fs", time.monotonic() - t0)
             return response.choices[0].message.content
         except (openai.APIConnectionError, openai.NotFoundError, openai.InternalServerError) as e:
             raise self._wrap(e) from e
 
     def stream_complete(self, system_prompt: str, user_prompt: str) -> Iterator[str]:
+        _log.debug(
+            "stream: model=%s sys=%d chars user=%d chars",
+            self.model,
+            len(system_prompt),
+            len(user_prompt),
+        )
         try:
             stream = self._client.chat.completions.create(
                 model=self.model,

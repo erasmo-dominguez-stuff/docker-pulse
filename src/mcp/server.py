@@ -31,10 +31,17 @@ def heal_image(
     """
     from src.core.factory import create_provider, create_scanner
     from src.core.orchestrator import run_heal, run_scan
+    from src.utils.config import load_config
 
+    cfg = load_config()
     scanner = create_scanner()
     result = run_scan(scanner, image)
-    provider = create_provider()
+    provider = create_provider(
+        model=cfg.model,
+        api_key=cfg.provider_api_key,
+        provider_base_url=cfg.provider_base_url,
+        ollama_base_url=cfg.ollama_base_url,
+    )
 
     severities = [s.strip().lower() for s in severity.split(",")] if severity else None
     return run_heal(

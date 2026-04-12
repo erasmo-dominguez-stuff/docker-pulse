@@ -120,6 +120,10 @@ class TestLoadConfigDefaults:
         cfg = self._load_clean()
         assert cfg.server_port == 8000
 
+    def test_default_vuln_cap(self) -> None:
+        cfg = self._load_clean()
+        assert cfg.vuln_cap == 10
+
     def test_no_files_loaded(self) -> None:
         cfg = self._load_clean()
         assert cfg.loaded_files == []
@@ -222,6 +226,15 @@ class TestLoadConfigEnvVars:
         ):
             cfg = load_config()
         assert cfg.server_port == 9090
+
+    def test_env_vuln_cap(self) -> None:
+        with (
+            patch("src.utils.config.USER_CONFIG_PATH", Path("/nonexistent")),
+            patch("src.utils.config._find_project_config", return_value=None),
+            patch.dict(os.environ, {"DOCKERPULSE_VULN_CAP": "5"}),
+        ):
+            cfg = load_config()
+        assert cfg.vuln_cap == 5
 
 
 # ===========================================================================

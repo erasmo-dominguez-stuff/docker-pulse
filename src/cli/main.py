@@ -13,14 +13,30 @@ app = typer.Typer(help="DockerPulse: AI-powered Container SRE", no_args_is_help=
 console = Console()
 
 
+@app.callback()
+def _main_callback(
+    verbose: bool = typer.Option(
+        False, "--verbose", "-v", help="Show trace output (debug)", is_eager=False
+    ),
+) -> None:
+    from src.utils.trace import setup_logging
+
+    setup_logging(verbose)
+
+
 # ── Pre-flight helpers ────────────────────────────────────────────────────────
 
 
 def _check_trivy() -> None:
     """Abort with a clear message if neither trivy nor docker is available."""
+    from src.utils.trace import get_logger
+
+    log = get_logger("cli")
     if shutil.which("trivy"):
+        log.debug("trivy found at %s", shutil.which("trivy"))
         return
     if shutil.which("docker"):
+        log.debug("trivy not found — using Docker fallback")
         console.print(
             "[yellow]⚠  trivy binary not found[/] — using Docker fallback"
             " (first scan will pull aquasec/trivy)."
@@ -36,8 +52,12 @@ def _check_trivy() -> None:
 
 def _check_ollama(model: str) -> None:
     """Abort with a clear message if Ollama is unreachable or the model is missing."""
+    from src.utils.trace import get_logger
+
+    log = get_logger("cli")
     raw_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434/v1")
     base_url = raw_url.rstrip("/").removesuffix("/v1")
+    log.debug("checking ollama at %s", base_url)
     try:
         resp = httpx.get(f"{base_url}/api/tags", timeout=3)
         resp.raise_for_status()
@@ -66,6 +86,7 @@ def _check_ollama(model: str) -> None:
             f"   Available: [dim]{available}[/]"
         )
         raise typer.Exit(1)
+    log.debug("ollama ok — %d model(s) available, %s found", len(models), model)
 
 
 _SEVERITY_COLOR = {
@@ -225,10 +246,12 @@ def heal(
         fix_only = cfg.fix_only
     if output is None:
         output = cfg.output
+    vuln_cap = cfg.vuln_cap
 
     if not trivy_json_file:
         _check_trivy()
-    _check_ollama(model)
+    if cfg.provider_api_key is None:
+        _check_ollama(model)
 
     from collections import Counter
 
@@ -287,8 +310,8 @@ def heal(
         )
         return
 
-    sending = min(len(filtered), 10)
-    cap_note = f" [dim](top {sending} of {len(filtered)})[/]" if len(filtered) > 10 else ""
+    sending = min(len(filtered), vuln_cap)
+    cap_note = f" [dim](top {sending} of {len(filtered)})[/]" if len(filtered) > vuln_cap else ""
     console.print(f"[dim]Sending {sending} vulnerabilities to LLM{cap_note}[/]")
 
     _output_label = {
@@ -298,7 +321,12 @@ def heal(
     }
     console.print(f"\n[bold yellow]🤖 Generating {_output_label[output]} with {model}...[/]\n")
 
-    provider = create_provider(model=model)
+    provider = create_provider(
+        model=model,
+        api_key=cfg.provider_api_key,
+        provider_base_url=cfg.provider_base_url,
+        ollama_base_url=cfg.ollama_base_url,
+    )
     collected: list[str] = []
     try:
         for chunk in run_heal_stream(
@@ -307,6 +335,7 @@ def heal(
             severities=severities,
             fix_only=fix_only,
             output_format=output,
+            vuln_cap=vuln_cap,
         ):
             print(chunk, end="", flush=True)
             if save:
@@ -350,6 +379,7 @@ def doctor():
     console.print(f"  severity = [cyan]{cfg.severity or '(all)'}[/]")
     console.print(f"  fix_only = [cyan]{cfg.fix_only}[/]")
     console.print(f"  output   = [cyan]{cfg.output}[/]")
+    console.print(f"  vuln_cap = [cyan]{cfg.vuln_cap}[/]")
     console.print(f"  port     = [cyan]{cfg.server_port}[/]")
     console.print()
 
@@ -367,23 +397,33 @@ def doctor():
         console.print("[red]❌ trivy[/]    not found  →  brew install trivy")
         all_ok = False
 
-    # --- Ollama ---
-    raw_url = cfg.ollama_base_url
-    base_url = raw_url.rstrip("/").removesuffix("/v1")
-    try:
-        resp = httpx.get(f"{base_url}/api/tags", timeout=3)
-        models = [m["name"] for m in resp.json().get("models", [])]
-        console.print(f"[green]✅ ollama[/]   running at {base_url}")
-        if models:
-            console.print(f"   Models: {', '.join(models)}")
-        else:
-            console.print(
-                "   [yellow]⚠  No models installed[/]  →  ollama pull deepseek-coder:6.7b"
-            )  # noqa: E501
+    # --- AI Provider ---
+    if cfg.provider_api_key:
+        from src.adapters.openai_compatible import _provider_name
+
+        name = _provider_name(cfg.provider_base_url or "")
+        masked_key = cfg.provider_api_key[:6] + "…"
+        console.print(f"[green]✅ provider[/] {name}  ({cfg.provider_base_url})")
+        console.print(f"   API key:  [dim]{masked_key}[/]")
+        console.print(f"   Model:    [cyan]{cfg.model}[/]")
+    else:
+        # --- Ollama ---
+        raw_url = cfg.ollama_base_url
+        base_url = raw_url.rstrip("/").removesuffix("/v1")
+        try:
+            resp = httpx.get(f"{base_url}/api/tags", timeout=3)
+            models = [m["name"] for m in resp.json().get("models", [])]
+            console.print(f"[green]✅ ollama[/]   running at {base_url}")
+            if models:
+                console.print(f"   Models: {', '.join(models)}")
+            else:
+                console.print(
+                    "   [yellow]⚠  No models installed[/]  →  ollama pull deepseek-coder:6.7b"
+                )
+                all_ok = False
+        except Exception:
+            console.print(f"[red]❌ ollama[/]   not reachable at {base_url}  →  ollama serve")
             all_ok = False
-    except Exception:
-        console.print(f"[red]❌ ollama[/]   not reachable at {base_url}  →  ollama serve")
-        all_ok = False
 
     console.print()
     if all_ok:

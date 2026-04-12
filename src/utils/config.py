@@ -26,9 +26,14 @@ _DEFAULTS: dict = {
         "severity": None,
         "fix_only": False,
         "output": "plan",
+        "vuln_cap": 10,
     },
     "ollama": {
         "base_url": "http://localhost:11434/v1",
+    },
+    "provider": {
+        "base_url": None,
+        "api_key": None,
     },
     "server": {
         "port": 8000,
@@ -101,6 +106,11 @@ class DockerPulseConfig:
     output: str
     ollama_base_url: str
     server_port: int
+    vuln_cap: int
+    # External provider (Groq, Cerebras, OpenRouter...)
+    # If provider_api_key is set, Ollama is bypassed entirely.
+    provider_base_url: str | None
+    provider_api_key: str | None
     # Which files were actually loaded (for doctor display)
     loaded_files: list[Path] = field(default_factory=list)
 
@@ -133,10 +143,14 @@ def load_config() -> DockerPulseConfig:
     env_output = os.getenv("DOCKERPULSE_OUTPUT")
     env_base_url = os.getenv("OLLAMA_BASE_URL") or os.getenv("DOCKERPULSE_OLLAMA_URL")
     env_port = os.getenv("DOCKERPULSE_PORT")
+    env_vuln_cap = os.getenv("DOCKERPULSE_VULN_CAP")
+    env_api_key = os.getenv("DOCKERPULSE_API_KEY")
+    env_provider_url = os.getenv("DOCKERPULSE_PROVIDER_URL")
 
     defaults = merged.get("defaults", {})
     ollama = merged.get("ollama", {})
     server = merged.get("server", {})
+    provider = merged.get("provider", {})
 
     return DockerPulseConfig(
         model=env_model or defaults.get("model", _DEFAULTS["defaults"]["model"]),
@@ -149,6 +163,11 @@ def load_config() -> DockerPulseConfig:
         server_port=int(env_port)
         if env_port
         else int(server.get("port", _DEFAULTS["server"]["port"])),
+        vuln_cap=int(env_vuln_cap)
+        if env_vuln_cap
+        else int(defaults.get("vuln_cap", _DEFAULTS["defaults"]["vuln_cap"])),
+        provider_api_key=env_api_key or provider.get("api_key") or None,
+        provider_base_url=env_provider_url or provider.get("base_url") or None,
         loaded_files=loaded_files,
     )
 
@@ -164,12 +183,27 @@ def sample_config() -> str:
 # Environment variables (DOCKERPULSE_MODEL, DOCKERPULSE_SEVERITY, etc.) also override.
 
 [defaults]
-model    = "qwen2.5-coder:3b"   # Ollama model for heal
+model    = "qwen2.5-coder:3b"   # model name (Ollama) or model ID (Groq/Cerebras/etc.)
 severity = "critical,high"       # comma-separated: critical,high,medium,low
 fix_only = false                  # only show/heal vulns with a known fix
+vuln_cap = 10                     # max vulnerabilities sent to the LLM per heal request
 
+# ── Local Ollama (default, no API key needed) ─────────────────────────────
 [ollama]
 base_url = "http://localhost:11434/v1"  # change for remote Ollama
+
+# ── External provider (Groq, Cerebras, OpenRouter, etc.) ─────────────────
+# If api_key is set, Ollama is bypassed entirely.
+# Uncomment and fill in to use a cloud provider:
+#
+# [provider]
+# base_url = "https://api.groq.com/openai/v1"
+# api_key  = "gsk_..."   # or: export DOCKERPULSE_API_KEY=gsk_...
+#
+# Popular free providers:
+#   Groq:      https://api.groq.com/openai/v1       model: llama-3.3-70b-versatile
+#   Cerebras:  https://api.cerebras.ai/v1            model: llama-3.3-70b
+#   OpenRouter https://openrouter.ai/api/v1          model: meta-llama/llama-3.3-70b-instruct:free
 
 [server]
 port = 8000  # port for --transport sse
