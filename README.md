@@ -1,10 +1,10 @@
 # DockerPulse
 
-> AI-powered CLI to scan Docker images for vulnerabilities and generate actionable remediation plans — fully local, no cloud required.
+> AI-powered CLI to scan Docker images for vulnerabilities and generate actionable remediation plans — local with Ollama or cloud with any OpenAI-compatible API.
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-67%20passed-brightgreen.svg)]()
+[![Tests](https://img.shields.io/badge/tests-129%20passed-brightgreen.svg)]()
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
 ---
@@ -14,10 +14,11 @@
 DockerPulse follows a **Scan → Enrich → Heal** loop:
 
 1. **Scan** — runs [Trivy](https://aquasecurity.github.io/trivy/) against any Docker image and presents a colour-coded CVE table.
-2. **Heal** — sends the findings to a local LLM via [Ollama](https://ollama.ai/) and **streams** a concrete remediation plan (base-image upgrades, package pins, Dockerfile changes).
+2. **Heal** — sends the findings to an LLM and **streams** a concrete remediation plan (base-image upgrades, package pins, and a hardened Dockerfile with digest-pinned `FROM` and non-root `USER`). Works with a **local** [Ollama](https://ollama.ai/) instance or any **OpenAI-compatible remote API** (Groq, Cerebras, OpenRouter, etc.).
 3. **Serve** — exposes the same tools as an [MCP server](https://modelcontextprotocol.io/) so Claude Desktop or any MCP client can call them.
 
-Everything runs on your machine. No telemetry, no API keys, no data leaves your network.
+**Local mode (default):** everything runs on your machine — no API keys, no data leaves your network.  
+**Cloud mode:** set a single `api_key` config option to route LLM calls to Groq, Cerebras, OpenRouter, or any OpenAI-compatible endpoint. Useful when you don't have the RAM for a local model.
 
 ---
 
@@ -36,10 +37,11 @@ Everything runs on your machine. No telemetry, no API keys, no data leaves your 
                    │  core/orchestrator.py  ◀── business logic lives here    │
                    │    │            │                                        │
                    │    ▼            ▼                                        │
-                   │ core/trivy.py  providers/ollama.py                       │
-                   │    │                  │                                  │
-                   │    ▼                  ▼                                  │
-                   │  [Trivy binary]   [Ollama HTTP API]                      │
+                   │ adapters/trivy_scanner.py  adapters/ollama.py            │
+                   │                            adapters/openai_compatible.py │
+                   │    │                              │                      │
+                   │    ▼                              ▼                      │
+                   │  [Trivy binary]   [Ollama / Groq / Cerebras / …]         │
                    └──────────────────────────────────────────────────────────┘
 ```
 
@@ -50,9 +52,11 @@ Everything runs on your machine. No telemetry, no API keys, no data leaves your 
 | **CLI** | `src/cli/main.py` | Parse arguments, render Rich tables/spinners, stream output to terminal |
 | **MCP server** | `src/mcp/server.py` | Expose tools to LLM clients (Claude Desktop, etc.) — thin wrappers only |
 | **Orchestrator** | `src/core/orchestrator.py` | All business logic: coordinate scan → filter → prompt → provider |
-| **Trivy input** | Trivy JSON file | Accepts Trivy JSON as input; does not run Trivy directly |
-| **Providers** | `src/providers/` | Abstract LLM interface; Ollama implementation today, extensible |
-| **Utils** | `src/utils/` | Stateless helpers: JSON parser, prompt loader, vulnerability filter |
+| **Scanner adapters** | `src/adapters/trivy_scanner.py`, `json_file_scanner.py` | Run Trivy binary (Docker fallback) or read pre-generated JSON; extract image digest |
+| **Provider adapters** | `src/adapters/ollama.py`, `openai_compatible.py` | `OllamaProvider` (local) and `OpenAICompatibleProvider` (Groq, Cerebras, OpenRouter, …) |
+| **Config** | `src/utils/config.py` | Layered config: built-in defaults → user TOML → project TOML → env vars → CLI flags |
+| **Tracing** | `src/utils/trace.py` | `get_logger()` + `setup_logging(verbose)` — structured debug output behind `-v` |
+| **Utils** | `src/utils/prompts.py` | `load_prompt()` — LRU-cached `.md` file reader; overridable via `DOCKERPULSE_PROMPTS_DIR` |
 | **Schema** | `src/schema/` | Pydantic v2 models — the only shared data contract |
 
 **Rule**: no business logic in CLI or MCP layers. Both call `orchestrator.py` and only format / display the result.
@@ -80,8 +84,9 @@ run_heal_stream(scan_result, provider, severities, fix_only, output_format)
   └─▶ filter_vulnerabilities(vulns, severities, fix_only)   # core/filter.py
         ├─ severity filter  (case-insensitive set membership)
         └─ fix_only filter  (drop where fixed_in is None)
-  └─▶ _build_heal_prompt(target, filtered_vulns[:20])
+  └─▶ _build_heal_prompt(target, filtered_vulns[:vuln_cap], digest=scan_result.digest)
         └─ plain-text CVE list: "- CVE-xxxx | pkg ver → fix | SEVERITY"
+           + "Pinned reference: image@sha256:..." when digest is available
   └─▶ load_prompt(prompt_name)           # utils/prompts.py — LRU-cached
         └─ reads src/prompts/<name>.md
            ├─ heal_system.md     → --output plan  (default)
@@ -92,7 +97,7 @@ run_heal_stream(scan_result, provider, severities, fix_only, output_format)
            yields tokens → CLI prints them as they arrive
 ```
 
-The **top 10** vulnerabilities are sent to the LLM — enough signal while keeping prompt size manageable.
+The top **`vuln_cap`** vulnerabilities (default: 10, configurable via `[defaults] vuln_cap` or `DOCKERPULSE_VULN_CAP`) are sent to the LLM. The image digest is also included when available, so the generated Dockerfile pins `FROM` to a content-addressable reference (`image@sha256:...`).
 
 ---
 
@@ -118,9 +123,11 @@ class AIProvider(ABC):
     def stream_complete(self, system_prompt, user_prompt) -> Iterator[str]: ...
 ```
 
-`OllamaProvider` uses the **OpenAI-compatible** endpoint Ollama exposes at `/v1`. Adding OpenAI or Anthropic means one new file in `src/adapters/`, zero changes elsewhere.
+`OllamaProvider` (`src/adapters/ollama.py`) uses the OpenAI-compatible endpoint Ollama exposes at `/v1`. `OpenAICompatibleProvider` (`src/adapters/openai_compatible.py`) speaks the same protocol and works with Groq, Cerebras, OpenRouter, Together AI, Mistral, and any service that supports `/v1/chat/completions`.
 
-Error handling is centralised in `_wrap()` inside `ollama.py` — `APIConnectionError` and `NotFoundError` become descriptive `RuntimeError` with actionable messages before reaching the CLI.
+The factory in `src/core/factory.py` routes to the right adapter: if `provider_api_key` is set in config, `OpenAICompatibleProvider` is used; otherwise `OllamaProvider`. Adding another provider means one new file in `src/adapters/`, zero changes elsewhere.
+
+Error handling is centralised in each provider's `_wrap()` helper — `APIConnectionError`, `AuthenticationError`, `RateLimitError`, and `NotFoundError` become descriptive `RuntimeError` with actionable messages before reaching the CLI.
 
 ---
 
@@ -180,7 +187,7 @@ Only CRITICAL and HIGH rows are shown — same scan, filtered table.
 
 ---
 
-### 🤖 Stream a remediation plan from your local LLM
+### 🤖 Stream a remediation plan — local Ollama
 
 ```bash
 dockerpulse heal python:3.8-slim
@@ -196,6 +203,35 @@ Switch from python:3.8-slim to python:3.12-slim. This alone resolves
 the majority of CRITICAL findings as most originate in glibc / openssl
 bundled in the Debian Bullseye layer...
 ```
+
+---
+
+### 🌐 Use a remote LLM (Groq, Cerebras, OpenRouter)
+
+No local GPU or RAM? Point DockerPulse at any OpenAI-compatible API with a one-time config:
+
+```toml
+# ~/.config/dockerpulse/config.toml
+[provider]
+base_url = "https://api.groq.com/openai/v1"
+api_key  = "gsk_..."         # free tier: console.groq.com
+
+[defaults]
+model = "llama-3.3-70b-versatile"
+```
+
+Then run the exact same commands — no other changes needed:
+
+```bash
+dockerpulse heal python:3.8-slim --output dockerfile
+dockerpulse doctor   # ✅ provider Groq (https://api.groq.com/openai/v1)
+```
+
+Supported providers (any service speaking `/v1/chat/completions`):
+- **Groq** — `api.groq.com/openai/v1` (free tier, fast inference)
+- **Cerebras** — `api.cerebras.ai/v1` (free tier)
+- **OpenRouter** — `openrouter.ai/api/v1` (pay-per-token, many models)
+- **Together AI, Mistral, self-hosted vLLM** — same pattern
 
 ---
 
@@ -258,9 +294,14 @@ systemctl restart openssl-services
 dockerpulse doctor
 ```
 ```
+# Local Ollama:
 ✅ trivy    Trivy (version 0.64.1) at /usr/local/bin/trivy
 ✅ ollama   running at http://localhost:11434
    Models:  deepseek-coder:6.7b, llama3:latest
+
+# External provider:
+✅ trivy    Trivy (version 0.64.1) at /usr/local/bin/trivy
+✅ provider Groq (https://api.groq.com/openai/v1)  key: gsk_****
 ```
 
 ---
@@ -423,7 +464,7 @@ make stack-restart  # rebuild and restart only dockerpulse (after a code change)
 | Python ≥ 3.11 | <https://python.org> |
 | Trivy (recommended) | `brew install trivy` or [docs](https://aquasecurity.github.io/trivy/latest/getting-started/installation/) |
 | Docker (fallback if no Trivy) | <https://docs.docker.com/get-docker/> |
-| Ollama + a model | `brew install ollama && ollama pull deepseek-coder:6.7b` |
+| Ollama + a model **or** an API key | Local: `brew install ollama && ollama pull deepseek-coder:6.7b` · Cloud: set `api_key` in `~/.config/dockerpulse/config.toml` |
 
 > **No Trivy?** If only Docker is installed, DockerPulse falls back to running `aquasec/trivy` in a container automatically.
 
@@ -467,22 +508,69 @@ dockerpulse serve
 
 ## Configuration
 
-All configuration is through environment variables — no config file required.
+DockerPulse uses a **layered config system** — each layer overrides the one below.
+
+**Priority (highest → lowest):**
+1. CLI flags (`--model`, `--severity`, etc.)
+2. Environment variables (`DOCKERPULSE_*`)
+3. Project config (`.dockerpulse.toml` in the current or any parent directory)
+4. User config (`~/.config/dockerpulse/config.toml`)
+5. Built-in defaults
+
+### Config file format
+
+```toml
+[defaults]
+model    = "deepseek-coder:6.7b"  # model name (local Ollama or remote)
+severity = "critical,high"        # filter: critical, high, medium, low
+fix_only = false                   # only include CVEs with a known fix
+vuln_cap = 10                      # max CVEs sent to the LLM per request
+
+[ollama]
+base_url = "http://localhost:11434/v1"
+
+[provider]
+# Uncomment to use an external OpenAI-compatible API instead of Ollama.
+# When api_key is set the Ollama check is skipped entirely.
+# base_url = "https://api.groq.com/openai/v1"   # Groq (free tier)
+# base_url = "https://api.cerebras.ai/v1"       # Cerebras (free tier)
+# base_url = "https://openrouter.ai/api/v1"     # OpenRouter
+# api_key  = "your_api_key_here"
+
+[server]
+port = 8000
+```
+
+Place this file at `~/.config/dockerpulse/config.toml` (user-wide) or `.dockerpulse.toml` in your project root (per-project overrides).
+
+### Environment variables
 
 | Variable | Default | Description |
 |---|---|---|
-| `OLLAMA_BASE_URL` | `http://localhost:11434/v1` | Ollama API endpoint |
-| `DOCKERPULSE_PROMPTS_DIR` | built-in `src/prompts/` | Path to a directory of custom `.md` prompt files |
+| `DOCKERPULSE_MODEL` | `deepseek-coder:6.7b` | Model name |
+| `DOCKERPULSE_SEVERITY` | all | Comma-separated severity filter |
+| `DOCKERPULSE_FIX_ONLY` | `false` | Only CVEs with a fix |
+| `DOCKERPULSE_VULN_CAP` | `10` | Max CVEs sent to the LLM |
+| `OLLAMA_BASE_URL` | `http://localhost:11434/v1` | Ollama endpoint |
+| `DOCKERPULSE_API_KEY` | — | External provider API key |
+| `DOCKERPULSE_PROVIDER_URL` | — | External provider base URL |
+| `DOCKERPULSE_PROMPTS_DIR` | built-in `src/prompts/` | Path to custom `.md` prompt files |
+| `DOCKERPULSE_PORT` | `8000` | MCP server port |
 
 ### Customising prompts
 
-Prompts are plain Markdown files in `src/prompts/`. To override without changing source code:
+Prompts are plain Markdown files in `src/prompts/`. To override without touching source code:
 
 ```bash
-cp src/prompts/heal_system.md ~/my-prompts/heal_system.md
+cp src/prompts/heal_dockerfile.md ~/my-prompts/heal_dockerfile.md
 # edit to taste
-DOCKERPULSE_PROMPTS_DIR=~/my-prompts dockerpulse heal python:3.8-slim
+DOCKERPULSE_PROMPTS_DIR=~/my-prompts dockerpulse heal python:3.8-slim --output dockerfile
 ```
+
+The three built-in prompts are:
+- `heal_system.md` — plain remediation plan (`--output plan`, default)
+- `heal_dockerfile.md` — hardened Dockerfile with digest-pinned `FROM` + `USER nobody` (`--output dockerfile`)
+- `heal_commands.md` — shell patch commands (`--output commands`)
 
 ---
 
@@ -501,19 +589,25 @@ docker-pulse/
 │   │   ├── scanner.py               # Scanner ABC — scan(image) → ScanResult
 │   │   └── ai_provider.py           # AIProvider ABC — complete() + stream_complete()
 │   ├── adapters/
-│   │   ├── trivy_scanner.py         # Trivy binary + Docker fallback
+│   │   ├── trivy_scanner.py         # Trivy binary + Docker fallback; extracts image digest
 │   │   ├── json_file_scanner.py     # Reads pre-generated Trivy JSON from disk
-│   │   ├── trivy_parser.py          # Trivy JSON → ScanResult
+│   │   ├── trivy_parser.py          # Trivy JSON → ScanResult (digest from RepoDigests metadata)
 │   │   ├── docker_history.py        # docker history --no-trunc wrapper
-│   │   └── ollama.py                # OllamaProvider (OpenAI-compatible endpoint)
+│   │   ├── ollama.py                # OllamaProvider — local Ollama HTTP API
+│   │   └── openai_compatible.py     # OpenAICompatibleProvider — Groq, Cerebras, OpenRouter, …
 │   ├── prompts/                     # LLM system prompts (.md, one per output format)
-│   ├── schema/vulnerability.py      # Pydantic v2: Vulnerability, ScanResult
-│   └── utils/prompts.py             # load_prompt() — LRU-cached file read
+│   ├── schema/vulnerability.py      # Pydantic v2: Vulnerability, ScanResult (+ digest field)
+│   └── utils/
+│       ├── config.py                # Layered config loader (TOML files + env vars)
+│       ├── prompts.py               # load_prompt() — LRU-cached file read
+│       └── trace.py                 # get_logger(), setup_logging(verbose) — Rich logging
 ├── tests/unit/
-│   ├── test_adapters.py             # TrivyScanner, JsonFileScanner, parser, DockerHistory
-│   ├── test_core.py                 # orchestrator, filter, factory
+│   ├── test_adapters.py             # TrivyScanner, JsonFileScanner, parser, digest, DockerHistory
+│   ├── test_config.py               # DockerPulseConfig, env vars, layered loading, sample config
+│   ├── test_core.py                 # orchestrator, filter, factory, digest propagation
 │   ├── test_mcp_server.py           # MCP tool delegation
 │   ├── test_ollama.py               # OllamaProvider
+│   ├── test_openai_compatible.py    # OpenAICompatibleProvider, provider name detection, factory routing
 │   └── test_prompts.py              # load_prompt()
 ├── examples/dirty/Dockerfile        # Intentionally insecure image for testing
 ├── pyproject.toml
@@ -568,6 +662,7 @@ DockerPulse is a local-first, open-source **AI remediation layer** on top of Tri
 | **AI remediation** | ✅ streaming | ⚠️ static tips | ✅ DeepCode AI | ❌ | ❌ |
 | **Runs fully local — no cloud** | ✅ | ❌ | ❌ | ✅ | ✅ |
 | **Local LLM support** | ✅ Ollama | ❌ | ❌ | ❌ | ❌ |
+| **Cloud LLM support** | ✅ Groq / Cerebras / OpenRouter | ❌ | ❌ | ❌ | ❌ |
 | **Multiple output formats** | ✅ plan / Dockerfile / commands | ❌ | ❌ | ❌ | ❌ |
 | **Custom prompts** | ✅ | ❌ | ❌ | ❌ | ❌ |
 | **MCP server (AI agent integration)** | ✅ | ❌ | ❌ | ❌ | ❌ |
@@ -584,7 +679,7 @@ DockerPulse is a local-first, open-source **AI remediation layer** on top of Tri
 
 Legend: ✅ fully supported · ⚠️ partial · ❌ not available
 
-**Where DockerPulse wins:** local LLM remediation with streaming output, MCP agent integration, custom prompts, and a pluggable scanner/provider architecture — everything self-hosted with zero data leaving your machine.
+**Where DockerPulse wins:** local *or* cloud LLM remediation with streaming output, MCP agent integration, custom prompts, and a pluggable scanner/provider architecture. Run fully offline with Ollama for maximum privacy, or point at Groq / Cerebras with one config line for low-resource machines.
 
 **Where DockerPulse loses:** no SBOM, no IaC/secret scanning, no dashboard, no registry webhooks, no PR generation, no compliance reporting. For those needs, Trivy (scanner) + Snyk (remediation + PRs) is a proven combination. DockerPulse and Trivy standalone are complementary, not competing.
 
@@ -599,7 +694,7 @@ Features that exist in the market but not in DockerPulse yet, ordered by strateg
 | 🔴 High | **RAG + real-time CVE enrichment** | LLM gets live NVD / GHSA / OSV data → less hallucination, better plans. Full proposal: [docs/rag-architecture.md](docs/rag-architecture.md) | M |
 | 🔴 High | **SBOM generation** (CycloneDX / SPDX) | Required by EU CRA, US EO 14028, most enterprise procurement | S |
 | 🔴 High | **Grype adapter** | Second scanner; better SBOM integration than Trivy | S |
-| 🟡 Medium | **OpenAI / Anthropic provider** | Teams already paying for cloud LLMs want a toggle | S |
+| ✅ Done | **OpenAI-compatible provider** | Groq, Cerebras, OpenRouter, any `/v1/chat/completions` endpoint — one config key | — |
 | 🟡 Medium | **IaC linting adapter** | Expose Trivy's `--scanners config` — Dockerfile + compose security | S |
 | 🟡 Medium | **Image diff** | Compare security posture between `nginx:1.24` and `nginx:1.26` | M |
 | 🟡 Medium | **Scan history** (SQLite) | Track CVE count trends per image over time | M |
@@ -614,7 +709,7 @@ Effort: S = days · M = 1-2 weeks · L = sprint+
 ### Where to double down — already unique
 
 - **MCP server**: no scanner competitor has native MCP. As agentic AI workflows become standard, this is a structural moat worth investing in (RAG-powered tools, multi-step agent scans).
-- **Local LLM + custom prompts**: privacy-sensitive industries (finance, healthcare, defence) cannot send CVE data to OpenAI. DockerPulse is the only tool that keeps everything on-premises and lets teams control the prompt.
+- **Local OR cloud LLM + custom prompts**: privacy-sensitive industries (finance, healthcare, defence) can run entirely on-premises with Ollama. Teams without a local GPU can use Groq, Cerebras, or OpenRouter with a single config option. Either way, the system prompt is fully under your control.
 - **Pluggable architecture**: when a new scanner (Grype, Snyk CLI) or model (Llama 4, Gemma 3, Mistral) ships, adopting it takes one adapter file and one factory line — competitors require configuration changes across their entire platform.
 
 ---

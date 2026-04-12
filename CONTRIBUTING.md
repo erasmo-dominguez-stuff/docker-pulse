@@ -116,6 +116,8 @@ class GryperScanner(Scanner):
 4. Add a branch in `create_provider()` in `src/core/factory.py`.
 5. Document any new environment variables in the README.
 
+The existing `OpenAICompatibleProvider` in `src/adapters/openai_compatible.py` is a good reference — it handles `APIConnectionError`, `AuthenticationError`, `RateLimitError`, and `NotFoundError`, and detects the provider name from the URL for display in `doctor`.
+
 Example skeleton:
 ```python
 from src.ports.ai_provider import AIProvider
@@ -124,6 +126,22 @@ class MyProvider(AIProvider):
     def complete(self, system_prompt: str, user_prompt: str) -> str:
         ...
 ```
+
+---
+
+## How to add debug tracing to new code
+
+All modules should use the shared logger instead of `print()` statements:
+
+```python
+from src.utils.trace import get_logger
+
+_log = get_logger("my_module")   # logs under "dockerpulse.my_module"
+
+_log.debug("doing thing: %s", value)   # only visible with -v / --verbose
+```
+
+Tracing is silent by default (WARNING level). Pass `-v` to any CLI command to enable DEBUG output with timestamps via Rich.
 
 ---
 
