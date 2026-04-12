@@ -1,9 +1,61 @@
 import shutil
+import socket
 import subprocess
 
 from src.adapters.trivy_parser import parse_trivy_json
 from src.ports.scanner import Scanner
 from src.schema.vulnerability import ScanResult
+
+_NETWORK_HINTS = (
+    "dial tcp",
+    "connect: operation timed out",
+    "connect: connection refused",
+    "no such host",
+    "i/o timeout",
+    "tls handshake timeout",
+    "connection reset by peer",
+)
+
+# Safety-net timeout (seconds) for the Trivy subprocess itself.
+_TRIVY_TIMEOUT = 180
+
+
+def _parse_registry(image: str) -> str:
+    """Return the registry hostname from an image reference.
+
+    Examples:
+        'nginx:latest'               → 'registry-1.docker.io'
+        'myregistry.io/app:1.0'      → 'myregistry.io'
+        'localhost:5000/app:1.0'     → 'localhost'
+    """
+    # Strip digest and tag to get the name part
+    ref = image.split("@")[0].split(":")[0]
+    first = ref.split("/")[0]
+    # Docker's rule: first component is a registry if it contains '.' or ':' or is 'localhost'
+    if "." in first or ":" in first or first == "localhost":
+        return first.split(":")[0]  # strip port if present
+    return "registry-1.docker.io"
+
+
+def _is_image_local(image: str) -> bool:
+    """Return True if the image is already present in the local Docker daemon."""
+    if not shutil.which("docker"):
+        return False
+    proc = subprocess.run(
+        ["docker", "image", "inspect", image, "--format", "{{.Id}}"],
+        capture_output=True,
+        text=True,
+    )
+    return proc.returncode == 0
+
+
+def _probe_registry(host: str, timeout: float = 4.0) -> bool:
+    """Return True if we can open a TCP connection to the registry on port 443."""
+    try:
+        with socket.create_connection((host, 443), timeout=timeout):
+            return True
+    except OSError:
+        return False
 
 
 class TrivyScanner(Scanner):
@@ -14,9 +66,41 @@ class TrivyScanner(Scanner):
         return parse_trivy_json(raw_json, image)
 
     def _run_trivy(self, image: str) -> str:
+        # ── Fast-fail: avoid a multi-minute TCP timeout ─────────────────────
+        if not _is_image_local(image):
+            registry = _parse_registry(image)
+            if not _probe_registry(registry):
+                raise RuntimeError(
+                    f"Registry '{registry}' is unreachable (4 s probe failed).\n\n"
+                    "  Possible fixes:\n"
+                    f"  1. Pull the image when you have connectivity:\n"
+                    f"       docker pull {image}\n"
+                    f"     Then re-run — Trivy will use the local copy.\n"
+                    f"  2. Use a pre-generated report:\n"
+                    f"       dockerpulse scan {image} --trivy-json /path/to/report.json\n"
+                    "  3. Check your internet / VPN / proxy settings."
+                )
+        # ── Run Trivy with a hard subprocess timeout as a safety net ────────
         cmd = self._build_command(image)
-        proc = subprocess.run(cmd, capture_output=True, text=True)
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=_TRIVY_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            raise RuntimeError(
+                f"Trivy timed out after {_TRIVY_TIMEOUT}s scanning '{image}'.\n"
+                "  Pull the image locally first:  docker pull " + image
+            )
         if proc.returncode != 0:
+            stderr_lower = proc.stderr.lower()
+            if any(hint in stderr_lower for hint in _NETWORK_HINTS):
+                raise RuntimeError(
+                    f"Cannot reach the Docker registry to pull '{image}'.\n\n"
+                    "  Possible fixes:\n"
+                    "  1. Pull the image first:  docker pull " + image + "\n"
+                    "     Then re-run the scan — Trivy will use the local image.\n"
+                    "  2. Already have a Trivy report?  Use it directly:\n"
+                    "     dockerpulse scan " + image + " --trivy-json /path/to/report.json\n"
+                    "  3. Check your internet / VPN / proxy settings."
+                )
             raise RuntimeError(f"Trivy scan failed:\n{proc.stderr}")
         return proc.stdout
 

@@ -92,7 +92,7 @@ run_heal_stream(scan_result, provider, severities, fix_only, output_format)
            yields tokens → CLI prints them as they arrive
 ```
 
-The **top 20** vulnerabilities are sent to the LLM — enough signal while keeping prompt size manageable.
+The **top 10** vulnerabilities are sent to the LLM — enough signal while keeping prompt size manageable.
 
 ---
 

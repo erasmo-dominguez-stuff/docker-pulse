@@ -31,7 +31,17 @@ class OllamaProvider(AIProvider):
                 f"  Pull it first:  →  ollama pull {self.model}\n"
                 "  See available models:  →  ollama list"
             )
-        return RuntimeError(str(exc))
+        # Ollama returns 500 with 'signal: killed' when the runner is OOM-killed
+        msg = str(exc)
+        if "signal: killed" in msg or "llama runner process has terminated" in msg:
+            return RuntimeError(
+                f"Ollama ran out of memory running '{self.model}'.\n\n"
+                "  Options:\n"
+                f"  1. Use a smaller model:   dockerpulse heal ... --model llama3.2:1b\n"
+                f"  2. Free RAM and retry.\n"
+                f"  3. Quantised variant:     ollama pull {self.model}-q4_0"
+            )
+        return RuntimeError(msg)
 
     def complete(self, system_prompt: str, user_prompt: str) -> str:
         try:
@@ -43,7 +53,7 @@ class OllamaProvider(AIProvider):
                 ],
             )
             return response.choices[0].message.content
-        except (openai.APIConnectionError, openai.NotFoundError) as e:
+        except (openai.APIConnectionError, openai.NotFoundError, openai.InternalServerError) as e:
             raise self._wrap(e) from e
 
     def stream_complete(self, system_prompt: str, user_prompt: str) -> Iterator[str]:
@@ -60,5 +70,5 @@ class OllamaProvider(AIProvider):
                 delta = chunk.choices[0].delta.content
                 if delta:
                     yield delta
-        except (openai.APIConnectionError, openai.NotFoundError) as e:
+        except (openai.APIConnectionError, openai.NotFoundError, openai.InternalServerError) as e:
             raise self._wrap(e) from e

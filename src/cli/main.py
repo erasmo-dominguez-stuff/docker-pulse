@@ -78,6 +78,18 @@ _SEVERITY_COLOR = {
 
 _SEVERITY_ORDER = ["critical", "high", "medium", "low", "unknown"]
 
+# Lazy-loaded config (once per process)
+_cfg = None
+
+
+def _config():
+    global _cfg
+    if _cfg is None:
+        from src.utils.config import load_config
+
+        _cfg = load_config()
+    return _cfg
+
 
 def _parse_severities(severity: str | None) -> list[str] | None:
     """Return a normalised list of severity strings, or None if unset."""
@@ -98,10 +110,12 @@ def scan(
         None,
         "--severity",
         "-s",
-        help="Show only these severity levels, comma-separated (e.g. critical,high).",
+        help="Severity levels to show, comma-separated (e.g. critical,high). Default from config.",
     ),
 ):
     """Scan an image for CVEs and display a summary table."""
+    if severity is None:
+        severity = _config().severity
     if not trivy_json_file:
         _check_trivy()
 
@@ -170,23 +184,25 @@ def heal(
         "--trivy-json",
         help="Path to a pre-generated Trivy JSON file. If omitted, Trivy runs automatically.",
     ),
-    model: str = typer.Option("deepseek-coder:6.7b", "--model", "-m", help="Ollama model to use"),
+    model: str | None = typer.Option(
+        None, "--model", "-m", help="Ollama model. Default from config."
+    ),
     severity: str | None = typer.Option(
         None,
         "--severity",
         "-s",
-        help="Only remediate these severity levels, comma-separated (e.g. critical,high).",
+        help="Only remediate these severity levels, comma-separated. Default from config.",
     ),
-    fix_only: bool = typer.Option(
-        False,
+    fix_only: bool | None = typer.Option(
+        None,
         "--fix-only",
-        help="Only include vulnerabilities that have a known fix available.",
+        help="Only include vulnerabilities that have a known fix. Default from config.",
     ),
-    output: str = typer.Option(
-        "plan",
+    output: str | None = typer.Option(
+        None,
         "--output",
         "-o",
-        help="Output format: plan | dockerfile | commands",
+        help="Output format: plan | dockerfile | commands. Default from config.",
     ),
     save: str | None = typer.Option(
         None,
@@ -200,6 +216,16 @@ def heal(
     to get shell commands you can run inside the container.
     This command does NOT modify your image.
     """
+    cfg = _config()
+    if model is None:
+        model = cfg.model
+    if severity is None:
+        severity = cfg.severity
+    if fix_only is None:
+        fix_only = cfg.fix_only
+    if output is None:
+        output = cfg.output
+
     if not trivy_json_file:
         _check_trivy()
     _check_ollama(model)
@@ -261,8 +287,8 @@ def heal(
         )
         return
 
-    sending = min(len(filtered), 20)
-    cap_note = f" [dim](top {sending} of {len(filtered)})[/]" if len(filtered) > 20 else ""
+    sending = min(len(filtered), 10)
+    cap_note = f" [dim](top {sending} of {len(filtered)})[/]" if len(filtered) > 10 else ""
     console.print(f"[dim]Sending {sending} vulnerabilities to LLM{cap_note}[/]")
 
     _output_label = {
@@ -304,6 +330,29 @@ def doctor():
     """Check that all required dependencies are installed and reachable."""
     all_ok = True
 
+    # --- Config ---
+    cfg = _config()
+    from src.utils.config import PROJECT_CONFIG_NAME, USER_CONFIG_PATH
+
+    console.print("[bold]Config files:[/]")
+    if not cfg.loaded_files:
+        console.print("  [dim]none loaded — using built-in defaults[/]")
+        console.print(
+            f"  Create [cyan]{USER_CONFIG_PATH}[/] for global defaults, or"
+            f" [cyan]./{PROJECT_CONFIG_NAME}[/] for project defaults."
+        )
+    else:
+        for f in cfg.loaded_files:
+            console.print(f"  [green]✅[/] {f}")
+
+    console.print("[bold]Active defaults:[/]")
+    console.print(f"  model    = [cyan]{cfg.model}[/]")
+    console.print(f"  severity = [cyan]{cfg.severity or '(all)'}[/]")
+    console.print(f"  fix_only = [cyan]{cfg.fix_only}[/]")
+    console.print(f"  output   = [cyan]{cfg.output}[/]")
+    console.print(f"  port     = [cyan]{cfg.server_port}[/]")
+    console.print()
+
     # --- Trivy ---
     if shutil.which("trivy"):
         v = subprocess.run(["trivy", "--version"], capture_output=True, text=True)
@@ -319,7 +368,7 @@ def doctor():
         all_ok = False
 
     # --- Ollama ---
-    raw_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434/v1")
+    raw_url = cfg.ollama_base_url
     base_url = raw_url.rstrip("/").removesuffix("/v1")
     try:
         resp = httpx.get(f"{base_url}/api/tags", timeout=3)
@@ -352,11 +401,11 @@ def serve(
         "-t",
         help="MCP transport: stdio (Claude Desktop) or sse (HTTP — for containers/remote).",
     ),
-    port: int = typer.Option(
-        8000,
+    port: int | None = typer.Option(
+        None,
         "--port",
         "-p",
-        help="Port to bind when using --transport sse.",
+        help="Port for --transport sse. Default from config.",
     ),
 ):
     """Start the DockerPulse MCP server.
@@ -364,6 +413,8 @@ def serve(
     Use --transport stdio (default) with Claude Desktop.
     Use --transport sse to expose an HTTP endpoint for containers or remote clients.
     """
+    if port is None:
+        port = _config().server_port
     from src.mcp.server import mcp
 
     if transport == "sse":

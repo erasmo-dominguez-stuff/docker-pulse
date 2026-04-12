@@ -23,16 +23,19 @@ def run_scan(scanner: Scanner, image: str) -> ScanResult:
     return scanner.scan(image)
 
 
+_VULN_CAP = 10  # keep prompts small — models OOM on large contexts
+
+
 def _build_heal_prompt(target: str, vulns: list[Vulnerability]) -> str:
     """Build the user prompt from a pre-filtered vulnerability list."""
-    top_vulns = vulns[:20]
+    top_vulns = vulns[:_VULN_CAP]
     vulns_summary = "\n".join(
         f"- {v.id} | {v.package} {v.current_version} "
         f"→ fix: {v.fixed_in or 'N/A'} | {v.severity.upper()}"
         for v in top_vulns
     )
     total = len(vulns)
-    truncation_note = f"\n(showing top 20 of {total} total)" if total > 20 else ""
+    truncation_note = f"\n(showing top {_VULN_CAP} of {total} total)" if total > _VULN_CAP else ""
 
     return (
         f"Image: {target}\n\n"

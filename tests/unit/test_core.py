@@ -128,7 +128,7 @@ class TestRunHeal:
         provider.complete.assert_not_called()
         assert "No vulnerabilities" in result
 
-    def test_truncates_to_top_20(self) -> None:
+    def test_truncates_to_top_10(self) -> None:
         from src.core.orchestrator import run_heal
 
         provider = MagicMock()
@@ -138,8 +138,8 @@ class TestRunHeal:
             run_heal(_scan(vuln_count=25), provider)
 
         user_arg = provider.complete.call_args[0][1]
-        assert "CVE-2024-0019" in user_arg
-        assert "CVE-2024-0020" not in user_arg
+        assert "CVE-2024-0009" in user_arg
+        assert "CVE-2024-0010" not in user_arg
 
 
 # ===========================================================================

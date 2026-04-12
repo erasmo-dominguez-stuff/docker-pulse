@@ -6,6 +6,7 @@ Tests verify correct delegation and error handling at these boundaries.
 """
 
 import json
+import subprocess
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -55,35 +56,192 @@ class TestTrivyScannerBuildCommand:
 # ===========================================================================
 
 
+class TestParseRegistry:
+    """_parse_registry extracts the correct hostname from an image reference."""
+
+    def test_official_image_returns_docker_hub(self) -> None:
+        from src.adapters.trivy_scanner import _parse_registry
+
+        assert _parse_registry("nginx:latest") == "registry-1.docker.io"
+        assert _parse_registry("python:3.8-slim") == "registry-1.docker.io"
+
+    def test_custom_registry_with_dot(self) -> None:
+        from src.adapters.trivy_scanner import _parse_registry
+
+        assert _parse_registry("myregistry.io/app:1.0") == "myregistry.io"
+
+    def test_localhost_registry(self) -> None:
+        from src.adapters.trivy_scanner import _parse_registry
+
+        assert _parse_registry("localhost:5000/app:1.0") == "localhost"
+
+    def test_registry_with_port_strips_port(self) -> None:
+        from src.adapters.trivy_scanner import _parse_registry
+
+        assert _parse_registry("registry.example.com:5000/image:tag") == "registry.example.com"
+
+
+class TestIsImageLocal:
+    """_is_image_local returns True only when docker inspect succeeds."""
+
+    def test_returns_true_when_image_found(self) -> None:
+        from src.adapters.trivy_scanner import _is_image_local
+
+        proc = MagicMock(returncode=0, stdout="sha256:abc123")
+        with (
+            patch("src.adapters.trivy_scanner.shutil.which", return_value="/usr/bin/docker"),
+            patch("src.adapters.trivy_scanner.subprocess.run", return_value=proc),
+        ):
+            assert _is_image_local("nginx:latest") is True
+
+    def test_returns_false_when_image_not_found(self) -> None:
+        from src.adapters.trivy_scanner import _is_image_local
+
+        proc = MagicMock(returncode=1, stdout="", stderr="No such image")
+        with (
+            patch("src.adapters.trivy_scanner.shutil.which", return_value="/usr/bin/docker"),
+            patch("src.adapters.trivy_scanner.subprocess.run", return_value=proc),
+        ):
+            assert _is_image_local("ghost:latest") is False
+
+    def test_returns_false_when_docker_not_available(self) -> None:
+        from src.adapters.trivy_scanner import _is_image_local
+
+        with patch("src.adapters.trivy_scanner.shutil.which", return_value=None):
+            assert _is_image_local("nginx:latest") is False
+
+
 class TestTrivyScannerScan:
     """TrivyScanner.scan runs Trivy and returns a ScanResult."""
 
-    def test_returns_scan_result_on_success(self) -> None:
+    def _make_scan_with_local_image(self, trivy_stdout: str) -> ScanResult:
+        """Helper: image is local → skip registry probe, run Trivy."""
         from src.adapters.trivy_scanner import TrivyScanner
 
-        trivy_json = '{"Results": [{"Target": "nginx:latest", "Vulnerabilities": null}]}'
-        proc = MagicMock(returncode=0, stdout=trivy_json, stderr="")
+        inspect_ok = MagicMock(returncode=0, stdout="sha256:abc")
+        trivy_ok = MagicMock(returncode=0, stdout=trivy_stdout, stderr="")
+
+        def fake_run(cmd, **_kwargs):
+            return inspect_ok if "inspect" in cmd else trivy_ok
 
         with (
             patch("src.adapters.trivy_scanner.shutil.which", return_value="/usr/bin/trivy"),
-            patch("src.adapters.trivy_scanner.subprocess.run", return_value=proc),
+            patch("src.adapters.trivy_scanner.subprocess.run", side_effect=fake_run),
         ):
-            result = TrivyScanner().scan("nginx:latest")
+            return TrivyScanner().scan("nginx:latest")
 
+    def test_returns_scan_result_on_success(self) -> None:
+        trivy_json = '{"Results": [{"Target": "nginx:latest", "Vulnerabilities": null}]}'
+        result = self._make_scan_with_local_image(trivy_json)
         assert isinstance(result, ScanResult)
         assert result.target == "nginx:latest"
+
+    def test_fast_fail_when_registry_unreachable(self) -> None:
+        """Image not local + registry probe fails → error in ~4 s, not minutes."""
+        from src.adapters.trivy_scanner import TrivyScanner
+
+        inspect_fail = MagicMock(returncode=1, stdout="", stderr="No such image")
+
+        def fake_run(cmd, **_kwargs):
+            return inspect_fail
+
+        with (
+            patch("src.adapters.trivy_scanner.shutil.which", return_value="/usr/bin/trivy"),
+            patch("src.adapters.trivy_scanner.subprocess.run", side_effect=fake_run),
+            patch("src.adapters.trivy_scanner._probe_registry", return_value=False),
+        ):
+            with pytest.raises(RuntimeError, match="unreachable"):
+                TrivyScanner().scan("python:3.8-slim")
+
+    def test_proceeds_when_image_is_local(self) -> None:
+        """Image already local → no registry probe, scan runs normally."""
+        from src.adapters.trivy_scanner import TrivyScanner
+
+        trivy_json = '{"Results": [{"Target": "python:3.8-slim", "Vulnerabilities": null}]}'
+        inspect_ok = MagicMock(returncode=0, stdout="sha256:abc")
+        trivy_ok = MagicMock(returncode=0, stdout=trivy_json, stderr="")
+
+        def fake_run(cmd, **_kwargs):
+            return inspect_ok if "inspect" in cmd else trivy_ok
+
+        with (
+            patch("src.adapters.trivy_scanner.shutil.which", return_value="/usr/bin/trivy"),
+            patch("src.adapters.trivy_scanner.subprocess.run", side_effect=fake_run),
+            patch("src.adapters.trivy_scanner._probe_registry") as mock_probe,
+        ):
+            result = TrivyScanner().scan("python:3.8-slim")
+
+        mock_probe.assert_not_called()
+        assert result.target == "python:3.8-slim"
+
+    def test_raises_on_subprocess_timeout(self) -> None:
+        from src.adapters.trivy_scanner import TrivyScanner
+
+        inspect_ok = MagicMock(returncode=0, stdout="sha256:abc")
+
+        def fake_run(cmd, **_kwargs):
+            if "inspect" in cmd:
+                return inspect_ok
+            raise subprocess.TimeoutExpired(cmd, 180)
+
+        with (
+            patch("src.adapters.trivy_scanner.shutil.which", return_value="/usr/bin/trivy"),
+            patch("src.adapters.trivy_scanner.subprocess.run", side_effect=fake_run),
+        ):
+            with pytest.raises(RuntimeError, match="timed out"):
+                TrivyScanner().scan("nginx:latest")
 
     def test_raises_on_trivy_failure(self) -> None:
         from src.adapters.trivy_scanner import TrivyScanner
 
-        proc = MagicMock(returncode=1, stdout="", stderr="scan failed")
+        inspect_ok = MagicMock(returncode=0, stdout="sha256:abc")
+        trivy_fail = MagicMock(returncode=1, stdout="", stderr="scan failed")
+
+        def fake_run(cmd, **_kwargs):
+            return inspect_ok if "inspect" in cmd else trivy_fail
 
         with (
             patch("src.adapters.trivy_scanner.shutil.which", return_value="/usr/bin/trivy"),
-            patch("src.adapters.trivy_scanner.subprocess.run", return_value=proc),
+            patch("src.adapters.trivy_scanner.subprocess.run", side_effect=fake_run),
         ):
             with pytest.raises(RuntimeError, match="Trivy scan failed"):
                 TrivyScanner().scan("nginx:latest")
+
+    def test_raises_friendly_message_on_network_timeout(self) -> None:
+        from src.adapters.trivy_scanner import TrivyScanner
+
+        inspect_ok = MagicMock(returncode=0, stdout="sha256:abc")
+        trivy_fail = MagicMock(
+            returncode=1,
+            stdout="",
+            stderr="dial tcp 172.64.66.1:443: connect: operation timed out",
+        )
+
+        def fake_run(cmd, **_kwargs):
+            return inspect_ok if "inspect" in cmd else trivy_fail
+
+        with (
+            patch("src.adapters.trivy_scanner.shutil.which", return_value="/usr/bin/trivy"),
+            patch("src.adapters.trivy_scanner.subprocess.run", side_effect=fake_run),
+        ):
+            with pytest.raises(RuntimeError, match="Cannot reach the Docker registry"):
+                TrivyScanner().scan("python:3.8-slim")
+
+    def test_raises_friendly_message_on_dns_failure(self) -> None:
+        from src.adapters.trivy_scanner import TrivyScanner
+
+        inspect_ok = MagicMock(returncode=0, stdout="sha256:abc")
+        trivy_fail = MagicMock(returncode=1, stdout="", stderr="no such host registry-1.docker.io")
+
+        def fake_run(cmd, **_kwargs):
+            return inspect_ok if "inspect" in cmd else trivy_fail
+
+        with (
+            patch("src.adapters.trivy_scanner.shutil.which", return_value="/usr/bin/trivy"),
+            patch("src.adapters.trivy_scanner.subprocess.run", side_effect=fake_run),
+        ):
+            with pytest.raises(RuntimeError, match="Cannot reach the Docker registry"):
+                TrivyScanner().scan("alpine:latest")
 
 
 # ===========================================================================
