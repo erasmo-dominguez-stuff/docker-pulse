@@ -9,7 +9,11 @@ from rich import box
 from rich.console import Console
 from rich.table import Table
 
-app = typer.Typer(help="DockerPulse: AI-powered Container SRE", no_args_is_help=True)
+app = typer.Typer(
+    help="DockerPulse: AI-powered Container SRE",
+    no_args_is_help=True,
+    add_completion=False,
+)
 console = Console()
 
 
