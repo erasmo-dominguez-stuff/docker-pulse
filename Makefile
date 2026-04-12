@@ -8,6 +8,8 @@ SEVERITY ?= critical,high
 MODEL    ?= deepseek-coder:6.7b
 PORT     ?= 8000
 
+PYTHON  ?= /usr/local/opt/python@3.11/bin/python3.11
+
 BOLD := \033[1m
 CYAN := \033[36m
 RESET := \033[0m
@@ -74,6 +76,22 @@ stack-up:   ## Start full stack in Docker (Ollama + MCP server)
 .PHONY: stack-down
 stack-down: ## Stop stack
 	docker compose down
+
+# ── Housekeeping ─────────────────────────────────────────────────────────────
+
+# ── Benchmark ────────────────────────────────────────────────────────────────
+
+.PHONY: bench
+bench:      ## Stress test: scan+heal 5 real images  [IMAGES="a b" OP=both]
+	bash scripts/bench.sh both
+
+.PHONY: bench-scan
+bench-scan: ## Stress test: scan only
+	bash scripts/bench.sh scan
+
+.PHONY: bench-heal
+bench-heal: ## Stress test: heal only
+	bash scripts/bench.sh heal
 
 # ── Housekeeping ─────────────────────────────────────────────────────────────
 
