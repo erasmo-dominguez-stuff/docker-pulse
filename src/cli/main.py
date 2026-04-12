@@ -463,7 +463,9 @@ def serve(
         mcp.settings.port = port
         mcp.run(transport="sse")
     elif transport == "stdio":
-        console.print("[bold green]🚀 Starting DockerPulse MCP server (stdio)...[/]")
+        # stdio transport uses stdout as the JSON-RPC channel — do NOT write
+        # anything to stdout before mcp.run() or the MCP handshake breaks.
+        Console(stderr=True).print("[dim]DockerPulse MCP server (stdio) ready[/]")
         mcp.run()
     else:
         console.print(
