@@ -21,4 +21,13 @@ fi
 
 # --no-deps: Ollama is already healthy (started by `make stack-up`).
 # Avoids the healthcheck wait on every CLI invocation.
-docker compose run --rm --no-deps dockerpulse "$@"
+#
+# Mount user config if it exists so the container picks up the same
+# provider settings (Groq, Cerebras, etc.) as the native install.
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/dockerpulse"
+CONFIG_MOUNT=()
+if [ -d "$CONFIG_DIR" ]; then
+    CONFIG_MOUNT=(-v "$CONFIG_DIR:/root/.config/dockerpulse:ro")
+fi
+
+docker compose run --rm --no-deps "${CONFIG_MOUNT[@]}" dockerpulse "$@"
