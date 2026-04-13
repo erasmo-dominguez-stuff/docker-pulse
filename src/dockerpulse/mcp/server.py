@@ -9,8 +9,8 @@ def scan_image(image: str) -> dict:
 
     Returns a structured JSON with target, scanner name, and vulnerability list.
     """
-    from src.core.factory import create_scanner
-    from src.core.orchestrator import run_scan
+    from dockerpulse.core.factory import create_scanner
+    from dockerpulse.core.orchestrator import run_scan
 
     scanner = create_scanner()
     result = run_scan(scanner, image)
@@ -29,9 +29,9 @@ def heal_image(
     Scans the image, then asks a local LLM for a fix.
     output_format: 'plan' | 'dockerfile' | 'commands'.
     """
-    from src.core.factory import create_provider, create_scanner
-    from src.core.orchestrator import run_heal, run_scan
-    from src.utils.config import load_config
+    from dockerpulse.config import load_config
+    from dockerpulse.core.factory import create_provider, create_scanner
+    from dockerpulse.core.orchestrator import run_heal, run_scan
 
     cfg = load_config()
     scanner = create_scanner()
@@ -52,6 +52,6 @@ def heal_image(
 @mcp.tool()
 def get_image_history(image: str) -> str:
     """Get Docker image layer history to analyze size and layer composition."""
-    from src.adapters.docker_history import DockerHistoryAdapter
+    from dockerpulse.adapters.docker import DockerHistoryAdapter
 
     return DockerHistoryAdapter().get_history(image)

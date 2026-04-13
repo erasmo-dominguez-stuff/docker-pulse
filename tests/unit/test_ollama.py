@@ -9,7 +9,7 @@ from unittest.mock import MagicMock, patch
 import openai
 import pytest
 
-from src.adapters.ollama import OllamaProvider
+from dockerpulse.adapters.ollama import OllamaProvider
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -30,7 +30,7 @@ def _chunk(content: str | None) -> MagicMock:
 
 def _provider(mock_client: MagicMock | None = None, **kwargs) -> OllamaProvider:
     client = mock_client or MagicMock()
-    with patch("src.adapters.ollama.OpenAI", return_value=client):
+    with patch("dockerpulse.adapters.ollama.OpenAI", return_value=client):
         return OllamaProvider(**kwargs)
 
 
@@ -49,7 +49,7 @@ class TestInit:
         assert _provider(model="llama3:latest").model == "llama3:latest"
 
     def test_default_base_url(self) -> None:
-        with patch("src.adapters.ollama.OpenAI") as mock_openai:
+        with patch("dockerpulse.adapters.ollama.OpenAI") as mock_openai:
             OllamaProvider()
 
         assert "localhost:11434" in mock_openai.call_args[1].get("base_url", "")
@@ -57,7 +57,7 @@ class TestInit:
     def test_env_var_overrides_base_url(self, monkeypatch) -> None:
         monkeypatch.setenv("OLLAMA_BASE_URL", "http://my-server:9999/v1")
 
-        with patch("src.adapters.ollama.OpenAI") as mock_openai:
+        with patch("dockerpulse.adapters.ollama.OpenAI") as mock_openai:
             OllamaProvider()
 
         assert mock_openai.call_args[1].get("base_url") == "http://my-server:9999/v1"
@@ -65,7 +65,7 @@ class TestInit:
     def test_explicit_base_url_takes_precedence(self, monkeypatch) -> None:
         monkeypatch.setenv("OLLAMA_BASE_URL", "http://ignored/v1")
 
-        with patch("src.adapters.ollama.OpenAI") as mock_openai:
+        with patch("dockerpulse.adapters.ollama.OpenAI") as mock_openai:
             OllamaProvider(base_url="http://explicit:1234/v1")
 
         assert mock_openai.call_args[1].get("base_url") == "http://explicit:1234/v1"
@@ -178,7 +178,7 @@ class TestErrors:
         client = MagicMock()
         client.chat.completions.create.side_effect = openai.APIConnectionError(request=MagicMock())
 
-        with patch("src.adapters.ollama.OpenAI", return_value=client):
+        with patch("dockerpulse.adapters.ollama.OpenAI", return_value=client):
             provider = OllamaProvider(base_url="http://myhost:1234/v1")
 
         with pytest.raises(RuntimeError, match="myhost:1234"):

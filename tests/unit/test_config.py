@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 from unittest.mock import patch
 
-from src.utils.config import (
+from dockerpulse.config import (
     _DEFAULTS,
     DockerPulseConfig,
     _find_project_config,
@@ -71,12 +71,12 @@ class TestFindProjectConfig:
     def test_finds_config_in_cwd(self, tmp_path: Path) -> None:
         cfg = tmp_path / ".dockerpulse.toml"
         cfg.write_text("[defaults]\n", encoding="utf-8")
-        with patch("src.utils.config.Path.cwd", return_value=tmp_path):
+        with patch("dockerpulse.config.Path.cwd", return_value=tmp_path):
             found = _find_project_config()
         assert found == cfg
 
     def test_returns_none_when_not_found(self, tmp_path: Path) -> None:
-        with patch("src.utils.config.Path.cwd", return_value=tmp_path):
+        with patch("dockerpulse.config.Path.cwd", return_value=tmp_path):
             assert _find_project_config() is None
 
 
@@ -90,8 +90,8 @@ class TestLoadConfigDefaults:
 
     def _load_clean(self) -> DockerPulseConfig:
         with (
-            patch("src.utils.config.USER_CONFIG_PATH", Path("/nonexistent/config.toml")),
-            patch("src.utils.config._find_project_config", return_value=None),
+            patch("dockerpulse.config.USER_CONFIG_PATH", Path("/nonexistent/config.toml")),
+            patch("dockerpulse.config._find_project_config", return_value=None),
             patch.dict(os.environ, {}, clear=False),
         ):
             # Clear any DOCKERPULSE_* env vars that might be set in the test env
@@ -140,8 +140,8 @@ class TestLoadConfigUserFile:
         cfg_file.write_text('[defaults]\nmodel = "llama3.2:1b"\n', encoding="utf-8")
 
         with (
-            patch("src.utils.config.USER_CONFIG_PATH", cfg_file),
-            patch("src.utils.config._find_project_config", return_value=None),
+            patch("dockerpulse.config.USER_CONFIG_PATH", cfg_file),
+            patch("dockerpulse.config._find_project_config", return_value=None),
         ):
             cfg = load_config()
 
@@ -163,8 +163,8 @@ class TestLoadConfigProjectOverridesUser:
         proj_file.write_text('[defaults]\nmodel = "project-model"\n', encoding="utf-8")
 
         with (
-            patch("src.utils.config.USER_CONFIG_PATH", user_file),
-            patch("src.utils.config._find_project_config", return_value=proj_file),
+            patch("dockerpulse.config.USER_CONFIG_PATH", user_file),
+            patch("dockerpulse.config._find_project_config", return_value=proj_file),
         ):
             cfg = load_config()
 
@@ -181,8 +181,8 @@ class TestLoadConfigProjectOverridesUser:
         proj_file.write_text('[defaults]\nmodel = "project-model"\n', encoding="utf-8")
 
         with (
-            patch("src.utils.config.USER_CONFIG_PATH", user_file),
-            patch("src.utils.config._find_project_config", return_value=proj_file),
+            patch("dockerpulse.config.USER_CONFIG_PATH", user_file),
+            patch("dockerpulse.config._find_project_config", return_value=proj_file),
         ):
             cfg = load_config()
 
@@ -201,8 +201,8 @@ class TestLoadConfigEnvVars:
         cfg_file.write_text('[defaults]\nmodel = "file-model"\n', encoding="utf-8")
 
         with (
-            patch("src.utils.config.USER_CONFIG_PATH", cfg_file),
-            patch("src.utils.config._find_project_config", return_value=None),
+            patch("dockerpulse.config.USER_CONFIG_PATH", cfg_file),
+            patch("dockerpulse.config._find_project_config", return_value=None),
             patch.dict(os.environ, {"DOCKERPULSE_MODEL": "env-model"}),
         ):
             cfg = load_config()
@@ -211,8 +211,8 @@ class TestLoadConfigEnvVars:
 
     def test_env_severity(self) -> None:
         with (
-            patch("src.utils.config.USER_CONFIG_PATH", Path("/nonexistent")),
-            patch("src.utils.config._find_project_config", return_value=None),
+            patch("dockerpulse.config.USER_CONFIG_PATH", Path("/nonexistent")),
+            patch("dockerpulse.config._find_project_config", return_value=None),
             patch.dict(os.environ, {"DOCKERPULSE_SEVERITY": "critical"}),
         ):
             cfg = load_config()
@@ -220,8 +220,8 @@ class TestLoadConfigEnvVars:
 
     def test_env_port(self) -> None:
         with (
-            patch("src.utils.config.USER_CONFIG_PATH", Path("/nonexistent")),
-            patch("src.utils.config._find_project_config", return_value=None),
+            patch("dockerpulse.config.USER_CONFIG_PATH", Path("/nonexistent")),
+            patch("dockerpulse.config._find_project_config", return_value=None),
             patch.dict(os.environ, {"DOCKERPULSE_PORT": "9090"}),
         ):
             cfg = load_config()
@@ -229,8 +229,8 @@ class TestLoadConfigEnvVars:
 
     def test_env_vuln_cap(self) -> None:
         with (
-            patch("src.utils.config.USER_CONFIG_PATH", Path("/nonexistent")),
-            patch("src.utils.config._find_project_config", return_value=None),
+            patch("dockerpulse.config.USER_CONFIG_PATH", Path("/nonexistent")),
+            patch("dockerpulse.config._find_project_config", return_value=None),
             patch.dict(os.environ, {"DOCKERPULSE_VULN_CAP": "5"}),
         ):
             cfg = load_config()

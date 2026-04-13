@@ -1,13 +1,47 @@
+import json
 import shutil
 import socket
 import subprocess
+from pathlib import Path
 
-from src.adapters.trivy_parser import parse_trivy_json
-from src.ports.scanner import Scanner
-from src.schema.vulnerability import ScanResult
-from src.utils.trace import get_logger
+from dockerpulse.models import ScanResult, Vulnerability
+from dockerpulse.ports.scanner import Scanner
+from dockerpulse.utils.trace import get_logger
 
 _log = get_logger("trivy")
+
+# ── Parser ───────────────────────────────────────────────────────────────────
+
+
+def parse_trivy_json(raw_json: str, target: str) -> ScanResult:
+    data = json.loads(raw_json)
+
+    # Extract content-addressable digest from Trivy metadata when available.
+    # RepoDigests entries look like: "python@sha256:abc123..."
+    digest: str | None = None
+    repo_digests = data.get("Metadata", {}).get("RepoDigests", [])
+    if repo_digests:
+        digest = repo_digests[0]
+
+    vulns: list[Vulnerability] = []
+
+    for result in data.get("Results", []):
+        for v in result.get("Vulnerabilities") or []:
+            vulns.append(
+                Vulnerability(
+                    id=v["VulnerabilityID"],
+                    package=v["PkgName"],
+                    current_version=v["InstalledVersion"],
+                    fixed_in=v.get("FixedVersion"),
+                    severity=v["Severity"].lower(),
+                    description=v.get("Description", ""),
+                )
+            )
+
+    return ScanResult(target=target, scanner="trivy", vulnerabilities=vulns, digest=digest)
+
+
+# ── TrivyScanner helpers ─────────────────────────────────────────────────────
 
 _NETWORK_HINTS = (
     "dial tcp",
@@ -31,12 +65,10 @@ def _parse_registry(image: str) -> str:
         'myregistry.io/app:1.0'      → 'myregistry.io'
         'localhost:5000/app:1.0'     → 'localhost'
     """
-    # Strip digest and tag to get the name part
     ref = image.split("@")[0].split(":")[0]
     first = ref.split("/")[0]
-    # Docker's rule: first component is a registry if it contains '.' or ':' or is 'localhost'
     if "." in first or ":" in first or first == "localhost":
-        return first.split(":")[0]  # strip port if present
+        return first.split(":")[0]
     return "registry-1.docker.io"
 
 
@@ -65,25 +97,22 @@ def _probe_registry(host: str, timeout: float = 4.0) -> bool:
         return False
 
 
+# ── TrivyScanner ─────────────────────────────────────────────────────────────
+
+
 class TrivyScanner(Scanner):
     """Adapter: run Trivy (binary or Docker fallback) and parse the JSON output."""
 
     def scan(self, image: str) -> ScanResult:
         raw_json = self._run_trivy(image)
         result = parse_trivy_json(raw_json, image)
-        # Trivy doesn't always populate RepoDigests (e.g. for local images).
-        # Fall back to `docker inspect` to get the content-addressable reference.
         if result.digest is None:
             result = result.model_copy(update={"digest": self._get_digest(image)})
         return result
 
     @staticmethod
     def _get_digest(image: str) -> str | None:
-        """Return the first RepoDigest for *image* from the local Docker daemon.
-
-        Returns ``None`` if Docker is unavailable or the image has no digest
-        (e.g. it was built locally and never pushed to a registry).
-        """
+        """Return the first RepoDigest for *image* from the local Docker daemon."""
         if not shutil.which("docker"):
             return None
         proc = subprocess.run(
@@ -94,11 +123,9 @@ class TrivyScanner(Scanner):
         if proc.returncode != 0:
             return None
         value = proc.stdout.strip()
-        # Docker returns the literal string "<no value>" when the list is empty.
         return value if value and value != "<no value>" else None
 
     def _run_trivy(self, image: str) -> str:
-        # ── Fast-fail: avoid a multi-minute TCP timeout ─────────────────────
         if not _is_image_local(image):
             registry = _parse_registry(image)
             _log.debug("image not local — probing registry %s", registry)
@@ -113,7 +140,6 @@ class TrivyScanner(Scanner):
                     f"       dockerpulse scan {image} --trivy-json /path/to/report.json\n"
                     "  3. Check your internet / VPN / proxy settings."
                 )
-        # ── Run Trivy with a hard subprocess timeout as a safety net ────────
         cmd = self._build_command(image)
         _log.debug("running: %s", " ".join(cmd))
         try:
@@ -166,3 +192,19 @@ class TrivyScanner(Scanner):
     def is_available() -> bool:
         """Return True if Trivy (or Docker fallback) is available."""
         return bool(shutil.which("trivy") or shutil.which("docker"))
+
+
+# ── JsonFileScanner ───────────────────────────────────────────────────────────
+
+
+class JsonFileScanner(Scanner):
+    """Adapter: read a pre-generated Trivy JSON file from disk."""
+
+    def __init__(self, path: str | Path) -> None:
+        self._path = Path(path)
+
+    def scan(self, image: str) -> ScanResult:
+        if not self._path.exists():
+            raise FileNotFoundError(f"Trivy JSON file not found: {self._path}")
+        raw_json = self._path.read_text(encoding="utf-8")
+        return parse_trivy_json(raw_json, image)

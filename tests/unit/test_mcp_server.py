@@ -7,7 +7,7 @@ parameter forwarding, and error propagation.
 
 from unittest.mock import MagicMock, patch
 
-from src.schema.vulnerability import ScanResult, Vulnerability
+from dockerpulse.models import ScanResult, Vulnerability
 
 
 def _vuln(
@@ -41,7 +41,7 @@ def _scan_with_vulns(target: str = "nginx:latest") -> ScanResult:
 
 
 def _mock_config():
-    from src.utils.config import DockerPulseConfig
+    from dockerpulse.config import DockerPulseConfig
 
     return DockerPulseConfig(
         model="deepseek-coder:6.7b",
@@ -60,26 +60,26 @@ class TestScanImage:
     """scan_image delegates to run_scan and returns a dict."""
 
     def test_returns_scan_result_dict(self) -> None:
-        from src.mcp.server import scan_image
+        from dockerpulse.mcp.server import scan_image
 
         expected = _empty_scan()
 
         with (
-            patch("src.core.factory.TrivyScanner"),
-            patch("src.core.orchestrator.run_scan", return_value=expected),
+            patch("dockerpulse.core.factory.TrivyScanner"),
+            patch("dockerpulse.core.orchestrator.run_scan", return_value=expected),
         ):
             result = scan_image("nginx:latest")
 
         assert result == expected.model_dump()
 
     def test_returns_vulnerabilities_in_dict(self) -> None:
-        from src.mcp.server import scan_image
+        from dockerpulse.mcp.server import scan_image
 
         expected = _scan_with_vulns()
 
         with (
-            patch("src.core.factory.TrivyScanner"),
-            patch("src.core.orchestrator.run_scan", return_value=expected),
+            patch("dockerpulse.core.factory.TrivyScanner"),
+            patch("dockerpulse.core.orchestrator.run_scan", return_value=expected),
         ):
             result = scan_image("nginx:latest")
 
@@ -89,11 +89,14 @@ class TestScanImage:
     def test_propagates_scanner_error(self) -> None:
         import pytest
 
-        from src.mcp.server import scan_image
+        from dockerpulse.mcp.server import scan_image
 
         with (
-            patch("src.core.factory.TrivyScanner"),
-            patch("src.core.orchestrator.run_scan", side_effect=RuntimeError("Trivy crashed")),
+            patch("dockerpulse.core.factory.TrivyScanner"),
+            patch(
+                "dockerpulse.core.orchestrator.run_scan",
+                side_effect=RuntimeError("Trivy crashed"),
+            ),
         ):
             with pytest.raises(RuntimeError, match="Trivy crashed"):
                 scan_image("nginx:latest")
@@ -103,27 +106,27 @@ class TestHealImage:
     """heal_image forwards parameters to run_heal."""
 
     def test_returns_heal_response(self) -> None:
-        from src.mcp.server import heal_image
+        from dockerpulse.mcp.server import heal_image
 
         with (
-            patch("src.utils.config.load_config", return_value=_mock_config()),
-            patch("src.core.factory.TrivyScanner"),
-            patch("src.core.orchestrator.run_scan", return_value=_empty_scan()),
-            patch("src.core.factory.OllamaProvider"),
-            patch("src.core.orchestrator.run_heal", return_value="Upgrade base image."),
+            patch("dockerpulse.config.load_config", return_value=_mock_config()),
+            patch("dockerpulse.core.factory.TrivyScanner"),
+            patch("dockerpulse.core.orchestrator.run_scan", return_value=_empty_scan()),
+            patch("dockerpulse.core.factory.OllamaProvider"),
+            patch("dockerpulse.core.orchestrator.run_heal", return_value="Upgrade base image."),
         ):
             assert heal_image("nginx:latest") == "Upgrade base image."
 
     def test_forwards_severity_parameter(self) -> None:
-        from src.mcp.server import heal_image
+        from dockerpulse.mcp.server import heal_image
 
         run_heal = MagicMock(return_value="Plan")
         with (
-            patch("src.utils.config.load_config", return_value=_mock_config()),
-            patch("src.core.factory.TrivyScanner"),
-            patch("src.core.orchestrator.run_scan", return_value=_scan_with_vulns()),
-            patch("src.core.factory.OllamaProvider"),
-            patch("src.core.orchestrator.run_heal", run_heal),
+            patch("dockerpulse.config.load_config", return_value=_mock_config()),
+            patch("dockerpulse.core.factory.TrivyScanner"),
+            patch("dockerpulse.core.orchestrator.run_scan", return_value=_scan_with_vulns()),
+            patch("dockerpulse.core.factory.OllamaProvider"),
+            patch("dockerpulse.core.orchestrator.run_heal", run_heal),
         ):
             heal_image("nginx:latest", severity="critical,high")
 
@@ -131,15 +134,15 @@ class TestHealImage:
         assert kwargs["severities"] == ["critical", "high"]
 
     def test_forwards_output_format(self) -> None:
-        from src.mcp.server import heal_image
+        from dockerpulse.mcp.server import heal_image
 
         run_heal = MagicMock(return_value="FROM nginx:latest")
         with (
-            patch("src.utils.config.load_config", return_value=_mock_config()),
-            patch("src.core.factory.TrivyScanner"),
-            patch("src.core.orchestrator.run_scan", return_value=_scan_with_vulns()),
-            patch("src.core.factory.OllamaProvider"),
-            patch("src.core.orchestrator.run_heal", run_heal),
+            patch("dockerpulse.config.load_config", return_value=_mock_config()),
+            patch("dockerpulse.core.factory.TrivyScanner"),
+            patch("dockerpulse.core.orchestrator.run_scan", return_value=_scan_with_vulns()),
+            patch("dockerpulse.core.factory.OllamaProvider"),
+            patch("dockerpulse.core.orchestrator.run_heal", run_heal),
         ):
             heal_image("nginx:latest", output_format="dockerfile")
 
@@ -147,15 +150,15 @@ class TestHealImage:
         assert kwargs["output_format"] == "dockerfile"
 
     def test_forwards_fix_only(self) -> None:
-        from src.mcp.server import heal_image
+        from dockerpulse.mcp.server import heal_image
 
         run_heal = MagicMock(return_value="Plan")
         with (
-            patch("src.utils.config.load_config", return_value=_mock_config()),
-            patch("src.core.factory.TrivyScanner"),
-            patch("src.core.orchestrator.run_scan", return_value=_scan_with_vulns()),
-            patch("src.core.factory.OllamaProvider"),
-            patch("src.core.orchestrator.run_heal", run_heal),
+            patch("dockerpulse.config.load_config", return_value=_mock_config()),
+            patch("dockerpulse.core.factory.TrivyScanner"),
+            patch("dockerpulse.core.orchestrator.run_scan", return_value=_scan_with_vulns()),
+            patch("dockerpulse.core.factory.OllamaProvider"),
+            patch("dockerpulse.core.orchestrator.run_heal", run_heal),
         ):
             heal_image("nginx:latest", fix_only=True)
 
@@ -165,15 +168,15 @@ class TestHealImage:
     def test_propagates_provider_error(self) -> None:
         import pytest
 
-        from src.mcp.server import heal_image
+        from dockerpulse.mcp.server import heal_image
 
         with (
-            patch("src.utils.config.load_config", return_value=_mock_config()),
-            patch("src.core.factory.TrivyScanner"),
-            patch("src.core.orchestrator.run_scan", return_value=_scan_with_vulns()),
-            patch("src.core.factory.OllamaProvider"),
+            patch("dockerpulse.config.load_config", return_value=_mock_config()),
+            patch("dockerpulse.core.factory.TrivyScanner"),
+            patch("dockerpulse.core.orchestrator.run_scan", return_value=_scan_with_vulns()),
+            patch("dockerpulse.core.factory.OllamaProvider"),
             patch(
-                "src.core.orchestrator.run_heal",
+                "dockerpulse.core.orchestrator.run_heal",
                 side_effect=RuntimeError("LLM connection refused"),
             ),
         ):
@@ -185,13 +188,13 @@ class TestGetImageHistory:
     """get_image_history delegates to DockerHistoryAdapter."""
 
     def test_returns_history_output(self) -> None:
-        from src.mcp.server import get_image_history
+        from dockerpulse.mcp.server import get_image_history
 
         mock_adapter = MagicMock()
         mock_adapter.get_history.return_value = "IMAGE LAYER HISTORY"
 
         with patch(
-            "src.adapters.docker_history.DockerHistoryAdapter",
+            "dockerpulse.adapters.docker.DockerHistoryAdapter",
             return_value=mock_adapter,
         ):
             result = get_image_history("nginx:latest")
@@ -202,13 +205,13 @@ class TestGetImageHistory:
     def test_propagates_docker_error(self) -> None:
         import pytest
 
-        from src.mcp.server import get_image_history
+        from dockerpulse.mcp.server import get_image_history
 
         mock_adapter = MagicMock()
         mock_adapter.get_history.side_effect = RuntimeError("docker not found")
 
         with patch(
-            "src.adapters.docker_history.DockerHistoryAdapter",
+            "dockerpulse.adapters.docker.DockerHistoryAdapter",
             return_value=mock_adapter,
         ):
             with pytest.raises(RuntimeError, match="docker not found"):

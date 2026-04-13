@@ -1,6 +1,6 @@
 """Filter vulnerability lists by severity and fix availability."""
 
-from src.schema.vulnerability import Vulnerability
+from dockerpulse.models import Vulnerability
 
 _SEVERITY_ORDER = ["critical", "high", "medium", "low", "unknown"]
 

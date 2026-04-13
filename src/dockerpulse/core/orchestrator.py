@@ -2,12 +2,12 @@
 
 from collections.abc import Iterator
 
-from src.core.filter import filter_vulnerabilities
-from src.ports.ai_provider import AIProvider
-from src.ports.scanner import Scanner
-from src.schema.vulnerability import ScanResult, Vulnerability
-from src.utils.prompts import load_prompt
-from src.utils.trace import get_logger
+from dockerpulse.core.filter import filter_vulnerabilities
+from dockerpulse.models import ScanResult, Vulnerability
+from dockerpulse.ports.ai_provider import AIProvider
+from dockerpulse.ports.scanner import Scanner
+from dockerpulse.utils.prompts import load_prompt
+from dockerpulse.utils.trace import get_logger
 
 _log = get_logger("orchestrator")
 

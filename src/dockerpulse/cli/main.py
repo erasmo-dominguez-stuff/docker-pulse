@@ -23,7 +23,7 @@ def _main_callback(
         False, "--verbose", "-v", help="Show trace output (debug)", is_eager=False
     ),
 ) -> None:
-    from src.utils.trace import setup_logging
+    from dockerpulse.utils.trace import setup_logging
 
     setup_logging(verbose)
 
@@ -33,7 +33,7 @@ def _main_callback(
 
 def _check_trivy() -> None:
     """Abort with a clear message if neither trivy nor docker is available."""
-    from src.utils.trace import get_logger
+    from dockerpulse.utils.trace import get_logger
 
     log = get_logger("cli")
     if shutil.which("trivy"):
@@ -56,7 +56,7 @@ def _check_trivy() -> None:
 
 def _check_ollama(model: str) -> None:
     """Abort with a clear message if Ollama is unreachable or the model is missing."""
-    from src.utils.trace import get_logger
+    from dockerpulse.utils.trace import get_logger
 
     log = get_logger("cli")
     raw_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434/v1")
@@ -110,7 +110,7 @@ _cfg = None
 def _config():
     global _cfg
     if _cfg is None:
-        from src.utils.config import load_config
+        from dockerpulse.config import load_config
 
         _cfg = load_config()
     return _cfg
@@ -144,9 +144,9 @@ def scan(
     if not trivy_json_file:
         _check_trivy()
 
-    from src.core.factory import create_scanner
-    from src.core.filter import filter_vulnerabilities
-    from src.core.orchestrator import run_scan
+    from dockerpulse.core.factory import create_scanner
+    from dockerpulse.core.filter import filter_vulnerabilities
+    from dockerpulse.core.orchestrator import run_scan
 
     scanner = create_scanner(trivy_json_file)
 
@@ -259,9 +259,9 @@ def heal(
 
     from collections import Counter
 
-    from src.core.factory import create_provider, create_scanner
-    from src.core.filter import filter_vulnerabilities
-    from src.core.orchestrator import run_heal_stream, run_scan
+    from dockerpulse.core.factory import create_provider, create_scanner
+    from dockerpulse.core.filter import filter_vulnerabilities
+    from dockerpulse.core.orchestrator import run_heal_stream, run_scan
 
     if output not in ("plan", "dockerfile", "commands"):
         console.print("[bold red]Error:[/] --output must be one of: plan, dockerfile, commands")
@@ -365,7 +365,7 @@ def doctor():
 
     # --- Config ---
     cfg = _config()
-    from src.utils.config import PROJECT_CONFIG_NAME, USER_CONFIG_PATH
+    from dockerpulse.config import PROJECT_CONFIG_NAME, USER_CONFIG_PATH
 
     console.print("[bold]Config files:[/]")
     if not cfg.loaded_files:
@@ -403,7 +403,7 @@ def doctor():
 
     # --- AI Provider ---
     if cfg.provider_api_key:
-        from src.adapters.openai_compatible import _provider_name
+        from dockerpulse.adapters.openai import _provider_name
 
         name = _provider_name(cfg.provider_base_url or "")
         masked_key = cfg.provider_api_key[:6] + "…"
@@ -459,7 +459,7 @@ def serve(
     """
     if port is None:
         port = _config().server_port
-    from src.mcp.server import mcp
+    from dockerpulse.mcp.server import mcp
 
     if transport == "sse":
         console.print(f"[bold green]🚀 DockerPulse MCP server (SSE) → http://0.0.0.0:{port}/sse[/]")

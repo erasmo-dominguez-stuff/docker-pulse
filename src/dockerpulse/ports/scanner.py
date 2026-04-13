@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 
-from src.schema.vulnerability import ScanResult
+from dockerpulse.models import ScanResult
 
 
 class Scanner(ABC):

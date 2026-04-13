@@ -6,8 +6,8 @@ from collections.abc import Iterator
 import openai
 from openai import OpenAI
 
-from src.ports.ai_provider import AIProvider
-from src.utils.trace import get_logger
+from dockerpulse.ports.ai_provider import AIProvider
+from dockerpulse.utils.trace import get_logger
 
 _log = get_logger("provider")
 

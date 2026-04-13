@@ -7,7 +7,7 @@ from unittest.mock import MagicMock, patch
 import openai
 import pytest
 
-from src.adapters.openai_compatible import OpenAICompatibleProvider, _provider_name
+from dockerpulse.adapters.openai import OpenAICompatibleProvider, _provider_name
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -31,7 +31,7 @@ def _provider(
     base_url: str = "https://api.groq.com/openai/v1",
     api_key: str = "gsk_test",
 ) -> OpenAICompatibleProvider:
-    with patch("src.adapters.openai_compatible.OpenAI"):
+    with patch("dockerpulse.adapters.openai.OpenAI"):
         return OpenAICompatibleProvider(model=model, base_url=base_url, api_key=api_key)
 
 
@@ -152,10 +152,10 @@ class TestErrorWrapping:
 
 
 class TestFactory:
-    def test_factory_returns_openai_compatible_when_api_key_set(self) -> None:
-        from src.core.factory import create_provider
+    def test_factory_returns_openai_when_api_key_set(self) -> None:
+        from dockerpulse.core.factory import create_provider
 
-        with patch("src.adapters.openai_compatible.OpenAI"):
+        with patch("dockerpulse.adapters.openai.OpenAI"):
             provider = create_provider(
                 model="llama-3.3-70b-versatile",
                 api_key="gsk_test",
@@ -165,16 +165,16 @@ class TestFactory:
         assert isinstance(provider, OpenAICompatibleProvider)
 
     def test_factory_returns_ollama_when_no_api_key(self) -> None:
-        from src.adapters.ollama import OllamaProvider
-        from src.core.factory import create_provider
+        from dockerpulse.adapters.ollama import OllamaProvider
+        from dockerpulse.core.factory import create_provider
 
-        with patch("src.adapters.ollama.OpenAI"):
+        with patch("dockerpulse.adapters.ollama.OpenAI"):
             provider = create_provider(model="deepseek-coder:6.7b")
 
         assert isinstance(provider, OllamaProvider)
 
     def test_factory_raises_when_api_key_set_but_no_base_url(self) -> None:
-        from src.core.factory import create_provider
+        from dockerpulse.core.factory import create_provider
 
         with pytest.raises(ValueError, match="base_url"):
             create_provider(model="llama", api_key="gsk_test", provider_base_url=None)

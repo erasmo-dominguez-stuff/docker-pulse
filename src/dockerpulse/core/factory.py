@@ -1,10 +1,9 @@
 """Factory: create scanner and provider instances from configuration."""
 
-from src.adapters.json_file_scanner import JsonFileScanner
-from src.adapters.ollama import OllamaProvider
-from src.adapters.trivy_scanner import TrivyScanner
-from src.ports.ai_provider import AIProvider
-from src.ports.scanner import Scanner
+from dockerpulse.adapters.ollama import OllamaProvider
+from dockerpulse.adapters.trivy import JsonFileScanner, TrivyScanner
+from dockerpulse.ports.ai_provider import AIProvider
+from dockerpulse.ports.scanner import Scanner
 
 
 def create_scanner(trivy_json_file: str | None = None) -> Scanner:
@@ -31,7 +30,7 @@ def create_provider(
     - Otherwise          → ``OllamaProvider`` (local, no key needed)
     """
     if api_key:
-        from src.adapters.openai_compatible import OpenAICompatibleProvider
+        from dockerpulse.adapters.openai import OpenAICompatibleProvider
 
         if not provider_base_url:
             raise ValueError(

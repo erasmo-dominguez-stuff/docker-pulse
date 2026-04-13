@@ -12,8 +12,8 @@ from unittest.mock import MagicMock, patch
 import pytest
 import typer.testing
 
-from src.cli.main import app
-from src.schema.vulnerability import ScanResult, Vulnerability
+from dockerpulse.cli.main import app
+from dockerpulse.models import ScanResult, Vulnerability
 
 runner = typer.testing.CliRunner()
 
@@ -21,7 +21,7 @@ runner = typer.testing.CliRunner()
 @pytest.fixture(autouse=True)
 def _reset_cached_config():
     """Clear the module-level cached config between tests."""
-    import src.cli.main as cli_mod
+    import dockerpulse.cli.main as cli_mod
 
     cli_mod._cfg = None
     yield
@@ -70,7 +70,7 @@ def _scan_with_vulns(target: str = "nginx:latest") -> ScanResult:
 
 def _default_config():
     """Return a config with built-in defaults (matches load_config() with no files/env)."""
-    from src.utils.config import DockerPulseConfig
+    from dockerpulse.config import DockerPulseConfig
 
     return DockerPulseConfig(
         model="deepseek-coder:6.7b",
@@ -94,23 +94,23 @@ class TestParseSeverities:
     """The severity parser normalises comma-separated input."""
 
     def test_returns_none_when_empty(self) -> None:
-        from src.cli.main import _parse_severities
+        from dockerpulse.cli.main import _parse_severities
 
         assert _parse_severities(None) is None
         assert _parse_severities("") is None
 
     def test_splits_comma_separated(self) -> None:
-        from src.cli.main import _parse_severities
+        from dockerpulse.cli.main import _parse_severities
 
         assert _parse_severities("critical,high") == ["critical", "high"]
 
     def test_strips_whitespace_and_lowercases(self) -> None:
-        from src.cli.main import _parse_severities
+        from dockerpulse.cli.main import _parse_severities
 
         assert _parse_severities(" Critical , HIGH ") == ["critical", "high"]
 
     def test_ignores_empty_segments(self) -> None:
-        from src.cli.main import _parse_severities
+        from dockerpulse.cli.main import _parse_severities
 
         result = _parse_severities("critical,,high,")
         assert result == ["critical", "high"]
@@ -126,10 +126,10 @@ class TestScanCommand:
 
     def test_scan_no_vulns_shows_green_message(self) -> None:
         with (
-            patch("src.cli.main._config", return_value=_default_config()),
-            patch("src.cli.main._check_trivy"),
-            patch("src.core.orchestrator.run_scan", return_value=_scan()),
-            patch("src.core.factory.create_scanner", return_value=MagicMock()),
+            patch("dockerpulse.cli.main._config", return_value=_default_config()),
+            patch("dockerpulse.cli.main._check_trivy"),
+            patch("dockerpulse.core.orchestrator.run_scan", return_value=_scan()),
+            patch("dockerpulse.core.factory.create_scanner", return_value=MagicMock()),
         ):
             result = runner.invoke(app, ["scan", "nginx:latest"])
 
@@ -139,10 +139,10 @@ class TestScanCommand:
     def test_scan_with_vulns_shows_table(self) -> None:
         scan_result = _scan_with_vulns()
         with (
-            patch("src.cli.main._config", return_value=_default_config()),
-            patch("src.cli.main._check_trivy"),
-            patch("src.core.orchestrator.run_scan", return_value=scan_result),
-            patch("src.core.factory.create_scanner", return_value=MagicMock()),
+            patch("dockerpulse.cli.main._config", return_value=_default_config()),
+            patch("dockerpulse.cli.main._check_trivy"),
+            patch("dockerpulse.core.orchestrator.run_scan", return_value=scan_result),
+            patch("dockerpulse.core.factory.create_scanner", return_value=MagicMock()),
         ):
             result = runner.invoke(app, ["scan", "nginx:latest"])
 
@@ -153,10 +153,10 @@ class TestScanCommand:
     def test_scan_severity_filter_shows_count(self) -> None:
         scan_result = _scan_with_vulns()
         with (
-            patch("src.cli.main._config", return_value=_default_config()),
-            patch("src.cli.main._check_trivy"),
-            patch("src.core.orchestrator.run_scan", return_value=scan_result),
-            patch("src.core.factory.create_scanner", return_value=MagicMock()),
+            patch("dockerpulse.cli.main._config", return_value=_default_config()),
+            patch("dockerpulse.cli.main._check_trivy"),
+            patch("dockerpulse.core.orchestrator.run_scan", return_value=scan_result),
+            patch("dockerpulse.core.factory.create_scanner", return_value=MagicMock()),
         ):
             result = runner.invoke(app, ["scan", "nginx:latest", "--severity", "critical"])
 
@@ -167,10 +167,10 @@ class TestScanCommand:
         # Only medium vulns, but filter for critical
         scan_result = _scan("img", [_vuln("CVE-1", "medium")])
         with (
-            patch("src.cli.main._config", return_value=_default_config()),
-            patch("src.cli.main._check_trivy"),
-            patch("src.core.orchestrator.run_scan", return_value=scan_result),
-            patch("src.core.factory.create_scanner", return_value=MagicMock()),
+            patch("dockerpulse.cli.main._config", return_value=_default_config()),
+            patch("dockerpulse.cli.main._check_trivy"),
+            patch("dockerpulse.core.orchestrator.run_scan", return_value=scan_result),
+            patch("dockerpulse.core.factory.create_scanner", return_value=MagicMock()),
         ):
             result = runner.invoke(app, ["scan", "img", "--severity", "critical"])
 
@@ -179,10 +179,13 @@ class TestScanCommand:
 
     def test_scan_trivy_error_shows_message_and_exits(self) -> None:
         with (
-            patch("src.cli.main._config", return_value=_default_config()),
-            patch("src.cli.main._check_trivy"),
-            patch("src.core.orchestrator.run_scan", side_effect=RuntimeError("Trivy failed")),
-            patch("src.core.factory.create_scanner", return_value=MagicMock()),
+            patch("dockerpulse.cli.main._config", return_value=_default_config()),
+            patch("dockerpulse.cli.main._check_trivy"),
+            patch(
+                "dockerpulse.core.orchestrator.run_scan",
+                side_effect=RuntimeError("Trivy failed"),
+            ),
+            patch("dockerpulse.core.factory.create_scanner", return_value=MagicMock()),
         ):
             result = runner.invoke(app, ["scan", "nginx:latest"])
 
@@ -193,10 +196,10 @@ class TestScanCommand:
         """When --trivy-json is passed, _check_trivy() must NOT be called."""
         check_trivy = MagicMock()
         with (
-            patch("src.cli.main._config", return_value=_default_config()),
-            patch("src.cli.main._check_trivy", check_trivy),
-            patch("src.core.orchestrator.run_scan", return_value=_scan()),
-            patch("src.core.factory.create_scanner", return_value=MagicMock()),
+            patch("dockerpulse.cli.main._config", return_value=_default_config()),
+            patch("dockerpulse.cli.main._check_trivy", check_trivy),
+            patch("dockerpulse.core.orchestrator.run_scan", return_value=_scan()),
+            patch("dockerpulse.core.factory.create_scanner", return_value=MagicMock()),
         ):
             runner.invoke(app, ["scan", "nginx:latest", "--trivy-json", "data.json"])
 
@@ -213,11 +216,11 @@ class TestHealCommand:
 
     def test_heal_no_vulns_exits_early(self) -> None:
         with (
-            patch("src.cli.main._config", return_value=_default_config()),
-            patch("src.cli.main._check_trivy"),
-            patch("src.cli.main._check_ollama"),
-            patch("src.core.orchestrator.run_scan", return_value=_scan()),
-            patch("src.core.factory.create_scanner", return_value=MagicMock()),
+            patch("dockerpulse.cli.main._config", return_value=_default_config()),
+            patch("dockerpulse.cli.main._check_trivy"),
+            patch("dockerpulse.cli.main._check_ollama"),
+            patch("dockerpulse.core.orchestrator.run_scan", return_value=_scan()),
+            patch("dockerpulse.core.factory.create_scanner", return_value=MagicMock()),
         ):
             result = runner.invoke(app, ["heal", "nginx:latest"])
 
@@ -227,14 +230,14 @@ class TestHealCommand:
     def test_heal_streams_output(self) -> None:
         scan_result = _scan_with_vulns()
         with (
-            patch("src.cli.main._config", return_value=_default_config()),
-            patch("src.cli.main._check_trivy"),
-            patch("src.cli.main._check_ollama"),
-            patch("src.core.orchestrator.run_scan", return_value=scan_result),
-            patch("src.core.factory.create_scanner", return_value=MagicMock()),
-            patch("src.core.factory.create_provider", return_value=MagicMock()),
+            patch("dockerpulse.cli.main._config", return_value=_default_config()),
+            patch("dockerpulse.cli.main._check_trivy"),
+            patch("dockerpulse.cli.main._check_ollama"),
+            patch("dockerpulse.core.orchestrator.run_scan", return_value=scan_result),
+            patch("dockerpulse.core.factory.create_scanner", return_value=MagicMock()),
+            patch("dockerpulse.core.factory.create_provider", return_value=MagicMock()),
             patch(
-                "src.core.orchestrator.run_heal_stream",
+                "dockerpulse.core.orchestrator.run_heal_stream",
                 return_value=iter(["Upgrade ", "base image."]),
             ),
         ):
@@ -246,13 +249,13 @@ class TestHealCommand:
     def test_heal_shows_vulnerability_breakdown(self) -> None:
         scan_result = _scan_with_vulns()
         with (
-            patch("src.cli.main._config", return_value=_default_config()),
-            patch("src.cli.main._check_trivy"),
-            patch("src.cli.main._check_ollama"),
-            patch("src.core.orchestrator.run_scan", return_value=scan_result),
-            patch("src.core.factory.create_scanner", return_value=MagicMock()),
-            patch("src.core.factory.create_provider", return_value=MagicMock()),
-            patch("src.core.orchestrator.run_heal_stream", return_value=iter(["ok"])),
+            patch("dockerpulse.cli.main._config", return_value=_default_config()),
+            patch("dockerpulse.cli.main._check_trivy"),
+            patch("dockerpulse.cli.main._check_ollama"),
+            patch("dockerpulse.core.orchestrator.run_scan", return_value=scan_result),
+            patch("dockerpulse.core.factory.create_scanner", return_value=MagicMock()),
+            patch("dockerpulse.core.factory.create_provider", return_value=MagicMock()),
+            patch("dockerpulse.core.orchestrator.run_heal_stream", return_value=iter(["ok"])),
         ):
             result = runner.invoke(app, ["heal", "nginx:latest"])
 
@@ -260,9 +263,9 @@ class TestHealCommand:
 
     def test_heal_invalid_output_format_exits(self) -> None:
         with (
-            patch("src.cli.main._config", return_value=_default_config()),
-            patch("src.cli.main._check_trivy"),
-            patch("src.cli.main._check_ollama"),
+            patch("dockerpulse.cli.main._config", return_value=_default_config()),
+            patch("dockerpulse.cli.main._check_trivy"),
+            patch("dockerpulse.cli.main._check_ollama"),
         ):
             result = runner.invoke(app, ["heal", "nginx:latest", "--output", "invalid"])
 
@@ -272,14 +275,14 @@ class TestHealCommand:
     def test_heal_provider_error_shows_doctor_hint(self) -> None:
         scan_result = _scan_with_vulns()
         with (
-            patch("src.cli.main._config", return_value=_default_config()),
-            patch("src.cli.main._check_trivy"),
-            patch("src.cli.main._check_ollama"),
-            patch("src.core.orchestrator.run_scan", return_value=scan_result),
-            patch("src.core.factory.create_scanner", return_value=MagicMock()),
-            patch("src.core.factory.create_provider", return_value=MagicMock()),
+            patch("dockerpulse.cli.main._config", return_value=_default_config()),
+            patch("dockerpulse.cli.main._check_trivy"),
+            patch("dockerpulse.cli.main._check_ollama"),
+            patch("dockerpulse.core.orchestrator.run_scan", return_value=scan_result),
+            patch("dockerpulse.core.factory.create_scanner", return_value=MagicMock()),
+            patch("dockerpulse.core.factory.create_provider", return_value=MagicMock()),
             patch(
-                "src.core.orchestrator.run_heal_stream",
+                "dockerpulse.core.orchestrator.run_heal_stream",
                 side_effect=RuntimeError("Connection refused"),
             ),
         ):
@@ -293,14 +296,14 @@ class TestHealCommand:
         out_file = tmp_path / "output.md"
         scan_result = _scan_with_vulns()
         with (
-            patch("src.cli.main._config", return_value=_default_config()),
-            patch("src.cli.main._check_trivy"),
-            patch("src.cli.main._check_ollama"),
-            patch("src.core.orchestrator.run_scan", return_value=scan_result),
-            patch("src.core.factory.create_scanner", return_value=MagicMock()),
-            patch("src.core.factory.create_provider", return_value=MagicMock()),
+            patch("dockerpulse.cli.main._config", return_value=_default_config()),
+            patch("dockerpulse.cli.main._check_trivy"),
+            patch("dockerpulse.cli.main._check_ollama"),
+            patch("dockerpulse.core.orchestrator.run_scan", return_value=scan_result),
+            patch("dockerpulse.core.factory.create_scanner", return_value=MagicMock()),
+            patch("dockerpulse.core.factory.create_provider", return_value=MagicMock()),
             patch(
-                "src.core.orchestrator.run_heal_stream",
+                "dockerpulse.core.orchestrator.run_heal_stream",
                 return_value=iter(["# Plan\n", "Upgrade."]),
             ),
         ):
@@ -319,13 +322,13 @@ class TestHealCommand:
 
         scan_result = _scan_with_vulns()
         with (
-            patch("src.cli.main._config", return_value=cfg),
-            patch("src.cli.main._check_trivy"),
-            patch("src.cli.main._check_ollama", check_ollama),
-            patch("src.core.orchestrator.run_scan", return_value=scan_result),
-            patch("src.core.factory.create_scanner", return_value=MagicMock()),
-            patch("src.core.factory.create_provider", return_value=MagicMock()),
-            patch("src.core.orchestrator.run_heal_stream", return_value=iter(["ok"])),
+            patch("dockerpulse.cli.main._config", return_value=cfg),
+            patch("dockerpulse.cli.main._check_trivy"),
+            patch("dockerpulse.cli.main._check_ollama", check_ollama),
+            patch("dockerpulse.core.orchestrator.run_scan", return_value=scan_result),
+            patch("dockerpulse.core.factory.create_scanner", return_value=MagicMock()),
+            patch("dockerpulse.core.factory.create_provider", return_value=MagicMock()),
+            patch("dockerpulse.core.orchestrator.run_heal_stream", return_value=iter(["ok"])),
         ):
             runner.invoke(app, ["heal", "nginx:latest"])
 
@@ -334,13 +337,13 @@ class TestHealCommand:
     def test_heal_shows_filter_summary(self) -> None:
         scan_result = _scan_with_vulns()
         with (
-            patch("src.cli.main._config", return_value=_default_config()),
-            patch("src.cli.main._check_trivy"),
-            patch("src.cli.main._check_ollama"),
-            patch("src.core.orchestrator.run_scan", return_value=scan_result),
-            patch("src.core.factory.create_scanner", return_value=MagicMock()),
-            patch("src.core.factory.create_provider", return_value=MagicMock()),
-            patch("src.core.orchestrator.run_heal_stream", return_value=iter(["ok"])),
+            patch("dockerpulse.cli.main._config", return_value=_default_config()),
+            patch("dockerpulse.cli.main._check_trivy"),
+            patch("dockerpulse.cli.main._check_ollama"),
+            patch("dockerpulse.core.orchestrator.run_scan", return_value=scan_result),
+            patch("dockerpulse.core.factory.create_scanner", return_value=MagicMock()),
+            patch("dockerpulse.core.factory.create_provider", return_value=MagicMock()),
+            patch("dockerpulse.core.orchestrator.run_heal_stream", return_value=iter(["ok"])),
         ):
             result = runner.invoke(
                 app, ["heal", "nginx:latest", "--severity", "critical,high", "--fix-only"]
@@ -357,13 +360,13 @@ class TestHealCommand:
         cfg.vuln_cap = 5
 
         with (
-            patch("src.cli.main._config", return_value=cfg),
-            patch("src.cli.main._check_trivy"),
-            patch("src.cli.main._check_ollama"),
-            patch("src.core.orchestrator.run_scan", return_value=scan_result),
-            patch("src.core.factory.create_scanner", return_value=MagicMock()),
-            patch("src.core.factory.create_provider", return_value=MagicMock()),
-            patch("src.core.orchestrator.run_heal_stream", return_value=iter(["ok"])),
+            patch("dockerpulse.cli.main._config", return_value=cfg),
+            patch("dockerpulse.cli.main._check_trivy"),
+            patch("dockerpulse.cli.main._check_ollama"),
+            patch("dockerpulse.core.orchestrator.run_scan", return_value=scan_result),
+            patch("dockerpulse.core.factory.create_scanner", return_value=MagicMock()),
+            patch("dockerpulse.core.factory.create_provider", return_value=MagicMock()),
+            patch("dockerpulse.core.orchestrator.run_heal_stream", return_value=iter(["ok"])),
         ):
             result = runner.invoke(app, ["heal", "img"])
 
@@ -385,7 +388,7 @@ class TestDoctorCommand:
         tags_response.raise_for_status = MagicMock()
 
         with (
-            patch("src.cli.main._config", return_value=cfg),
+            patch("dockerpulse.cli.main._config", return_value=cfg),
             patch("shutil.which", return_value="/usr/local/bin/trivy"),
             patch(
                 "subprocess.run",
@@ -406,7 +409,7 @@ class TestDoctorCommand:
         cfg.provider_base_url = "https://api.groq.com/openai/v1"
 
         with (
-            patch("src.cli.main._config", return_value=cfg),
+            patch("dockerpulse.cli.main._config", return_value=cfg),
             patch("shutil.which", return_value="/usr/local/bin/trivy"),
             patch(
                 "subprocess.run",
@@ -429,7 +432,7 @@ class TestDoctorCommand:
         tags_response.raise_for_status = MagicMock()
 
         with (
-            patch("src.cli.main._config", return_value=cfg),
+            patch("dockerpulse.cli.main._config", return_value=cfg),
             patch("shutil.which", return_value=None),
             patch("httpx.get", return_value=tags_response),
         ):
@@ -447,7 +450,7 @@ class TestDoctorCommand:
         tags_response.raise_for_status = MagicMock()
 
         with (
-            patch("src.cli.main._config", return_value=cfg),
+            patch("dockerpulse.cli.main._config", return_value=cfg),
             patch("shutil.which", return_value="/usr/local/bin/trivy"),
             patch(
                 "subprocess.run",
@@ -466,7 +469,7 @@ class TestDoctorCommand:
         tags_response.raise_for_status = MagicMock()
 
         with (
-            patch("src.cli.main._config", return_value=cfg),
+            patch("dockerpulse.cli.main._config", return_value=cfg),
             patch("shutil.which", return_value="/usr/local/bin/trivy"),
             patch(
                 "subprocess.run",
