@@ -1,0 +1,1596 @@
+[
+    {
+        "label": "subprocess",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "subprocess",
+        "description": "subprocess",
+        "detail": "subprocess",
+        "documentation": {}
+    },
+    {
+        "label": "os",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "os",
+        "description": "os",
+        "detail": "os",
+        "documentation": {}
+    },
+    {
+        "label": "time",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "time",
+        "description": "time",
+        "detail": "time",
+        "documentation": {}
+    },
+    {
+        "label": "Iterator",
+        "importPath": "collections.abc",
+        "description": "collections.abc",
+        "isExtraImport": true,
+        "detail": "collections.abc",
+        "documentation": {}
+    },
+    {
+        "label": "Iterator",
+        "importPath": "collections.abc",
+        "description": "collections.abc",
+        "isExtraImport": true,
+        "detail": "collections.abc",
+        "documentation": {}
+    },
+    {
+        "label": "Iterator",
+        "importPath": "collections.abc",
+        "description": "collections.abc",
+        "isExtraImport": true,
+        "detail": "collections.abc",
+        "documentation": {}
+    },
+    {
+        "label": "Iterator",
+        "importPath": "collections.abc",
+        "description": "collections.abc",
+        "isExtraImport": true,
+        "detail": "collections.abc",
+        "documentation": {}
+    },
+    {
+        "label": "openai",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "openai",
+        "description": "openai",
+        "detail": "openai",
+        "documentation": {}
+    },
+    {
+        "label": "OpenAI",
+        "importPath": "openai",
+        "description": "openai",
+        "isExtraImport": true,
+        "detail": "openai",
+        "documentation": {}
+    },
+    {
+        "label": "OpenAI",
+        "importPath": "openai",
+        "description": "openai",
+        "isExtraImport": true,
+        "detail": "openai",
+        "documentation": {}
+    },
+    {
+        "label": "AIProvider",
+        "importPath": "dockerpulse.ports.ai_provider",
+        "description": "dockerpulse.ports.ai_provider",
+        "isExtraImport": true,
+        "detail": "dockerpulse.ports.ai_provider",
+        "documentation": {}
+    },
+    {
+        "label": "AIProvider",
+        "importPath": "dockerpulse.ports.ai_provider",
+        "description": "dockerpulse.ports.ai_provider",
+        "isExtraImport": true,
+        "detail": "dockerpulse.ports.ai_provider",
+        "documentation": {}
+    },
+    {
+        "label": "AIProvider",
+        "importPath": "dockerpulse.ports.ai_provider",
+        "description": "dockerpulse.ports.ai_provider",
+        "isExtraImport": true,
+        "detail": "dockerpulse.ports.ai_provider",
+        "documentation": {}
+    },
+    {
+        "label": "AIProvider",
+        "importPath": "dockerpulse.ports.ai_provider",
+        "description": "dockerpulse.ports.ai_provider",
+        "isExtraImport": true,
+        "detail": "dockerpulse.ports.ai_provider",
+        "documentation": {}
+    },
+    {
+        "label": "get_logger",
+        "importPath": "dockerpulse.utils.trace",
+        "description": "dockerpulse.utils.trace",
+        "isExtraImport": true,
+        "detail": "dockerpulse.utils.trace",
+        "documentation": {}
+    },
+    {
+        "label": "get_logger",
+        "importPath": "dockerpulse.utils.trace",
+        "description": "dockerpulse.utils.trace",
+        "isExtraImport": true,
+        "detail": "dockerpulse.utils.trace",
+        "documentation": {}
+    },
+    {
+        "label": "get_logger",
+        "importPath": "dockerpulse.utils.trace",
+        "description": "dockerpulse.utils.trace",
+        "isExtraImport": true,
+        "detail": "dockerpulse.utils.trace",
+        "documentation": {}
+    },
+    {
+        "label": "get_logger",
+        "importPath": "dockerpulse.utils.trace",
+        "description": "dockerpulse.utils.trace",
+        "isExtraImport": true,
+        "detail": "dockerpulse.utils.trace",
+        "documentation": {}
+    },
+    {
+        "label": "json",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "json",
+        "description": "json",
+        "detail": "json",
+        "documentation": {}
+    },
+    {
+        "label": "shutil",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "shutil",
+        "description": "shutil",
+        "detail": "shutil",
+        "documentation": {}
+    },
+    {
+        "label": "socket",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "socket",
+        "description": "socket",
+        "detail": "socket",
+        "documentation": {}
+    },
+    {
+        "label": "Path",
+        "importPath": "pathlib",
+        "description": "pathlib",
+        "isExtraImport": true,
+        "detail": "pathlib",
+        "documentation": {}
+    },
+    {
+        "label": "Path",
+        "importPath": "pathlib",
+        "description": "pathlib",
+        "isExtraImport": true,
+        "detail": "pathlib",
+        "documentation": {}
+    },
+    {
+        "label": "Path",
+        "importPath": "pathlib",
+        "description": "pathlib",
+        "isExtraImport": true,
+        "detail": "pathlib",
+        "documentation": {}
+    },
+    {
+        "label": "Path",
+        "importPath": "pathlib",
+        "description": "pathlib",
+        "isExtraImport": true,
+        "detail": "pathlib",
+        "documentation": {}
+    },
+    {
+        "label": "Path",
+        "importPath": "pathlib",
+        "description": "pathlib",
+        "isExtraImport": true,
+        "detail": "pathlib",
+        "documentation": {}
+    },
+    {
+        "label": "Path",
+        "importPath": "pathlib",
+        "description": "pathlib",
+        "isExtraImport": true,
+        "detail": "pathlib",
+        "documentation": {}
+    },
+    {
+        "label": "Path",
+        "importPath": "pathlib",
+        "description": "pathlib",
+        "isExtraImport": true,
+        "detail": "pathlib",
+        "documentation": {}
+    },
+    {
+        "label": "ScanResult",
+        "importPath": "dockerpulse.models",
+        "description": "dockerpulse.models",
+        "isExtraImport": true,
+        "detail": "dockerpulse.models",
+        "documentation": {}
+    },
+    {
+        "label": "Vulnerability",
+        "importPath": "dockerpulse.models",
+        "description": "dockerpulse.models",
+        "isExtraImport": true,
+        "detail": "dockerpulse.models",
+        "documentation": {}
+    },
+    {
+        "label": "Vulnerability",
+        "importPath": "dockerpulse.models",
+        "description": "dockerpulse.models",
+        "isExtraImport": true,
+        "detail": "dockerpulse.models",
+        "documentation": {}
+    },
+    {
+        "label": "ScanResult",
+        "importPath": "dockerpulse.models",
+        "description": "dockerpulse.models",
+        "isExtraImport": true,
+        "detail": "dockerpulse.models",
+        "documentation": {}
+    },
+    {
+        "label": "Vulnerability",
+        "importPath": "dockerpulse.models",
+        "description": "dockerpulse.models",
+        "isExtraImport": true,
+        "detail": "dockerpulse.models",
+        "documentation": {}
+    },
+    {
+        "label": "ScanResult",
+        "importPath": "dockerpulse.models",
+        "description": "dockerpulse.models",
+        "isExtraImport": true,
+        "detail": "dockerpulse.models",
+        "documentation": {}
+    },
+    {
+        "label": "ScanResult",
+        "importPath": "dockerpulse.models",
+        "description": "dockerpulse.models",
+        "isExtraImport": true,
+        "detail": "dockerpulse.models",
+        "documentation": {}
+    },
+    {
+        "label": "ScanResult",
+        "importPath": "dockerpulse.models",
+        "description": "dockerpulse.models",
+        "isExtraImport": true,
+        "detail": "dockerpulse.models",
+        "documentation": {}
+    },
+    {
+        "label": "Vulnerability",
+        "importPath": "dockerpulse.models",
+        "description": "dockerpulse.models",
+        "isExtraImport": true,
+        "detail": "dockerpulse.models",
+        "documentation": {}
+    },
+    {
+        "label": "ScanResult",
+        "importPath": "dockerpulse.models",
+        "description": "dockerpulse.models",
+        "isExtraImport": true,
+        "detail": "dockerpulse.models",
+        "documentation": {}
+    },
+    {
+        "label": "Vulnerability",
+        "importPath": "dockerpulse.models",
+        "description": "dockerpulse.models",
+        "isExtraImport": true,
+        "detail": "dockerpulse.models",
+        "documentation": {}
+    },
+    {
+        "label": "ScanResult",
+        "importPath": "dockerpulse.models",
+        "description": "dockerpulse.models",
+        "isExtraImport": true,
+        "detail": "dockerpulse.models",
+        "documentation": {}
+    },
+    {
+        "label": "Vulnerability",
+        "importPath": "dockerpulse.models",
+        "description": "dockerpulse.models",
+        "isExtraImport": true,
+        "detail": "dockerpulse.models",
+        "documentation": {}
+    },
+    {
+        "label": "Scanner",
+        "importPath": "dockerpulse.ports.scanner",
+        "description": "dockerpulse.ports.scanner",
+        "isExtraImport": true,
+        "detail": "dockerpulse.ports.scanner",
+        "documentation": {}
+    },
+    {
+        "label": "Scanner",
+        "importPath": "dockerpulse.ports.scanner",
+        "description": "dockerpulse.ports.scanner",
+        "isExtraImport": true,
+        "detail": "dockerpulse.ports.scanner",
+        "documentation": {}
+    },
+    {
+        "label": "Scanner",
+        "importPath": "dockerpulse.ports.scanner",
+        "description": "dockerpulse.ports.scanner",
+        "isExtraImport": true,
+        "detail": "dockerpulse.ports.scanner",
+        "documentation": {}
+    },
+    {
+        "label": "httpx",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "httpx",
+        "description": "httpx",
+        "detail": "httpx",
+        "documentation": {}
+    },
+    {
+        "label": "typer",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "typer",
+        "description": "typer",
+        "detail": "typer",
+        "documentation": {}
+    },
+    {
+        "label": "box",
+        "importPath": "rich",
+        "description": "rich",
+        "isExtraImport": true,
+        "detail": "rich",
+        "documentation": {}
+    },
+    {
+        "label": "Console",
+        "importPath": "rich.console",
+        "description": "rich.console",
+        "isExtraImport": true,
+        "detail": "rich.console",
+        "documentation": {}
+    },
+    {
+        "label": "Table",
+        "importPath": "rich.table",
+        "description": "rich.table",
+        "isExtraImport": true,
+        "detail": "rich.table",
+        "documentation": {}
+    },
+    {
+        "label": "OllamaProvider",
+        "importPath": "dockerpulse.adapters.ollama",
+        "description": "dockerpulse.adapters.ollama",
+        "isExtraImport": true,
+        "detail": "dockerpulse.adapters.ollama",
+        "documentation": {}
+    },
+    {
+        "label": "OllamaProvider",
+        "importPath": "dockerpulse.adapters.ollama",
+        "description": "dockerpulse.adapters.ollama",
+        "isExtraImport": true,
+        "detail": "dockerpulse.adapters.ollama",
+        "documentation": {}
+    },
+    {
+        "label": "JsonFileScanner",
+        "importPath": "dockerpulse.adapters.trivy",
+        "description": "dockerpulse.adapters.trivy",
+        "isExtraImport": true,
+        "detail": "dockerpulse.adapters.trivy",
+        "documentation": {}
+    },
+    {
+        "label": "TrivyScanner",
+        "importPath": "dockerpulse.adapters.trivy",
+        "description": "dockerpulse.adapters.trivy",
+        "isExtraImport": true,
+        "detail": "dockerpulse.adapters.trivy",
+        "documentation": {}
+    },
+    {
+        "label": "filter_vulnerabilities",
+        "importPath": "dockerpulse.core.filter",
+        "description": "dockerpulse.core.filter",
+        "isExtraImport": true,
+        "detail": "dockerpulse.core.filter",
+        "documentation": {}
+    },
+    {
+        "label": "load_prompt",
+        "importPath": "dockerpulse.utils.prompts",
+        "description": "dockerpulse.utils.prompts",
+        "isExtraImport": true,
+        "detail": "dockerpulse.utils.prompts",
+        "documentation": {}
+    },
+    {
+        "label": "FastMCP",
+        "importPath": "mcp.server.fastmcp",
+        "description": "mcp.server.fastmcp",
+        "isExtraImport": true,
+        "detail": "mcp.server.fastmcp",
+        "documentation": {}
+    },
+    {
+        "label": "ABC",
+        "importPath": "abc",
+        "description": "abc",
+        "isExtraImport": true,
+        "detail": "abc",
+        "documentation": {}
+    },
+    {
+        "label": "abstractmethod",
+        "importPath": "abc",
+        "description": "abc",
+        "isExtraImport": true,
+        "detail": "abc",
+        "documentation": {}
+    },
+    {
+        "label": "ABC",
+        "importPath": "abc",
+        "description": "abc",
+        "isExtraImport": true,
+        "detail": "abc",
+        "documentation": {}
+    },
+    {
+        "label": "abstractmethod",
+        "importPath": "abc",
+        "description": "abc",
+        "isExtraImport": true,
+        "detail": "abc",
+        "documentation": {}
+    },
+    {
+        "label": "lru_cache",
+        "importPath": "functools",
+        "description": "functools",
+        "isExtraImport": true,
+        "detail": "functools",
+        "documentation": {}
+    },
+    {
+        "label": "logging",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "logging",
+        "description": "logging",
+        "detail": "logging",
+        "documentation": {}
+    },
+    {
+        "label": "RichHandler",
+        "importPath": "rich.logging",
+        "description": "rich.logging",
+        "isExtraImport": true,
+        "detail": "rich.logging",
+        "documentation": {}
+    },
+    {
+        "label": "annotations",
+        "importPath": "__future__",
+        "description": "__future__",
+        "isExtraImport": true,
+        "detail": "__future__",
+        "documentation": {}
+    },
+    {
+        "label": "dataclass",
+        "importPath": "dataclasses",
+        "description": "dataclasses",
+        "isExtraImport": true,
+        "detail": "dataclasses",
+        "documentation": {}
+    },
+    {
+        "label": "field",
+        "importPath": "dataclasses",
+        "description": "dataclasses",
+        "isExtraImport": true,
+        "detail": "dataclasses",
+        "documentation": {}
+    },
+    {
+        "label": "BaseModel",
+        "importPath": "pydantic",
+        "description": "pydantic",
+        "isExtraImport": true,
+        "detail": "pydantic",
+        "documentation": {}
+    },
+    {
+        "label": "MagicMock",
+        "importPath": "unittest.mock",
+        "description": "unittest.mock",
+        "isExtraImport": true,
+        "detail": "unittest.mock",
+        "documentation": {}
+    },
+    {
+        "label": "patch",
+        "importPath": "unittest.mock",
+        "description": "unittest.mock",
+        "isExtraImport": true,
+        "detail": "unittest.mock",
+        "documentation": {}
+    },
+    {
+        "label": "MagicMock",
+        "importPath": "unittest.mock",
+        "description": "unittest.mock",
+        "isExtraImport": true,
+        "detail": "unittest.mock",
+        "documentation": {}
+    },
+    {
+        "label": "patch",
+        "importPath": "unittest.mock",
+        "description": "unittest.mock",
+        "isExtraImport": true,
+        "detail": "unittest.mock",
+        "documentation": {}
+    },
+    {
+        "label": "patch",
+        "importPath": "unittest.mock",
+        "description": "unittest.mock",
+        "isExtraImport": true,
+        "detail": "unittest.mock",
+        "documentation": {}
+    },
+    {
+        "label": "MagicMock",
+        "importPath": "unittest.mock",
+        "description": "unittest.mock",
+        "isExtraImport": true,
+        "detail": "unittest.mock",
+        "documentation": {}
+    },
+    {
+        "label": "patch",
+        "importPath": "unittest.mock",
+        "description": "unittest.mock",
+        "isExtraImport": true,
+        "detail": "unittest.mock",
+        "documentation": {}
+    },
+    {
+        "label": "MagicMock",
+        "importPath": "unittest.mock",
+        "description": "unittest.mock",
+        "isExtraImport": true,
+        "detail": "unittest.mock",
+        "documentation": {}
+    },
+    {
+        "label": "patch",
+        "importPath": "unittest.mock",
+        "description": "unittest.mock",
+        "isExtraImport": true,
+        "detail": "unittest.mock",
+        "documentation": {}
+    },
+    {
+        "label": "MagicMock",
+        "importPath": "unittest.mock",
+        "description": "unittest.mock",
+        "isExtraImport": true,
+        "detail": "unittest.mock",
+        "documentation": {}
+    },
+    {
+        "label": "patch",
+        "importPath": "unittest.mock",
+        "description": "unittest.mock",
+        "isExtraImport": true,
+        "detail": "unittest.mock",
+        "documentation": {}
+    },
+    {
+        "label": "MagicMock",
+        "importPath": "unittest.mock",
+        "description": "unittest.mock",
+        "isExtraImport": true,
+        "detail": "unittest.mock",
+        "documentation": {}
+    },
+    {
+        "label": "patch",
+        "importPath": "unittest.mock",
+        "description": "unittest.mock",
+        "isExtraImport": true,
+        "detail": "unittest.mock",
+        "documentation": {}
+    },
+    {
+        "label": "pytest",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "pytest",
+        "description": "pytest",
+        "detail": "pytest",
+        "documentation": {}
+    },
+    {
+        "label": "typer.testing",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "typer.testing",
+        "description": "typer.testing",
+        "detail": "typer.testing",
+        "documentation": {}
+    },
+    {
+        "label": "app",
+        "importPath": "dockerpulse.cli.main",
+        "description": "dockerpulse.cli.main",
+        "isExtraImport": true,
+        "detail": "dockerpulse.cli.main",
+        "documentation": {}
+    },
+    {
+        "label": "_DEFAULTS",
+        "importPath": "dockerpulse.config",
+        "description": "dockerpulse.config",
+        "isExtraImport": true,
+        "detail": "dockerpulse.config",
+        "documentation": {}
+    },
+    {
+        "label": "DockerPulseConfig",
+        "importPath": "dockerpulse.config",
+        "description": "dockerpulse.config",
+        "isExtraImport": true,
+        "detail": "dockerpulse.config",
+        "documentation": {}
+    },
+    {
+        "label": "_find_project_config",
+        "importPath": "dockerpulse.config",
+        "description": "dockerpulse.config",
+        "isExtraImport": true,
+        "detail": "dockerpulse.config",
+        "documentation": {}
+    },
+    {
+        "label": "_load_toml",
+        "importPath": "dockerpulse.config",
+        "description": "dockerpulse.config",
+        "isExtraImport": true,
+        "detail": "dockerpulse.config",
+        "documentation": {}
+    },
+    {
+        "label": "_merge",
+        "importPath": "dockerpulse.config",
+        "description": "dockerpulse.config",
+        "isExtraImport": true,
+        "detail": "dockerpulse.config",
+        "documentation": {}
+    },
+    {
+        "label": "load_config",
+        "importPath": "dockerpulse.config",
+        "description": "dockerpulse.config",
+        "isExtraImport": true,
+        "detail": "dockerpulse.config",
+        "documentation": {}
+    },
+    {
+        "label": "sample_config",
+        "importPath": "dockerpulse.config",
+        "description": "dockerpulse.config",
+        "isExtraImport": true,
+        "detail": "dockerpulse.config",
+        "documentation": {}
+    },
+    {
+        "label": "OpenAICompatibleProvider",
+        "importPath": "dockerpulse.adapters.openai",
+        "description": "dockerpulse.adapters.openai",
+        "isExtraImport": true,
+        "detail": "dockerpulse.adapters.openai",
+        "documentation": {}
+    },
+    {
+        "label": "_provider_name",
+        "importPath": "dockerpulse.adapters.openai",
+        "description": "dockerpulse.adapters.openai",
+        "isExtraImport": true,
+        "detail": "dockerpulse.adapters.openai",
+        "documentation": {}
+    },
+    {
+        "label": "DockerHistoryAdapter",
+        "kind": 6,
+        "importPath": "src.dockerpulse.adapters.docker",
+        "description": "src.dockerpulse.adapters.docker",
+        "peekOfCode": "class DockerHistoryAdapter:\n    \"\"\"Adapter: run 'docker history' to inspect image layers.\"\"\"\n    def get_history(self, image: str) -> str:\n        result = subprocess.run(\n            [\"docker\", \"history\", \"--no-trunc\", image],\n            capture_output=True,\n            text=True,\n            timeout=30,\n        )\n        if result.returncode != 0:",
+        "detail": "src.dockerpulse.adapters.docker",
+        "documentation": {}
+    },
+    {
+        "label": "OllamaProvider",
+        "kind": 6,
+        "importPath": "src.dockerpulse.adapters.ollama",
+        "description": "src.dockerpulse.adapters.ollama",
+        "peekOfCode": "class OllamaProvider(AIProvider):\n    def __init__(\n        self,\n        model: str = \"deepseek-coder:6.7b\",\n        base_url: str | None = None,\n    ) -> None:\n        self._base_url = base_url or os.getenv(\"OLLAMA_BASE_URL\", \"http://localhost:11434/v1\")\n        self._client = OpenAI(api_key=\"ollama\", base_url=self._base_url)\n        self.model = model\n    def _host(self) -> str:",
+        "detail": "src.dockerpulse.adapters.ollama",
+        "documentation": {}
+    },
+    {
+        "label": "_log",
+        "kind": 5,
+        "importPath": "src.dockerpulse.adapters.ollama",
+        "description": "src.dockerpulse.adapters.ollama",
+        "peekOfCode": "_log = get_logger(\"ollama\")\nclass OllamaProvider(AIProvider):\n    def __init__(\n        self,\n        model: str = \"deepseek-coder:6.7b\",\n        base_url: str | None = None,\n    ) -> None:\n        self._base_url = base_url or os.getenv(\"OLLAMA_BASE_URL\", \"http://localhost:11434/v1\")\n        self._client = OpenAI(api_key=\"ollama\", base_url=self._base_url)\n        self.model = model",
+        "detail": "src.dockerpulse.adapters.ollama",
+        "documentation": {}
+    },
+    {
+        "label": "OpenAICompatibleProvider",
+        "kind": 6,
+        "importPath": "src.dockerpulse.adapters.openai",
+        "description": "src.dockerpulse.adapters.openai",
+        "peekOfCode": "class OpenAICompatibleProvider(AIProvider):\n    \"\"\"Calls any OpenAI-compatible REST API with a real API key.\n    Works with Groq, Cerebras, OpenRouter, Together AI, etc.\n    Example config::\n        [provider]\n        base_url = \"https://api.groq.com/openai/v1\"\n        api_key  = \"gsk_...\"     # or env var DOCKERPULSE_API_KEY\n        [defaults]\n        model = \"llama-3.3-70b-versatile\"\n    \"\"\"",
+        "detail": "src.dockerpulse.adapters.openai",
+        "documentation": {}
+    },
+    {
+        "label": "_log",
+        "kind": 5,
+        "importPath": "src.dockerpulse.adapters.openai",
+        "description": "src.dockerpulse.adapters.openai",
+        "peekOfCode": "_log = get_logger(\"provider\")\n# Well-known provider names derived from base_url (used in error messages)\n_PROVIDER_HINTS: dict[str, str] = {\n    \"groq.com\": \"Groq\",\n    \"cerebras.ai\": \"Cerebras\",\n    \"openrouter.ai\": \"OpenRouter\",\n    \"openai.com\": \"OpenAI\",\n    \"together.xyz\": \"Together AI\",\n    \"mistral.ai\": \"Mistral\",\n}",
+        "detail": "src.dockerpulse.adapters.openai",
+        "documentation": {}
+    },
+    {
+        "label": "TrivyScanner",
+        "kind": 6,
+        "importPath": "src.dockerpulse.adapters.trivy",
+        "description": "src.dockerpulse.adapters.trivy",
+        "peekOfCode": "class TrivyScanner(Scanner):\n    \"\"\"Adapter: run Trivy (binary or Docker fallback) and parse the JSON output.\"\"\"\n    def scan(self, image: str) -> ScanResult:\n        raw_json = self._run_trivy(image)\n        result = parse_trivy_json(raw_json, image)\n        if result.digest is None:\n            result = result.model_copy(update={\"digest\": self._get_digest(image)})\n        return result\n    @staticmethod\n    def _get_digest(image: str) -> str | None:",
+        "detail": "src.dockerpulse.adapters.trivy",
+        "documentation": {}
+    },
+    {
+        "label": "JsonFileScanner",
+        "kind": 6,
+        "importPath": "src.dockerpulse.adapters.trivy",
+        "description": "src.dockerpulse.adapters.trivy",
+        "peekOfCode": "class JsonFileScanner(Scanner):\n    \"\"\"Adapter: read a pre-generated Trivy JSON file from disk.\"\"\"\n    def __init__(self, path: str | Path) -> None:\n        self._path = Path(path)\n    def scan(self, image: str) -> ScanResult:\n        if not self._path.exists():\n            raise FileNotFoundError(f\"Trivy JSON file not found: {self._path}\")\n        raw_json = self._path.read_text(encoding=\"utf-8\")\n        return parse_trivy_json(raw_json, image)",
+        "detail": "src.dockerpulse.adapters.trivy",
+        "documentation": {}
+    },
+    {
+        "label": "parse_trivy_json",
+        "kind": 2,
+        "importPath": "src.dockerpulse.adapters.trivy",
+        "description": "src.dockerpulse.adapters.trivy",
+        "peekOfCode": "def parse_trivy_json(raw_json: str, target: str) -> ScanResult:\n    data = json.loads(raw_json)\n    # Extract content-addressable digest from Trivy metadata when available.\n    # RepoDigests entries look like: \"python@sha256:abc123...\"\n    digest: str | None = None\n    repo_digests = data.get(\"Metadata\", {}).get(\"RepoDigests\", [])\n    if repo_digests:\n        digest = repo_digests[0]\n    vulns: list[Vulnerability] = []\n    for result in data.get(\"Results\", []):",
+        "detail": "src.dockerpulse.adapters.trivy",
+        "documentation": {}
+    },
+    {
+        "label": "_log",
+        "kind": 5,
+        "importPath": "src.dockerpulse.adapters.trivy",
+        "description": "src.dockerpulse.adapters.trivy",
+        "peekOfCode": "_log = get_logger(\"trivy\")\n# ── Parser ───────────────────────────────────────────────────────────────────\ndef parse_trivy_json(raw_json: str, target: str) -> ScanResult:\n    data = json.loads(raw_json)\n    # Extract content-addressable digest from Trivy metadata when available.\n    # RepoDigests entries look like: \"python@sha256:abc123...\"\n    digest: str | None = None\n    repo_digests = data.get(\"Metadata\", {}).get(\"RepoDigests\", [])\n    if repo_digests:\n        digest = repo_digests[0]",
+        "detail": "src.dockerpulse.adapters.trivy",
+        "documentation": {}
+    },
+    {
+        "label": "_NETWORK_HINTS",
+        "kind": 5,
+        "importPath": "src.dockerpulse.adapters.trivy",
+        "description": "src.dockerpulse.adapters.trivy",
+        "peekOfCode": "_NETWORK_HINTS = (\n    \"dial tcp\",\n    \"connect: operation timed out\",\n    \"connect: connection refused\",\n    \"no such host\",\n    \"i/o timeout\",\n    \"tls handshake timeout\",\n    \"connection reset by peer\",\n)\n# Safety-net timeout (seconds) for the Trivy subprocess itself.",
+        "detail": "src.dockerpulse.adapters.trivy",
+        "documentation": {}
+    },
+    {
+        "label": "_TRIVY_TIMEOUT",
+        "kind": 5,
+        "importPath": "src.dockerpulse.adapters.trivy",
+        "description": "src.dockerpulse.adapters.trivy",
+        "peekOfCode": "_TRIVY_TIMEOUT = 180\ndef _parse_registry(image: str) -> str:\n    \"\"\"Return the registry hostname from an image reference.\n    Examples:\n        'nginx:latest'               → 'registry-1.docker.io'\n        'myregistry.io/app:1.0'      → 'myregistry.io'\n        'localhost:5000/app:1.0'     → 'localhost'\n    \"\"\"\n    ref = image.split(\"@\")[0].split(\":\")[0]\n    first = ref.split(\"/\")[0]",
+        "detail": "src.dockerpulse.adapters.trivy",
+        "documentation": {}
+    },
+    {
+        "label": "scan",
+        "kind": 2,
+        "importPath": "src.dockerpulse.cli.main",
+        "description": "src.dockerpulse.cli.main",
+        "peekOfCode": "def scan(\n    image: str = typer.Argument(..., help=\"Docker image name (e.g. nginx:latest)\"),\n    trivy_json_file: str | None = typer.Option(\n        None,\n        \"--trivy-json\",\n        help=\"Path to a pre-generated Trivy JSON file. If omitted, Trivy runs automatically.\",\n    ),\n    severity: str | None = typer.Option(\n        None,\n        \"--severity\",",
+        "detail": "src.dockerpulse.cli.main",
+        "documentation": {}
+    },
+    {
+        "label": "heal",
+        "kind": 2,
+        "importPath": "src.dockerpulse.cli.main",
+        "description": "src.dockerpulse.cli.main",
+        "peekOfCode": "def heal(\n    image: str = typer.Argument(..., help=\"Docker image to scan and remediate\"),\n    trivy_json_file: str | None = typer.Option(\n        None,\n        \"--trivy-json\",\n        help=\"Path to a pre-generated Trivy JSON file. If omitted, Trivy runs automatically.\",\n    ),\n    model: str | None = typer.Option(\n        None, \"--model\", \"-m\", help=\"Ollama model. Default from config.\"\n    ),",
+        "detail": "src.dockerpulse.cli.main",
+        "documentation": {}
+    },
+    {
+        "label": "doctor",
+        "kind": 2,
+        "importPath": "src.dockerpulse.cli.main",
+        "description": "src.dockerpulse.cli.main",
+        "peekOfCode": "def doctor():\n    \"\"\"Check that all required dependencies are installed and reachable.\"\"\"\n    all_ok = True\n    # --- Config ---\n    cfg = _config()\n    from dockerpulse.config import PROJECT_CONFIG_NAME, USER_CONFIG_PATH\n    console.print(\"[bold]Config files:[/]\")\n    if not cfg.loaded_files:\n        console.print(\"  [dim]none loaded — using built-in defaults[/]\")\n        console.print(",
+        "detail": "src.dockerpulse.cli.main",
+        "documentation": {}
+    },
+    {
+        "label": "serve",
+        "kind": 2,
+        "importPath": "src.dockerpulse.cli.main",
+        "description": "src.dockerpulse.cli.main",
+        "peekOfCode": "def serve(\n    transport: str = typer.Option(\n        \"stdio\",\n        \"--transport\",\n        \"-t\",\n        help=\"MCP transport: stdio (Claude Desktop) or sse (HTTP — for containers/remote).\",\n    ),\n    port: int | None = typer.Option(\n        None,\n        \"--port\",",
+        "detail": "src.dockerpulse.cli.main",
+        "documentation": {}
+    },
+    {
+        "label": "app",
+        "kind": 5,
+        "importPath": "src.dockerpulse.cli.main",
+        "description": "src.dockerpulse.cli.main",
+        "peekOfCode": "app = typer.Typer(\n    help=\"DockerPulse: AI-powered Container SRE\",\n    no_args_is_help=True,\n    add_completion=False,\n)\nconsole = Console()\n@app.callback()\ndef _main_callback(\n    verbose: bool = typer.Option(\n        False, \"--verbose\", \"-v\", help=\"Show trace output (debug)\", is_eager=False",
+        "detail": "src.dockerpulse.cli.main",
+        "documentation": {}
+    },
+    {
+        "label": "console",
+        "kind": 5,
+        "importPath": "src.dockerpulse.cli.main",
+        "description": "src.dockerpulse.cli.main",
+        "peekOfCode": "console = Console()\n@app.callback()\ndef _main_callback(\n    verbose: bool = typer.Option(\n        False, \"--verbose\", \"-v\", help=\"Show trace output (debug)\", is_eager=False\n    ),\n) -> None:\n    from dockerpulse.utils.trace import setup_logging\n    setup_logging(verbose)\n# ── Pre-flight helpers ────────────────────────────────────────────────────────",
+        "detail": "src.dockerpulse.cli.main",
+        "documentation": {}
+    },
+    {
+        "label": "_SEVERITY_COLOR",
+        "kind": 5,
+        "importPath": "src.dockerpulse.cli.main",
+        "description": "src.dockerpulse.cli.main",
+        "peekOfCode": "_SEVERITY_COLOR = {\n    \"critical\": \"bold red\",\n    \"high\": \"red\",\n    \"medium\": \"yellow\",\n    \"low\": \"green\",\n    \"unknown\": \"dim\",\n}\n_SEVERITY_ORDER = [\"critical\", \"high\", \"medium\", \"low\", \"unknown\"]\n# Lazy-loaded config (once per process)\n_cfg = None",
+        "detail": "src.dockerpulse.cli.main",
+        "documentation": {}
+    },
+    {
+        "label": "_SEVERITY_ORDER",
+        "kind": 5,
+        "importPath": "src.dockerpulse.cli.main",
+        "description": "src.dockerpulse.cli.main",
+        "peekOfCode": "_SEVERITY_ORDER = [\"critical\", \"high\", \"medium\", \"low\", \"unknown\"]\n# Lazy-loaded config (once per process)\n_cfg = None\ndef _config():\n    global _cfg\n    if _cfg is None:\n        from dockerpulse.config import load_config\n        _cfg = load_config()\n    return _cfg\ndef _parse_severities(severity: str | None) -> list[str] | None:",
+        "detail": "src.dockerpulse.cli.main",
+        "documentation": {}
+    },
+    {
+        "label": "_cfg",
+        "kind": 5,
+        "importPath": "src.dockerpulse.cli.main",
+        "description": "src.dockerpulse.cli.main",
+        "peekOfCode": "_cfg = None\ndef _config():\n    global _cfg\n    if _cfg is None:\n        from dockerpulse.config import load_config\n        _cfg = load_config()\n    return _cfg\ndef _parse_severities(severity: str | None) -> list[str] | None:\n    \"\"\"Return a normalised list of severity strings, or None if unset.\"\"\"\n    if not severity:",
+        "detail": "src.dockerpulse.cli.main",
+        "documentation": {}
+    },
+    {
+        "label": "create_scanner",
+        "kind": 2,
+        "importPath": "src.dockerpulse.core.factory",
+        "description": "src.dockerpulse.core.factory",
+        "peekOfCode": "def create_scanner(trivy_json_file: str | None = None) -> Scanner:\n    \"\"\"Return a Scanner adapter based on the input.\n    If *trivy_json_file* is given, returns a ``JsonFileScanner`` that reads\n    from disk. Otherwise returns a ``TrivyScanner`` that invokes the Trivy\n    binary (or Docker fallback).\n    \"\"\"\n    if trivy_json_file:\n        return JsonFileScanner(trivy_json_file)\n    return TrivyScanner()\ndef create_provider(",
+        "detail": "src.dockerpulse.core.factory",
+        "documentation": {}
+    },
+    {
+        "label": "create_provider",
+        "kind": 2,
+        "importPath": "src.dockerpulse.core.factory",
+        "description": "src.dockerpulse.core.factory",
+        "peekOfCode": "def create_provider(\n    model: str,\n    api_key: str | None = None,\n    provider_base_url: str | None = None,\n    ollama_base_url: str | None = None,\n) -> AIProvider:\n    \"\"\"Return an AIProvider.\n    - If *api_key* is set → ``OpenAICompatibleProvider`` (Groq, Cerebras, etc.)\n    - Otherwise          → ``OllamaProvider`` (local, no key needed)\n    \"\"\"",
+        "detail": "src.dockerpulse.core.factory",
+        "documentation": {}
+    },
+    {
+        "label": "filter_vulnerabilities",
+        "kind": 2,
+        "importPath": "src.dockerpulse.core.filter",
+        "description": "src.dockerpulse.core.filter",
+        "peekOfCode": "def filter_vulnerabilities(\n    vulnerabilities: list[Vulnerability],\n    severities: list[str] | None = None,\n    fix_only: bool = False,\n) -> list[Vulnerability]:\n    \"\"\"Return a filtered copy of *vulnerabilities*.\n    Args:\n        vulnerabilities: Full list to filter.\n        severities: If provided, keep only entries whose severity (lowercase)\n            is in this list.  ``None`` means no severity filter.",
+        "detail": "src.dockerpulse.core.filter",
+        "documentation": {}
+    },
+    {
+        "label": "_SEVERITY_ORDER",
+        "kind": 5,
+        "importPath": "src.dockerpulse.core.filter",
+        "description": "src.dockerpulse.core.filter",
+        "peekOfCode": "_SEVERITY_ORDER = [\"critical\", \"high\", \"medium\", \"low\", \"unknown\"]\ndef filter_vulnerabilities(\n    vulnerabilities: list[Vulnerability],\n    severities: list[str] | None = None,\n    fix_only: bool = False,\n) -> list[Vulnerability]:\n    \"\"\"Return a filtered copy of *vulnerabilities*.\n    Args:\n        vulnerabilities: Full list to filter.\n        severities: If provided, keep only entries whose severity (lowercase)",
+        "detail": "src.dockerpulse.core.filter",
+        "documentation": {}
+    },
+    {
+        "label": "run_scan",
+        "kind": 2,
+        "importPath": "src.dockerpulse.core.orchestrator",
+        "description": "src.dockerpulse.core.orchestrator",
+        "peekOfCode": "def run_scan(scanner: Scanner, image: str) -> ScanResult:\n    \"\"\"Scan an image using the provided Scanner adapter.\"\"\"\n    _log.debug(\"run_scan: image=%s\", image)\n    result = scanner.scan(image)\n    _log.debug(\"run_scan: found %d vulnerabilities\", len(result.vulnerabilities))\n    return result\ndef _build_heal_prompt(\n    target: str,\n    vulns: list[Vulnerability],\n    vuln_cap: int = 10,",
+        "detail": "src.dockerpulse.core.orchestrator",
+        "documentation": {}
+    },
+    {
+        "label": "run_heal",
+        "kind": 2,
+        "importPath": "src.dockerpulse.core.orchestrator",
+        "description": "src.dockerpulse.core.orchestrator",
+        "peekOfCode": "def run_heal(\n    scan_result: ScanResult,\n    provider: AIProvider,\n    severities: list[str] | None = None,\n    fix_only: bool = False,\n    output_format: str = \"plan\",\n    vuln_cap: int = 10,\n) -> str:\n    \"\"\"Generate a remediation plan (blocking). Used by MCP server.\"\"\"\n    vulns = filter_vulnerabilities(scan_result.vulnerabilities, severities, fix_only)",
+        "detail": "src.dockerpulse.core.orchestrator",
+        "documentation": {}
+    },
+    {
+        "label": "run_heal_stream",
+        "kind": 2,
+        "importPath": "src.dockerpulse.core.orchestrator",
+        "description": "src.dockerpulse.core.orchestrator",
+        "peekOfCode": "def run_heal_stream(\n    scan_result: ScanResult,\n    provider: AIProvider,\n    severities: list[str] | None = None,\n    fix_only: bool = False,\n    output_format: str = \"plan\",\n    vuln_cap: int = 10,\n) -> Iterator[str]:\n    \"\"\"Generate a remediation plan (streaming). Used by CLI.\"\"\"\n    vulns = filter_vulnerabilities(scan_result.vulnerabilities, severities, fix_only)",
+        "detail": "src.dockerpulse.core.orchestrator",
+        "documentation": {}
+    },
+    {
+        "label": "_log",
+        "kind": 5,
+        "importPath": "src.dockerpulse.core.orchestrator",
+        "description": "src.dockerpulse.core.orchestrator",
+        "peekOfCode": "_log = get_logger(\"orchestrator\")\n# Maps --output values to their system prompt files in src/prompts/\n_OUTPUT_PROMPT: dict[str, str] = {\n    \"plan\": \"heal_system\",\n    \"dockerfile\": \"heal_dockerfile\",\n    \"commands\": \"heal_commands\",\n}\n_NO_VULNS_MSG = \"No vulnerabilities found matching the given filters. Image is clean.\"\ndef run_scan(scanner: Scanner, image: str) -> ScanResult:\n    \"\"\"Scan an image using the provided Scanner adapter.\"\"\"",
+        "detail": "src.dockerpulse.core.orchestrator",
+        "documentation": {}
+    },
+    {
+        "label": "_NO_VULNS_MSG",
+        "kind": 5,
+        "importPath": "src.dockerpulse.core.orchestrator",
+        "description": "src.dockerpulse.core.orchestrator",
+        "peekOfCode": "_NO_VULNS_MSG = \"No vulnerabilities found matching the given filters. Image is clean.\"\ndef run_scan(scanner: Scanner, image: str) -> ScanResult:\n    \"\"\"Scan an image using the provided Scanner adapter.\"\"\"\n    _log.debug(\"run_scan: image=%s\", image)\n    result = scanner.scan(image)\n    _log.debug(\"run_scan: found %d vulnerabilities\", len(result.vulnerabilities))\n    return result\ndef _build_heal_prompt(\n    target: str,\n    vulns: list[Vulnerability],",
+        "detail": "src.dockerpulse.core.orchestrator",
+        "documentation": {}
+    },
+    {
+        "label": "scan_image",
+        "kind": 2,
+        "importPath": "src.dockerpulse.mcp.server",
+        "description": "src.dockerpulse.mcp.server",
+        "peekOfCode": "def scan_image(image: str) -> dict:\n    \"\"\"Scan a Docker image for vulnerabilities using Trivy.\n    Returns a structured JSON with target, scanner name, and vulnerability list.\n    \"\"\"\n    from dockerpulse.core.factory import create_scanner\n    from dockerpulse.core.orchestrator import run_scan\n    scanner = create_scanner()\n    result = run_scan(scanner, image)\n    return result.model_dump()\n@mcp.tool()",
+        "detail": "src.dockerpulse.mcp.server",
+        "documentation": {}
+    },
+    {
+        "label": "heal_image",
+        "kind": 2,
+        "importPath": "src.dockerpulse.mcp.server",
+        "description": "src.dockerpulse.mcp.server",
+        "peekOfCode": "def heal_image(\n    image: str,\n    severity: str | None = None,\n    fix_only: bool = False,\n    output_format: str = \"plan\",\n) -> str:\n    \"\"\"Generate an AI-powered remediation plan for a Docker image.\n    Scans the image, then asks a local LLM for a fix.\n    output_format: 'plan' | 'dockerfile' | 'commands'.\n    \"\"\"",
+        "detail": "src.dockerpulse.mcp.server",
+        "documentation": {}
+    },
+    {
+        "label": "get_image_history",
+        "kind": 2,
+        "importPath": "src.dockerpulse.mcp.server",
+        "description": "src.dockerpulse.mcp.server",
+        "peekOfCode": "def get_image_history(image: str) -> str:\n    \"\"\"Get Docker image layer history to analyze size and layer composition.\"\"\"\n    from dockerpulse.adapters.docker import DockerHistoryAdapter\n    return DockerHistoryAdapter().get_history(image)",
+        "detail": "src.dockerpulse.mcp.server",
+        "documentation": {}
+    },
+    {
+        "label": "mcp",
+        "kind": 5,
+        "importPath": "src.dockerpulse.mcp.server",
+        "description": "src.dockerpulse.mcp.server",
+        "peekOfCode": "mcp = FastMCP(\"docker-pulse\")\n@mcp.tool()\ndef scan_image(image: str) -> dict:\n    \"\"\"Scan a Docker image for vulnerabilities using Trivy.\n    Returns a structured JSON with target, scanner name, and vulnerability list.\n    \"\"\"\n    from dockerpulse.core.factory import create_scanner\n    from dockerpulse.core.orchestrator import run_scan\n    scanner = create_scanner()\n    result = run_scan(scanner, image)",
+        "detail": "src.dockerpulse.mcp.server",
+        "documentation": {}
+    },
+    {
+        "label": "AIProvider",
+        "kind": 6,
+        "importPath": "src.dockerpulse.ports.ai_provider",
+        "description": "src.dockerpulse.ports.ai_provider",
+        "peekOfCode": "class AIProvider(ABC):\n    @abstractmethod\n    def complete(self, system_prompt: str, user_prompt: str) -> str:\n        pass\n    def stream_complete(self, system_prompt: str, user_prompt: str) -> Iterator[str]:\n        \"\"\"Stream response tokens. Default: yields the entire response at once.\"\"\"\n        yield self.complete(system_prompt, user_prompt)",
+        "detail": "src.dockerpulse.ports.ai_provider",
+        "documentation": {}
+    },
+    {
+        "label": "Scanner",
+        "kind": 6,
+        "importPath": "src.dockerpulse.ports.scanner",
+        "description": "src.dockerpulse.ports.scanner",
+        "peekOfCode": "class Scanner(ABC):\n    \"\"\"Port: scan a Docker image and return structured vulnerability data.\"\"\"\n    @abstractmethod\n    def scan(self, image: str) -> ScanResult: ...",
+        "detail": "src.dockerpulse.ports.scanner",
+        "documentation": {}
+    },
+    {
+        "label": "load_prompt",
+        "kind": 2,
+        "importPath": "src.dockerpulse.utils.prompts",
+        "description": "src.dockerpulse.utils.prompts",
+        "peekOfCode": "def load_prompt(name: str) -> str:\n    \"\"\"Return the contents of ``<prompts_dir>/<name>.md``.\n    Results are cached so disk reads happen only once per process.\n    Raises ``FileNotFoundError`` with a helpful message if the file is missing.\n    \"\"\"\n    path = _prompts_dir() / f\"{name}.md\"\n    if not path.exists():\n        raise FileNotFoundError(\n            f\"Prompt '{name}' not found at {path}. \"\n            \"Create the file or set DOCKERPULSE_PROMPTS_DIR to a directory that contains it.\"",
+        "detail": "src.dockerpulse.utils.prompts",
+        "documentation": {}
+    },
+    {
+        "label": "_BUILTIN_PROMPTS_DIR",
+        "kind": 5,
+        "importPath": "src.dockerpulse.utils.prompts",
+        "description": "src.dockerpulse.utils.prompts",
+        "peekOfCode": "_BUILTIN_PROMPTS_DIR = Path(__file__).parent.parent / \"prompts\"\ndef _prompts_dir() -> Path:\n    custom = os.getenv(\"DOCKERPULSE_PROMPTS_DIR\")\n    return Path(custom) if custom else _BUILTIN_PROMPTS_DIR\n@lru_cache(maxsize=None)\ndef load_prompt(name: str) -> str:\n    \"\"\"Return the contents of ``<prompts_dir>/<name>.md``.\n    Results are cached so disk reads happen only once per process.\n    Raises ``FileNotFoundError`` with a helpful message if the file is missing.\n    \"\"\"",
+        "detail": "src.dockerpulse.utils.prompts",
+        "documentation": {}
+    },
+    {
+        "label": "setup_logging",
+        "kind": 2,
+        "importPath": "src.dockerpulse.utils.trace",
+        "description": "src.dockerpulse.utils.trace",
+        "peekOfCode": "def setup_logging(verbose: bool) -> None:\n    \"\"\"Configure the root 'dockerpulse' logger.\n    Safe to call multiple times; subsequent calls are no-ops.\n    \"\"\"\n    logger = logging.getLogger(_ROOT)\n    if logger.handlers:\n        return  # already configured (e.g. called twice, or in tests)\n    level = logging.DEBUG if verbose else logging.WARNING\n    handler = RichHandler(\n        show_path=False,",
+        "detail": "src.dockerpulse.utils.trace",
+        "documentation": {}
+    },
+    {
+        "label": "get_logger",
+        "kind": 2,
+        "importPath": "src.dockerpulse.utils.trace",
+        "description": "src.dockerpulse.utils.trace",
+        "peekOfCode": "def get_logger(name: str) -> logging.Logger:\n    \"\"\"Return a child logger under the 'dockerpulse' namespace.\n    Example: get_logger(\"trivy\") → logging.Logger(\"dockerpulse.trivy\")\n    \"\"\"\n    return logging.getLogger(f\"{_ROOT}.{name}\")",
+        "detail": "src.dockerpulse.utils.trace",
+        "documentation": {}
+    },
+    {
+        "label": "_ROOT",
+        "kind": 5,
+        "importPath": "src.dockerpulse.utils.trace",
+        "description": "src.dockerpulse.utils.trace",
+        "peekOfCode": "_ROOT = \"dockerpulse\"\ndef setup_logging(verbose: bool) -> None:\n    \"\"\"Configure the root 'dockerpulse' logger.\n    Safe to call multiple times; subsequent calls are no-ops.\n    \"\"\"\n    logger = logging.getLogger(_ROOT)\n    if logger.handlers:\n        return  # already configured (e.g. called twice, or in tests)\n    level = logging.DEBUG if verbose else logging.WARNING\n    handler = RichHandler(",
+        "detail": "src.dockerpulse.utils.trace",
+        "documentation": {}
+    },
+    {
+        "label": "DockerPulseConfig",
+        "kind": 6,
+        "importPath": "src.dockerpulse.config",
+        "description": "src.dockerpulse.config",
+        "peekOfCode": "class DockerPulseConfig:\n    model: str\n    severity: str | None\n    fix_only: bool\n    output: str\n    ollama_base_url: str\n    server_port: int\n    vuln_cap: int\n    # External provider (Groq, Cerebras, OpenRouter...)\n    # If provider_api_key is set, Ollama is bypassed entirely.",
+        "detail": "src.dockerpulse.config",
+        "documentation": {}
+    },
+    {
+        "label": "load_config",
+        "kind": 2,
+        "importPath": "src.dockerpulse.config",
+        "description": "src.dockerpulse.config",
+        "peekOfCode": "def load_config() -> DockerPulseConfig:\n    \"\"\"Load and merge config from all sources (no CLI flags — those come later).\"\"\"\n    merged = _DEFAULTS.copy()\n    loaded_files: list[Path] = []\n    # 1. User config\n    if USER_CONFIG_PATH.is_file():\n        user_data = _load_toml(USER_CONFIG_PATH)\n        if user_data:\n            merged = _merge(merged, user_data)\n            loaded_files.append(USER_CONFIG_PATH)",
+        "detail": "src.dockerpulse.config",
+        "documentation": {}
+    },
+    {
+        "label": "sample_config",
+        "kind": 2,
+        "importPath": "src.dockerpulse.config",
+        "description": "src.dockerpulse.config",
+        "peekOfCode": "def sample_config() -> str:\n    \"\"\"Return a commented sample TOML config file.\"\"\"\n    return \"\"\"\\\n# DockerPulse configuration\n# Place in ~/.config/dockerpulse/config.toml  (global)\n# or .dockerpulse.toml in your project directory  (project, takes priority)\n#\n# CLI flags always override these values.\n# Environment variables (DOCKERPULSE_MODEL, DOCKERPULSE_SEVERITY, etc.) also override.\n[defaults]",
+        "detail": "src.dockerpulse.config",
+        "documentation": {}
+    },
+    {
+        "label": "USER_CONFIG_PATH",
+        "kind": 5,
+        "importPath": "src.dockerpulse.config",
+        "description": "src.dockerpulse.config",
+        "peekOfCode": "USER_CONFIG_PATH = Path.home() / \".config\" / \"dockerpulse\" / \"config.toml\"\nPROJECT_CONFIG_NAME = \".dockerpulse.toml\"\ndef _find_project_config() -> Path | None:\n    \"\"\"Walk up from CWD looking for .dockerpulse.toml.\"\"\"\n    current = Path.cwd()\n    for directory in [current, *current.parents]:\n        candidate = directory / PROJECT_CONFIG_NAME\n        if candidate.is_file():\n            return candidate\n    return None",
+        "detail": "src.dockerpulse.config",
+        "documentation": {}
+    },
+    {
+        "label": "PROJECT_CONFIG_NAME",
+        "kind": 5,
+        "importPath": "src.dockerpulse.config",
+        "description": "src.dockerpulse.config",
+        "peekOfCode": "PROJECT_CONFIG_NAME = \".dockerpulse.toml\"\ndef _find_project_config() -> Path | None:\n    \"\"\"Walk up from CWD looking for .dockerpulse.toml.\"\"\"\n    current = Path.cwd()\n    for directory in [current, *current.parents]:\n        candidate = directory / PROJECT_CONFIG_NAME\n        if candidate.is_file():\n            return candidate\n    return None\n# ---------------------------------------------------------------------------",
+        "detail": "src.dockerpulse.config",
+        "documentation": {}
+    },
+    {
+        "label": "severity",
+        "kind": 5,
+        "importPath": "src.dockerpulse.config",
+        "description": "src.dockerpulse.config",
+        "peekOfCode": "severity = \"critical,high\"       # comma-separated: critical,high,medium,low\nfix_only = false                  # only show/heal vulns with a known fix\nvuln_cap = 10                     # max vulnerabilities sent to the LLM per heal request\n# ── Local Ollama (default, no API key needed) ─────────────────────────────\n[ollama]\nbase_url = \"http://localhost:11434/v1\"  # change for remote Ollama\n# ── External provider (Groq, Cerebras, OpenRouter, etc.) ─────────────────\n# If api_key is set, Ollama is bypassed entirely.\n# Uncomment and fill in to use a cloud provider:\n#",
+        "detail": "src.dockerpulse.config",
+        "documentation": {}
+    },
+    {
+        "label": "fix_only",
+        "kind": 5,
+        "importPath": "src.dockerpulse.config",
+        "description": "src.dockerpulse.config",
+        "peekOfCode": "fix_only = false                  # only show/heal vulns with a known fix\nvuln_cap = 10                     # max vulnerabilities sent to the LLM per heal request\n# ── Local Ollama (default, no API key needed) ─────────────────────────────\n[ollama]\nbase_url = \"http://localhost:11434/v1\"  # change for remote Ollama\n# ── External provider (Groq, Cerebras, OpenRouter, etc.) ─────────────────\n# If api_key is set, Ollama is bypassed entirely.\n# Uncomment and fill in to use a cloud provider:\n#\n# [provider]",
+        "detail": "src.dockerpulse.config",
+        "documentation": {}
+    },
+    {
+        "label": "vuln_cap",
+        "kind": 5,
+        "importPath": "src.dockerpulse.config",
+        "description": "src.dockerpulse.config",
+        "peekOfCode": "vuln_cap = 10                     # max vulnerabilities sent to the LLM per heal request\n# ── Local Ollama (default, no API key needed) ─────────────────────────────\n[ollama]\nbase_url = \"http://localhost:11434/v1\"  # change for remote Ollama\n# ── External provider (Groq, Cerebras, OpenRouter, etc.) ─────────────────\n# If api_key is set, Ollama is bypassed entirely.\n# Uncomment and fill in to use a cloud provider:\n#\n# [provider]\n# base_url = \"https://api.groq.com/openai/v1\"",
+        "detail": "src.dockerpulse.config",
+        "documentation": {}
+    },
+    {
+        "label": "base_url",
+        "kind": 5,
+        "importPath": "src.dockerpulse.config",
+        "description": "src.dockerpulse.config",
+        "peekOfCode": "base_url = \"http://localhost:11434/v1\"  # change for remote Ollama\n# ── External provider (Groq, Cerebras, OpenRouter, etc.) ─────────────────\n# If api_key is set, Ollama is bypassed entirely.\n# Uncomment and fill in to use a cloud provider:\n#\n# [provider]\n# base_url = \"https://api.groq.com/openai/v1\"\n# api_key  = \"gsk_...\"   # or: export DOCKERPULSE_API_KEY=gsk_...\n#\n# Popular free providers:",
+        "detail": "src.dockerpulse.config",
+        "documentation": {}
+    },
+    {
+        "label": "port",
+        "kind": 5,
+        "importPath": "src.dockerpulse.config",
+        "description": "src.dockerpulse.config",
+        "peekOfCode": "port = 8000  # port for --transport sse\n\"\"\"",
+        "detail": "src.dockerpulse.config",
+        "documentation": {}
+    },
+    {
+        "label": "Vulnerability",
+        "kind": 6,
+        "importPath": "src.dockerpulse.models",
+        "description": "src.dockerpulse.models",
+        "peekOfCode": "class Vulnerability(BaseModel):\n    id: str\n    package: str\n    current_version: str\n    fixed_in: str | None\n    severity: str\n    description: str\nclass ScanResult(BaseModel):\n    target: str\n    scanner: str",
+        "detail": "src.dockerpulse.models",
+        "documentation": {}
+    },
+    {
+        "label": "ScanResult",
+        "kind": 6,
+        "importPath": "src.dockerpulse.models",
+        "description": "src.dockerpulse.models",
+        "peekOfCode": "class ScanResult(BaseModel):\n    target: str\n    scanner: str\n    vulnerabilities: list[Vulnerability]\n    digest: str | None = None  # e.g. \"python@sha256:abc123...\" — used to pin FROM in Dockerfile",
+        "detail": "src.dockerpulse.models",
+        "documentation": {}
+    },
+    {
+        "label": "TestTrivyScannerBuildCommand",
+        "kind": 6,
+        "importPath": "tests.unit.test_adapters",
+        "description": "tests.unit.test_adapters",
+        "peekOfCode": "class TestTrivyScannerBuildCommand:\n    \"\"\"TrivyScanner._build_command selects trivy or docker fallback.\"\"\"\n    def test_uses_trivy_binary_when_available(self) -> None:\n        from dockerpulse.adapters.trivy import TrivyScanner\n        with patch(\"dockerpulse.adapters.trivy.shutil.which\", side_effect=lambda x: x == \"trivy\"):\n            cmd = TrivyScanner._build_command(\"nginx:latest\")\n        assert cmd[0] == \"trivy\"\n        assert \"nginx:latest\" in cmd\n    def test_falls_back_to_docker_when_no_trivy(self) -> None:\n        from dockerpulse.adapters.trivy import TrivyScanner",
+        "detail": "tests.unit.test_adapters",
+        "documentation": {}
+    },
+    {
+        "label": "TestParseRegistry",
+        "kind": 6,
+        "importPath": "tests.unit.test_adapters",
+        "description": "tests.unit.test_adapters",
+        "peekOfCode": "class TestParseRegistry:\n    \"\"\"_parse_registry extracts the correct hostname from an image reference.\"\"\"\n    def test_official_image_returns_docker_hub(self) -> None:\n        from dockerpulse.adapters.trivy import _parse_registry\n        assert _parse_registry(\"nginx:latest\") == \"registry-1.docker.io\"\n        assert _parse_registry(\"python:3.8-slim\") == \"registry-1.docker.io\"\n    def test_custom_registry_with_dot(self) -> None:\n        from dockerpulse.adapters.trivy import _parse_registry\n        assert _parse_registry(\"myregistry.io/app:1.0\") == \"myregistry.io\"\n    def test_localhost_registry(self) -> None:",
+        "detail": "tests.unit.test_adapters",
+        "documentation": {}
+    },
+    {
+        "label": "TestIsImageLocal",
+        "kind": 6,
+        "importPath": "tests.unit.test_adapters",
+        "description": "tests.unit.test_adapters",
+        "peekOfCode": "class TestIsImageLocal:\n    \"\"\"_is_image_local returns True only when docker inspect succeeds.\"\"\"\n    def test_returns_true_when_image_found(self) -> None:\n        from dockerpulse.adapters.trivy import _is_image_local\n        proc = MagicMock(returncode=0, stdout=\"sha256:abc123\")\n        with (\n            patch(\"dockerpulse.adapters.trivy.shutil.which\", return_value=\"/usr/bin/docker\"),\n            patch(\"dockerpulse.adapters.trivy.subprocess.run\", return_value=proc),\n        ):\n            assert _is_image_local(\"nginx:latest\") is True",
+        "detail": "tests.unit.test_adapters",
+        "documentation": {}
+    },
+    {
+        "label": "TestTrivyScannerScan",
+        "kind": 6,
+        "importPath": "tests.unit.test_adapters",
+        "description": "tests.unit.test_adapters",
+        "peekOfCode": "class TestTrivyScannerScan:\n    \"\"\"TrivyScanner.scan runs Trivy and returns a ScanResult.\"\"\"\n    def _make_scan_with_local_image(self, trivy_stdout: str) -> ScanResult:\n        \"\"\"Helper: image is local → skip registry probe, run Trivy.\"\"\"\n        from dockerpulse.adapters.trivy import TrivyScanner\n        inspect_ok = MagicMock(returncode=0, stdout=\"sha256:abc\")\n        trivy_ok = MagicMock(returncode=0, stdout=trivy_stdout, stderr=\"\")\n        def fake_run(cmd, **_kwargs):\n            return inspect_ok if \"inspect\" in cmd else trivy_ok\n        with (",
+        "detail": "tests.unit.test_adapters",
+        "documentation": {}
+    },
+    {
+        "label": "TestTrivyScannerIsAvailable",
+        "kind": 6,
+        "importPath": "tests.unit.test_adapters",
+        "description": "tests.unit.test_adapters",
+        "peekOfCode": "class TestTrivyScannerIsAvailable:\n    \"\"\"TrivyScanner.is_available checks for trivy or docker on PATH.\"\"\"\n    def test_true_when_trivy_exists(self) -> None:\n        from dockerpulse.adapters.trivy import TrivyScanner\n        with patch(\"dockerpulse.adapters.trivy.shutil.which\", side_effect=lambda x: x == \"trivy\"):\n            assert TrivyScanner.is_available() is True\n    def test_true_when_docker_exists(self) -> None:\n        from dockerpulse.adapters.trivy import TrivyScanner\n        def which(name: str) -> str | None:\n            return \"/usr/bin/docker\" if name == \"docker\" else None",
+        "detail": "tests.unit.test_adapters",
+        "documentation": {}
+    },
+    {
+        "label": "TestJsonFileScanner",
+        "kind": 6,
+        "importPath": "tests.unit.test_adapters",
+        "description": "tests.unit.test_adapters",
+        "peekOfCode": "class TestJsonFileScanner:\n    \"\"\"JsonFileScanner reads Trivy JSON from disk.\"\"\"\n    def test_returns_scan_result_from_file(self, tmp_path: Path) -> None:\n        from dockerpulse.adapters.trivy import JsonFileScanner\n        f = tmp_path / \"trivy.json\"\n        f.write_text(_TRIVY_JSON, encoding=\"utf-8\")\n        result = JsonFileScanner(str(f)).scan(\"nginx:latest\")\n        assert isinstance(result, ScanResult)\n        assert result.target == \"nginx:latest\"\n        assert len(result.vulnerabilities) == 1",
+        "detail": "tests.unit.test_adapters",
+        "documentation": {}
+    },
+    {
+        "label": "TestTrivyParser",
+        "kind": 6,
+        "importPath": "tests.unit.test_adapters",
+        "description": "tests.unit.test_adapters",
+        "peekOfCode": "class TestTrivyParser:\n    \"\"\"parse_trivy_json converts raw Trivy JSON into a ScanResult.\"\"\"\n    def test_empty_vulnerabilities(self) -> None:\n        from dockerpulse.adapters.trivy import parse_trivy_json\n        raw = json.dumps({\"Results\": [{\"Target\": \"nginx:latest\", \"Vulnerabilities\": None}]})\n        result = parse_trivy_json(raw, \"nginx:latest\")\n        assert result.target == \"nginx:latest\"\n        assert result.scanner == \"trivy\"\n        assert result.vulnerabilities == []\n    def test_parses_all_fields(self) -> None:",
+        "detail": "tests.unit.test_adapters",
+        "documentation": {}
+    },
+    {
+        "label": "TestGetDigest",
+        "kind": 6,
+        "importPath": "tests.unit.test_adapters",
+        "description": "tests.unit.test_adapters",
+        "peekOfCode": "class TestGetDigest:\n    \"\"\"TrivyScanner._get_digest falls back to docker inspect for the digest.\"\"\"\n    def test_returns_digest_on_success(self) -> None:\n        from dockerpulse.adapters.trivy import TrivyScanner\n        proc = MagicMock(returncode=0, stdout=\"python@sha256:abc123\\n\")\n        with (\n            patch(\"dockerpulse.adapters.trivy.shutil.which\", return_value=\"/usr/bin/docker\"),\n            patch(\"dockerpulse.adapters.trivy.subprocess.run\", return_value=proc),\n        ):\n            assert TrivyScanner._get_digest(\"python:3.8-slim\") == \"python@sha256:abc123\"",
+        "detail": "tests.unit.test_adapters",
+        "documentation": {}
+    },
+    {
+        "label": "TestDockerHistoryAdapter",
+        "kind": 6,
+        "importPath": "tests.unit.test_adapters",
+        "description": "tests.unit.test_adapters",
+        "peekOfCode": "class TestDockerHistoryAdapter:\n    \"\"\"DockerHistoryAdapter wraps the docker history subprocess.\"\"\"\n    def test_returns_stdout_on_success(self) -> None:\n        from dockerpulse.adapters.docker import DockerHistoryAdapter\n        proc = MagicMock(returncode=0, stdout=\"IMAGE LAYER HISTORY\\n...\", stderr=\"\")\n        with patch(\"dockerpulse.adapters.docker.subprocess.run\", return_value=proc):\n            result = DockerHistoryAdapter().get_history(\"nginx:latest\")\n        assert result == \"IMAGE LAYER HISTORY\\n...\"\n    def test_raises_on_failure(self) -> None:\n        from dockerpulse.adapters.docker import DockerHistoryAdapter",
+        "detail": "tests.unit.test_adapters",
+        "documentation": {}
+    },
+    {
+        "label": "_TRIVY_JSON",
+        "kind": 5,
+        "importPath": "tests.unit.test_adapters",
+        "description": "tests.unit.test_adapters",
+        "peekOfCode": "_TRIVY_JSON = json.dumps(\n    {\n        \"Results\": [\n            {\n                \"Target\": \"nginx:latest\",\n                \"Vulnerabilities\": [\n                    {\n                        \"VulnerabilityID\": \"CVE-2024-0001\",\n                        \"PkgName\": \"openssl\",\n                        \"InstalledVersion\": \"1.1.1\",",
+        "detail": "tests.unit.test_adapters",
+        "documentation": {}
+    },
+    {
+        "label": "TestParseSeverities",
+        "kind": 6,
+        "importPath": "tests.unit.test_cli",
+        "description": "tests.unit.test_cli",
+        "peekOfCode": "class TestParseSeverities:\n    \"\"\"The severity parser normalises comma-separated input.\"\"\"\n    def test_returns_none_when_empty(self) -> None:\n        from dockerpulse.cli.main import _parse_severities\n        assert _parse_severities(None) is None\n        assert _parse_severities(\"\") is None\n    def test_splits_comma_separated(self) -> None:\n        from dockerpulse.cli.main import _parse_severities\n        assert _parse_severities(\"critical,high\") == [\"critical\", \"high\"]\n    def test_strips_whitespace_and_lowercases(self) -> None:",
+        "detail": "tests.unit.test_cli",
+        "documentation": {}
+    },
+    {
+        "label": "TestScanCommand",
+        "kind": 6,
+        "importPath": "tests.unit.test_cli",
+        "description": "tests.unit.test_cli",
+        "peekOfCode": "class TestScanCommand:\n    \"\"\"The scan command delegates to run_scan and renders a table.\"\"\"\n    def test_scan_no_vulns_shows_green_message(self) -> None:\n        with (\n            patch(\"dockerpulse.cli.main._config\", return_value=_default_config()),\n            patch(\"dockerpulse.cli.main._check_trivy\"),\n            patch(\"dockerpulse.core.orchestrator.run_scan\", return_value=_scan()),\n            patch(\"dockerpulse.core.factory.create_scanner\", return_value=MagicMock()),\n        ):\n            result = runner.invoke(app, [\"scan\", \"nginx:latest\"])",
+        "detail": "tests.unit.test_cli",
+        "documentation": {}
+    },
+    {
+        "label": "TestHealCommand",
+        "kind": 6,
+        "importPath": "tests.unit.test_cli",
+        "description": "tests.unit.test_cli",
+        "peekOfCode": "class TestHealCommand:\n    \"\"\"The heal command scans, filters, and streams LLM output.\"\"\"\n    def test_heal_no_vulns_exits_early(self) -> None:\n        with (\n            patch(\"dockerpulse.cli.main._config\", return_value=_default_config()),\n            patch(\"dockerpulse.cli.main._check_trivy\"),\n            patch(\"dockerpulse.cli.main._check_ollama\"),\n            patch(\"dockerpulse.core.orchestrator.run_scan\", return_value=_scan()),\n            patch(\"dockerpulse.core.factory.create_scanner\", return_value=MagicMock()),\n        ):",
+        "detail": "tests.unit.test_cli",
+        "documentation": {}
+    },
+    {
+        "label": "TestDoctorCommand",
+        "kind": 6,
+        "importPath": "tests.unit.test_cli",
+        "description": "tests.unit.test_cli",
+        "peekOfCode": "class TestDoctorCommand:\n    \"\"\"The doctor command checks Trivy + AI provider and shows config.\"\"\"\n    def test_doctor_all_ok_local_ollama(self) -> None:\n        cfg = _default_config()\n        tags_response = MagicMock()\n        tags_response.json.return_value = {\"models\": [{\"name\": \"deepseek-coder:6.7b\"}]}\n        tags_response.raise_for_status = MagicMock()\n        with (\n            patch(\"dockerpulse.cli.main._config\", return_value=cfg),\n            patch(\"shutil.which\", return_value=\"/usr/local/bin/trivy\"),",
+        "detail": "tests.unit.test_cli",
+        "documentation": {}
+    },
+    {
+        "label": "runner",
+        "kind": 5,
+        "importPath": "tests.unit.test_cli",
+        "description": "tests.unit.test_cli",
+        "peekOfCode": "runner = typer.testing.CliRunner()\n@pytest.fixture(autouse=True)\ndef _reset_cached_config():\n    \"\"\"Clear the module-level cached config between tests.\"\"\"\n    import dockerpulse.cli.main as cli_mod\n    cli_mod._cfg = None\n    yield\n    cli_mod._cfg = None\n# ---------------------------------------------------------------------------\n# Helpers",
+        "detail": "tests.unit.test_cli",
+        "documentation": {}
+    },
+    {
+        "label": "TestMerge",
+        "kind": 6,
+        "importPath": "tests.unit.test_config",
+        "description": "tests.unit.test_config",
+        "peekOfCode": "class TestMerge:\n    def test_shallow_override(self) -> None:\n        base = {\"a\": 1, \"b\": 2}\n        assert _merge(base, {\"b\": 99}) == {\"a\": 1, \"b\": 99}\n    def test_nested_merge(self) -> None:\n        base = {\"defaults\": {\"model\": \"a\", \"severity\": None}}\n        override = {\"defaults\": {\"model\": \"b\"}}\n        result = _merge(base, override)\n        assert result[\"defaults\"][\"model\"] == \"b\"\n        assert result[\"defaults\"][\"severity\"] is None  # untouched",
+        "detail": "tests.unit.test_config",
+        "documentation": {}
+    },
+    {
+        "label": "TestLoadToml",
+        "kind": 6,
+        "importPath": "tests.unit.test_config",
+        "description": "tests.unit.test_config",
+        "peekOfCode": "class TestLoadToml:\n    def test_loads_valid_toml(self, tmp_path: Path) -> None:\n        f = tmp_path / \"cfg.toml\"\n        f.write_text('[defaults]\\nmodel = \"llama3.2:1b\"\\n', encoding=\"utf-8\")\n        data = _load_toml(f)\n        assert data[\"defaults\"][\"model\"] == \"llama3.2:1b\"\n    def test_returns_empty_dict_on_missing_file(self, tmp_path: Path) -> None:\n        assert _load_toml(tmp_path / \"missing.toml\") == {}\n    def test_returns_empty_dict_on_invalid_toml(self, tmp_path: Path) -> None:\n        f = tmp_path / \"bad.toml\"",
+        "detail": "tests.unit.test_config",
+        "documentation": {}
+    },
+    {
+        "label": "TestFindProjectConfig",
+        "kind": 6,
+        "importPath": "tests.unit.test_config",
+        "description": "tests.unit.test_config",
+        "peekOfCode": "class TestFindProjectConfig:\n    def test_finds_config_in_cwd(self, tmp_path: Path) -> None:\n        cfg = tmp_path / \".dockerpulse.toml\"\n        cfg.write_text(\"[defaults]\\n\", encoding=\"utf-8\")\n        with patch(\"dockerpulse.config.Path.cwd\", return_value=tmp_path):\n            found = _find_project_config()\n        assert found == cfg\n    def test_returns_none_when_not_found(self, tmp_path: Path) -> None:\n        with patch(\"dockerpulse.config.Path.cwd\", return_value=tmp_path):\n            assert _find_project_config() is None",
+        "detail": "tests.unit.test_config",
+        "documentation": {}
+    },
+    {
+        "label": "TestLoadConfigDefaults",
+        "kind": 6,
+        "importPath": "tests.unit.test_config",
+        "description": "tests.unit.test_config",
+        "peekOfCode": "class TestLoadConfigDefaults:\n    \"\"\"With no files and no env vars, built-in defaults are returned.\"\"\"\n    def _load_clean(self) -> DockerPulseConfig:\n        with (\n            patch(\"dockerpulse.config.USER_CONFIG_PATH\", Path(\"/nonexistent/config.toml\")),\n            patch(\"dockerpulse.config._find_project_config\", return_value=None),\n            patch.dict(os.environ, {}, clear=False),\n        ):\n            # Clear any DOCKERPULSE_* env vars that might be set in the test env\n            env_clean = {k: v for k, v in os.environ.items() if not k.startswith(\"DOCKERPULSE_\")}",
+        "detail": "tests.unit.test_config",
+        "documentation": {}
+    },
+    {
+        "label": "TestLoadConfigUserFile",
+        "kind": 6,
+        "importPath": "tests.unit.test_config",
+        "description": "tests.unit.test_config",
+        "peekOfCode": "class TestLoadConfigUserFile:\n    def test_user_config_overrides_defaults(self, tmp_path: Path) -> None:\n        cfg_file = tmp_path / \"config.toml\"\n        cfg_file.write_text('[defaults]\\nmodel = \"llama3.2:1b\"\\n', encoding=\"utf-8\")\n        with (\n            patch(\"dockerpulse.config.USER_CONFIG_PATH\", cfg_file),\n            patch(\"dockerpulse.config._find_project_config\", return_value=None),\n        ):\n            cfg = load_config()\n        assert cfg.model == \"llama3.2:1b\"",
+        "detail": "tests.unit.test_config",
+        "documentation": {}
+    },
+    {
+        "label": "TestLoadConfigProjectOverridesUser",
+        "kind": 6,
+        "importPath": "tests.unit.test_config",
+        "description": "tests.unit.test_config",
+        "peekOfCode": "class TestLoadConfigProjectOverridesUser:\n    def test_project_config_wins_over_user(self, tmp_path: Path) -> None:\n        user_file = tmp_path / \"user.toml\"\n        user_file.write_text('[defaults]\\nmodel = \"user-model\"\\n', encoding=\"utf-8\")\n        proj_file = tmp_path / \".dockerpulse.toml\"\n        proj_file.write_text('[defaults]\\nmodel = \"project-model\"\\n', encoding=\"utf-8\")\n        with (\n            patch(\"dockerpulse.config.USER_CONFIG_PATH\", user_file),\n            patch(\"dockerpulse.config._find_project_config\", return_value=proj_file),\n        ):",
+        "detail": "tests.unit.test_config",
+        "documentation": {}
+    },
+    {
+        "label": "TestLoadConfigEnvVars",
+        "kind": 6,
+        "importPath": "tests.unit.test_config",
+        "description": "tests.unit.test_config",
+        "peekOfCode": "class TestLoadConfigEnvVars:\n    def test_env_model_overrides_file(self, tmp_path: Path) -> None:\n        cfg_file = tmp_path / \"config.toml\"\n        cfg_file.write_text('[defaults]\\nmodel = \"file-model\"\\n', encoding=\"utf-8\")\n        with (\n            patch(\"dockerpulse.config.USER_CONFIG_PATH\", cfg_file),\n            patch(\"dockerpulse.config._find_project_config\", return_value=None),\n            patch.dict(os.environ, {\"DOCKERPULSE_MODEL\": \"env-model\"}),\n        ):\n            cfg = load_config()",
+        "detail": "tests.unit.test_config",
+        "documentation": {}
+    },
+    {
+        "label": "TestSampleConfig",
+        "kind": 6,
+        "importPath": "tests.unit.test_config",
+        "description": "tests.unit.test_config",
+        "peekOfCode": "class TestSampleConfig:\n    def test_returns_valid_toml_string(self) -> None:\n        text = sample_config()\n        assert \"[defaults]\" in text\n        assert \"[ollama]\" in text\n        assert \"[server]\" in text\n    def test_sample_is_parseable(self) -> None:\n        \"\"\"The sample config can be parsed once comments/blank lines are stripped.\"\"\"\n        try:\n            import tomllib",
+        "detail": "tests.unit.test_config",
+        "documentation": {}
+    },
+    {
+        "label": "TestRunScan",
+        "kind": 6,
+        "importPath": "tests.unit.test_core",
+        "description": "tests.unit.test_core",
+        "peekOfCode": "class TestRunScan:\n    \"\"\"run_scan delegates to the Scanner adapter.\"\"\"\n    def test_delegates_to_scanner_and_returns_result(self) -> None:\n        from dockerpulse.core.orchestrator import run_scan\n        expected = _scan(\"nginx:latest\", vuln_count=3)\n        mock_scanner = MagicMock()\n        mock_scanner.scan.return_value = expected\n        result = run_scan(mock_scanner, \"nginx:latest\")\n        mock_scanner.scan.assert_called_once_with(\"nginx:latest\")\n        assert result is expected",
+        "detail": "tests.unit.test_core",
+        "documentation": {}
+    },
+    {
+        "label": "TestRunHeal",
+        "kind": 6,
+        "importPath": "tests.unit.test_core",
+        "description": "tests.unit.test_core",
+        "peekOfCode": "class TestRunHeal:\n    \"\"\"run_heal generates a remediation plan via the LLM provider.\"\"\"\n    def test_returns_provider_response(self) -> None:\n        from dockerpulse.core.orchestrator import run_heal\n        provider = MagicMock()\n        provider.complete.return_value = \"Upgrade to python:3.12-slim.\"\n        with patch(\"dockerpulse.core.orchestrator.load_prompt\", return_value=\"sys\"):\n            result = run_heal(_scan(), provider)\n        assert result == \"Upgrade to python:3.12-slim.\"\n    def test_user_prompt_includes_image_and_cve(self) -> None:",
+        "detail": "tests.unit.test_core",
+        "documentation": {}
+    },
+    {
+        "label": "TestRunHealFiltering",
+        "kind": 6,
+        "importPath": "tests.unit.test_core",
+        "description": "tests.unit.test_core",
+        "peekOfCode": "class TestRunHealFiltering:\n    \"\"\"run_heal respects severity, fix_only, and output_format.\"\"\"\n    def test_severity_filter(self) -> None:\n        from dockerpulse.core.orchestrator import run_heal\n        provider = MagicMock()\n        provider.complete.return_value = \"plan\"\n        with patch(\"dockerpulse.core.orchestrator.load_prompt\", return_value=\"sys\"):\n            run_heal(_mixed_scan(), provider, severities=[\"critical\"])\n        user_arg = provider.complete.call_args[0][1]\n        assert \"CVE-CRIT-FIX\" in user_arg",
+        "detail": "tests.unit.test_core",
+        "documentation": {}
+    },
+    {
+        "label": "TestRunHealStream",
+        "kind": 6,
+        "importPath": "tests.unit.test_core",
+        "description": "tests.unit.test_core",
+        "peekOfCode": "class TestRunHealStream:\n    \"\"\"run_heal_stream yields remediation chunks from the LLM provider.\"\"\"\n    def test_yields_chunks(self) -> None:\n        from dockerpulse.core.orchestrator import run_heal_stream\n        provider = MagicMock()\n        provider.stream_complete.return_value = iter([\"Hello\", \" world\", \"!\"])\n        with patch(\"dockerpulse.core.orchestrator.load_prompt\", return_value=\"sys\"):\n            assert list(run_heal_stream(_scan(), provider)) == [\"Hello\", \" world\", \"!\"]\n    def test_no_vulns_yields_clean_message(self) -> None:\n        from dockerpulse.core.orchestrator import run_heal_stream",
+        "detail": "tests.unit.test_core",
+        "documentation": {}
+    },
+    {
+        "label": "TestFilterVulnerabilities",
+        "kind": 6,
+        "importPath": "tests.unit.test_core",
+        "description": "tests.unit.test_core",
+        "peekOfCode": "class TestFilterVulnerabilities:\n    \"\"\"filter_vulnerabilities applies severity and fix_only filters.\"\"\"\n    def test_no_filter_returns_all(self) -> None:\n        from dockerpulse.core.filter import filter_vulnerabilities\n        vulns = [_vuln(\"CVE-1\", \"high\"), _vuln(\"CVE-2\", \"critical\")]\n        assert filter_vulnerabilities(vulns) == vulns\n    def test_empty_input(self) -> None:\n        from dockerpulse.core.filter import filter_vulnerabilities\n        assert filter_vulnerabilities([]) == []\n    def test_single_severity(self) -> None:",
+        "detail": "tests.unit.test_core",
+        "documentation": {}
+    },
+    {
+        "label": "TestFactory",
+        "kind": 6,
+        "importPath": "tests.unit.test_core",
+        "description": "tests.unit.test_core",
+        "peekOfCode": "class TestFactory:\n    \"\"\"create_scanner and create_provider return the right adapters.\"\"\"\n    def test_create_scanner_default_is_trivy(self) -> None:\n        from dockerpulse.adapters.trivy import TrivyScanner\n        from dockerpulse.core.factory import create_scanner\n        assert isinstance(create_scanner(), TrivyScanner)\n    def test_create_scanner_with_file(self) -> None:\n        from dockerpulse.adapters.trivy import JsonFileScanner\n        from dockerpulse.core.factory import create_scanner\n        assert isinstance(create_scanner(\"/tmp/trivy.json\"), JsonFileScanner)",
+        "detail": "tests.unit.test_core",
+        "documentation": {}
+    },
+    {
+        "label": "TestScanImage",
+        "kind": 6,
+        "importPath": "tests.unit.test_mcp_server",
+        "description": "tests.unit.test_mcp_server",
+        "peekOfCode": "class TestScanImage:\n    \"\"\"scan_image delegates to run_scan and returns a dict.\"\"\"\n    def test_returns_scan_result_dict(self) -> None:\n        from dockerpulse.mcp.server import scan_image\n        expected = _empty_scan()\n        with (\n            patch(\"dockerpulse.core.factory.TrivyScanner\"),\n            patch(\"dockerpulse.core.orchestrator.run_scan\", return_value=expected),\n        ):\n            result = scan_image(\"nginx:latest\")",
+        "detail": "tests.unit.test_mcp_server",
+        "documentation": {}
+    },
+    {
+        "label": "TestHealImage",
+        "kind": 6,
+        "importPath": "tests.unit.test_mcp_server",
+        "description": "tests.unit.test_mcp_server",
+        "peekOfCode": "class TestHealImage:\n    \"\"\"heal_image forwards parameters to run_heal.\"\"\"\n    def test_returns_heal_response(self) -> None:\n        from dockerpulse.mcp.server import heal_image\n        with (\n            patch(\"dockerpulse.config.load_config\", return_value=_mock_config()),\n            patch(\"dockerpulse.core.factory.TrivyScanner\"),\n            patch(\"dockerpulse.core.orchestrator.run_scan\", return_value=_empty_scan()),\n            patch(\"dockerpulse.core.factory.OllamaProvider\"),\n            patch(\"dockerpulse.core.orchestrator.run_heal\", return_value=\"Upgrade base image.\"),",
+        "detail": "tests.unit.test_mcp_server",
+        "documentation": {}
+    },
+    {
+        "label": "TestGetImageHistory",
+        "kind": 6,
+        "importPath": "tests.unit.test_mcp_server",
+        "description": "tests.unit.test_mcp_server",
+        "peekOfCode": "class TestGetImageHistory:\n    \"\"\"get_image_history delegates to DockerHistoryAdapter.\"\"\"\n    def test_returns_history_output(self) -> None:\n        from dockerpulse.mcp.server import get_image_history\n        mock_adapter = MagicMock()\n        mock_adapter.get_history.return_value = \"IMAGE LAYER HISTORY\"\n        with patch(\n            \"dockerpulse.adapters.docker.DockerHistoryAdapter\",\n            return_value=mock_adapter,\n        ):",
+        "detail": "tests.unit.test_mcp_server",
+        "documentation": {}
+    },
+    {
+        "label": "TestInit",
+        "kind": 6,
+        "importPath": "tests.unit.test_ollama",
+        "description": "tests.unit.test_ollama",
+        "peekOfCode": "class TestInit:\n    \"\"\"OllamaProvider is configured via constructor args and env vars.\"\"\"\n    def test_default_model(self) -> None:\n        assert _provider().model == \"deepseek-coder:6.7b\"\n    def test_custom_model(self) -> None:\n        assert _provider(model=\"llama3:latest\").model == \"llama3:latest\"\n    def test_default_base_url(self) -> None:\n        with patch(\"dockerpulse.adapters.ollama.OpenAI\") as mock_openai:\n            OllamaProvider()\n        assert \"localhost:11434\" in mock_openai.call_args[1].get(\"base_url\", \"\")",
+        "detail": "tests.unit.test_ollama",
+        "documentation": {}
+    },
+    {
+        "label": "TestComplete",
+        "kind": 6,
+        "importPath": "tests.unit.test_ollama",
+        "description": "tests.unit.test_ollama",
+        "peekOfCode": "class TestComplete:\n    \"\"\"complete() makes a blocking chat completion call.\"\"\"\n    def test_returns_content(self) -> None:\n        client = MagicMock()\n        client.chat.completions.create.return_value = _completion(\"Upgrade base image.\")\n        assert _provider(client, model=\"m\").complete(\"sys\", \"usr\") == \"Upgrade base image.\"\n    def test_sends_system_and_user_messages(self) -> None:\n        client = MagicMock()\n        client.chat.completions.create.return_value = _completion(\"ok\")\n        _provider(client, model=\"m\").complete(\"MY_SYS\", \"MY_USR\")",
+        "detail": "tests.unit.test_ollama",
+        "documentation": {}
+    },
+    {
+        "label": "TestStreamComplete",
+        "kind": 6,
+        "importPath": "tests.unit.test_ollama",
+        "description": "tests.unit.test_ollama",
+        "peekOfCode": "class TestStreamComplete:\n    \"\"\"stream_complete() yields non-empty delta tokens.\"\"\"\n    def test_yields_tokens(self) -> None:\n        client = MagicMock()\n        client.chat.completions.create.return_value = iter([_chunk(\"Hello\"), _chunk(\" world\")])\n        result = list(_provider(client, model=\"m\").stream_complete(\"sys\", \"usr\"))\n        assert result == [\"Hello\", \" world\"]\n    def test_skips_none_deltas(self) -> None:\n        client = MagicMock()\n        client.chat.completions.create.return_value = iter(",
+        "detail": "tests.unit.test_ollama",
+        "documentation": {}
+    },
+    {
+        "label": "TestErrors",
+        "kind": 6,
+        "importPath": "tests.unit.test_ollama",
+        "description": "tests.unit.test_ollama",
+        "peekOfCode": "class TestErrors:\n    \"\"\"OpenAI SDK errors are wrapped as RuntimeError with actionable messages.\"\"\"\n    def test_connection_error_in_complete(self) -> None:\n        client = MagicMock()\n        client.chat.completions.create.side_effect = openai.APIConnectionError(request=MagicMock())\n        with pytest.raises(RuntimeError, match=\"ollama serve\"):\n            _provider(client).complete(\"sys\", \"usr\")\n    def test_not_found_error_in_complete(self) -> None:\n        client = MagicMock()\n        client.chat.completions.create.side_effect = openai.NotFoundError(",
+        "detail": "tests.unit.test_ollama",
+        "documentation": {}
+    },
+    {
+        "label": "TestProviderName",
+        "kind": 6,
+        "importPath": "tests.unit.test_openai_compatible",
+        "description": "tests.unit.test_openai_compatible",
+        "peekOfCode": "class TestProviderName:\n    def test_groq(self) -> None:\n        assert _provider_name(\"https://api.groq.com/openai/v1\") == \"Groq\"\n    def test_cerebras(self) -> None:\n        assert _provider_name(\"https://api.cerebras.ai/v1\") == \"Cerebras\"\n    def test_openrouter(self) -> None:\n        assert _provider_name(\"https://openrouter.ai/api/v1\") == \"OpenRouter\"\n    def test_openai(self) -> None:\n        assert _provider_name(\"https://api.openai.com/v1\") == \"OpenAI\"\n    def test_unknown_falls_back_to_hostname(self) -> None:",
+        "detail": "tests.unit.test_openai_compatible",
+        "documentation": {}
+    },
+    {
+        "label": "TestComplete",
+        "kind": 6,
+        "importPath": "tests.unit.test_openai_compatible",
+        "description": "tests.unit.test_openai_compatible",
+        "peekOfCode": "class TestComplete:\n    def test_returns_content(self) -> None:\n        provider = _provider()\n        provider._client.chat.completions.create.return_value = _completion(\"fix: upgrade base\")\n        result = provider.complete(\"system\", \"user\")\n        assert result == \"fix: upgrade base\"\n    def test_passes_model_and_messages(self) -> None:\n        provider = _provider(model=\"llama-3.3-70b-versatile\")\n        provider._client.chat.completions.create.return_value = _completion(\"ok\")\n        provider.complete(\"sys\", \"usr\")",
+        "detail": "tests.unit.test_openai_compatible",
+        "documentation": {}
+    },
+    {
+        "label": "TestStreamComplete",
+        "kind": 6,
+        "importPath": "tests.unit.test_openai_compatible",
+        "description": "tests.unit.test_openai_compatible",
+        "peekOfCode": "class TestStreamComplete:\n    def test_yields_chunks(self) -> None:\n        provider = _provider()\n        provider._client.chat.completions.create.return_value = [\n            _chunk(\"fix\"),\n            _chunk(\" now\"),\n            _chunk(None),\n        ]\n        result = list(provider.stream_complete(\"sys\", \"usr\"))\n        assert result == [\"fix\", \" now\"]",
+        "detail": "tests.unit.test_openai_compatible",
+        "documentation": {}
+    },
+    {
+        "label": "TestErrorWrapping",
+        "kind": 6,
+        "importPath": "tests.unit.test_openai_compatible",
+        "description": "tests.unit.test_openai_compatible",
+        "peekOfCode": "class TestErrorWrapping:\n    def test_connection_error(self) -> None:\n        provider = _provider()\n        provider._client.chat.completions.create.side_effect = openai.APIConnectionError(\n            request=MagicMock()\n        )\n        with pytest.raises(RuntimeError, match=\"Cannot reach\"):\n            provider.complete(\"s\", \"u\")\n    def test_auth_error(self) -> None:\n        provider = _provider()",
+        "detail": "tests.unit.test_openai_compatible",
+        "documentation": {}
+    },
+    {
+        "label": "TestFactory",
+        "kind": 6,
+        "importPath": "tests.unit.test_openai_compatible",
+        "description": "tests.unit.test_openai_compatible",
+        "peekOfCode": "class TestFactory:\n    def test_factory_returns_openai_when_api_key_set(self) -> None:\n        from dockerpulse.core.factory import create_provider\n        with patch(\"dockerpulse.adapters.openai.OpenAI\"):\n            provider = create_provider(\n                model=\"llama-3.3-70b-versatile\",\n                api_key=\"gsk_test\",\n                provider_base_url=\"https://api.groq.com/openai/v1\",\n            )\n        assert isinstance(provider, OpenAICompatibleProvider)",
+        "detail": "tests.unit.test_openai_compatible",
+        "documentation": {}
+    },
+    {
+        "label": "TestPrompts",
+        "kind": 6,
+        "importPath": "tests.unit.test_prompts",
+        "description": "tests.unit.test_prompts",
+        "peekOfCode": "class TestPrompts:\n    \"\"\"load_prompt loads, caches, and validates prompt files.\"\"\"\n    def test_loads_builtin_heal_system_prompt(self) -> None:\n        from dockerpulse.utils.prompts import load_prompt\n        content = load_prompt(\"heal_system\")\n        assert isinstance(content, str)\n        assert len(content) > 0\n        assert any(\n            kw in content.lower() for kw in [\"security\", \"vulnerability\", \"cve\", \"container\"]\n        )",
+        "detail": "tests.unit.test_prompts",
+        "documentation": {}
+    }
+]
