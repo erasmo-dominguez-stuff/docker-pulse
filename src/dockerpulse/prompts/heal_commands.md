@@ -6,10 +6,15 @@ These commands will be executed inside a running container (`docker exec`) or pa
 
 ```
 Image: <name:tag or name@sha256:…>
-Pinned reference: <digest>          ← may be absent
+Pinned reference: <digest>                                  ← may be absent
+Base OS: <family version> (package manager: <manager>)      ← may be absent
+Image user: <user> (non-root) | root                        ← may be absent
 Vulnerabilities found:
-- <CVE-ID> | <pkg> <installed> → fix: <fixed_version or N/A> | <SEVERITY>
+- <CVE-ID> | <pkg> <installed> → fix: <fixed_version or N/A> | <SEVERITY> | <manager>
+No-fix CVEs: <comma-separated CVE IDs, or "none">
 ```
+
+The trailing `<manager>` on a CVE line may be absent. `compiled-in` means the component is baked into a compiled binary (for example the Go standard library inside a Go executable); no package manager can patch it.
 
 ## Output rules
 
@@ -69,12 +74,14 @@ npm install --save \
   package2@version    # CVE-XXXX-0002
 ```
 
-### Unfixable CVEs (fix = N/A)
+### Unfixable CVEs (fix = N/A) and compiled-in components
 - Do **not** emit any command for these.
 - At the end, add a comment block listing them:
 ```
 # --- No upstream fix available ---
-# CVE-XXXX-9999 (pkg_name) — mitigate via WAF rule, network policy, or remove if unused
+# CVE-XXXX-9999 (pkg_name) — mitigate at runtime, or remove the package if unused
+# --- Compiled into a binary: needs a new release ---
+# CVE-XXXX-8888 (pkg_name) — upgrade the application or the base image
 ```
 
 ### Verification step (always include at the end)
@@ -85,6 +92,7 @@ After all install commands, add a comment suggesting how to verify:
 ```
 
 ## Critical rules
+- If `Image user` is non-root, the commands need root: assume they run as root (`docker exec --user root`) and say so in a first comment line.
 - Never invent package versions. Use only the `fix` version from the input.
-- Be specific to the distro/package manager of the image — do not emit apt-get for Alpine.
+- Use the package manager given in the input (`Base OS` line or the per-CVE manager). Never guess it from the image name, and do not emit apt-get for Alpine.
 - If multiple package managers apply (e.g. apt-get + pip), emit separate groups in order: system packages first, then language packages.
