@@ -27,6 +27,9 @@ _DEFAULTS: dict = {
         "fix_only": False,
         "output": "plan",
         "vuln_cap": 10,
+        # Low temperature keeps remediation output (versions, package pins,
+        # Dockerfile directives) as deterministic as the model allows.
+        "temperature": 0.1,
     },
     "ollama": {
         "base_url": "http://localhost:11434/v1",
@@ -111,6 +114,7 @@ class DockerPulseConfig:
     # If provider_api_key is set, Ollama is bypassed entirely.
     provider_base_url: str | None
     provider_api_key: str | None
+    temperature: float = _DEFAULTS["defaults"]["temperature"]
     # Which files were actually loaded (for doctor display)
     loaded_files: list[Path] = field(default_factory=list)
 
@@ -144,6 +148,7 @@ def load_config() -> DockerPulseConfig:
     env_base_url = os.getenv("OLLAMA_BASE_URL") or os.getenv("DOCKERPULSE_OLLAMA_URL")
     env_port = os.getenv("DOCKERPULSE_PORT")
     env_vuln_cap = os.getenv("DOCKERPULSE_VULN_CAP")
+    env_temperature = os.getenv("DOCKERPULSE_TEMPERATURE")
     env_api_key = os.getenv("DOCKERPULSE_API_KEY")
     env_provider_url = os.getenv("DOCKERPULSE_PROVIDER_URL")
 
@@ -166,6 +171,9 @@ def load_config() -> DockerPulseConfig:
         vuln_cap=int(env_vuln_cap)
         if env_vuln_cap
         else int(defaults.get("vuln_cap", _DEFAULTS["defaults"]["vuln_cap"])),
+        temperature=float(env_temperature)
+        if env_temperature
+        else float(defaults.get("temperature", _DEFAULTS["defaults"]["temperature"])),
         provider_api_key=env_api_key or provider.get("api_key") or None,
         provider_base_url=env_provider_url or provider.get("base_url") or None,
         loaded_files=loaded_files,
@@ -187,6 +195,7 @@ model    = "qwen2.5-coder:3b"   # model name (Ollama) or model ID (Groq/Cerebras
 severity = "critical,high"       # comma-separated: critical,high,medium,low
 fix_only = false                  # only show/heal vulns with a known fix
 vuln_cap = 10                     # max vulnerabilities sent to the LLM per heal request
+temperature = 0.1                 # sampling temperature; low = more deterministic remediation
 
 # ── Local Ollama (default, no API key needed) ─────────────────────────────
 [ollama]

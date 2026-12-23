@@ -41,6 +41,7 @@ def heal_image(
         api_key=cfg.provider_api_key,
         provider_base_url=cfg.provider_base_url,
         ollama_base_url=cfg.ollama_base_url,
+        temperature=cfg.temperature,
     )
 
     severities = [s.strip().lower() for s in severity.split(",")] if severity else None

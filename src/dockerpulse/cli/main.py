@@ -2,12 +2,17 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import httpx
 import typer
 from rich import box
 from rich.console import Console
+from rich.markup import escape
 from rich.table import Table
+
+if TYPE_CHECKING:
+    from dockerpulse.models import ScanResult
 
 app = typer.Typer(
     help="DockerPulse: AI-powered Container SRE",
@@ -201,6 +206,78 @@ def scan(
         console.print(f"\n[bold]Total:[/] {len(all_vulns)} vulnerabilities in [cyan]{image}[/]\n")
 
 
+def _id_list(vulns: list, limit: int = 10) -> str:
+    """Compact ``CVE (package)`` list for the verification report."""
+    shown = ", ".join(f"{v.id} ({v.package})" for v in vulns[:limit])
+    extra = len(vulns) - limit
+    return f"{shown} … and {extra} more" if extra > 0 else shown
+
+
+def _verify_patched_image(
+    text: str,
+    original: "ScanResult",
+    severities: list[str] | None,
+    fix_only: bool,
+    vuln_cap: int,
+) -> None:
+    """Build the generated Dockerfile, re-scan the result and print what changed."""
+    from dockerpulse.adapters.docker import DockerImageBuilder
+    from dockerpulse.core.factory import create_scanner
+    from dockerpulse.core.verify import extract_dockerfile, run_verify
+
+    dockerfile = extract_dockerfile(text)
+    if dockerfile is None:
+        console.print(
+            "\n[bold red]❌ No Dockerfile found in the model output — nothing to verify.[/]"
+        )
+        raise typer.Exit(1)
+
+    with console.status("[bold cyan]Building the patched image and re-scanning it...[/]"):
+        report = run_verify(
+            dockerfile,
+            original,
+            create_scanner(),
+            DockerImageBuilder(),
+            severities=severities,
+            fix_only=fix_only,
+            vuln_cap=vuln_cap,
+        )
+
+    console.print("\n[bold]Verification[/] (same filters as the heal above)")
+    if report.base_image_error:
+        console.print(f"[bold red]❌ {escape(report.base_image_error)}[/]")
+        raise typer.Exit(1)
+    if report.build_error:
+        console.print(
+            "[bold red]❌ The generated Dockerfile does not build:[/]\n"
+            f"{escape(report.build_error)}"
+        )
+        raise typer.Exit(1)
+    if report.scan_error:
+        console.print(
+            f"[bold red]❌ The patched image built, but re-scanning it failed:[/] "
+            f"{escape(report.scan_error)}"
+        )
+        raise typer.Exit(1)
+
+    console.print(f"[bold green]✅ Fixed:[/]     {len(report.fixed)}")
+    if report.fixed:
+        console.print(f"[dim]   {escape(_id_list(report.fixed))}[/]")
+    note = (
+        f" [dim]({report.not_sent} not sent to the LLM — raise vuln_cap)[/]"
+        if report.not_sent
+        else ""
+    )
+    console.print(f"[bold yellow]⚠  Remaining:[/] {len(report.remaining)}{note}")
+    if report.remaining:
+        console.print(f"[dim]   {escape(_id_list(report.remaining))}[/]")
+    if report.introduced:
+        console.print(f"[bold red]❌ New:[/]       {len(report.introduced)}")
+        console.print(f"[dim]   {escape(_id_list(report.introduced))}[/]")
+    else:
+        console.print("[bold green]✅ New:[/]       0")
+
+
 @app.command()
 def heal(
     image: str = typer.Argument(..., help="Docker image to scan and remediate"),
@@ -234,11 +311,21 @@ def heal(
         "--save",
         help="Save the generated output to this file path.",
     ),
+    verify: bool = typer.Option(
+        False,
+        "--verify",
+        help=(
+            "Build the generated Dockerfile, re-scan the result and report which CVEs "
+            "disappeared. Requires --output dockerfile and Docker. The generated RUN "
+            "steps are executed in a local build."
+        ),
+    ),
 ):
     """Scan an image and stream an AI-powered remediation plan via Ollama.
 
     Use --output dockerfile to get a patched Dockerfile, or --output commands
     to get shell commands you can run inside the container.
+    With --verify the Dockerfile is built and re-scanned to prove what it fixed.
     This command does NOT modify your image.
     """
     cfg = _config()
@@ -252,7 +339,7 @@ def heal(
         output = cfg.output
     vuln_cap = cfg.vuln_cap
 
-    if not trivy_json_file:
+    if verify or not trivy_json_file:
         _check_trivy()
     if cfg.provider_api_key is None:
         _check_ollama(model)
@@ -265,6 +352,12 @@ def heal(
 
     if output not in ("plan", "dockerfile", "commands"):
         console.print("[bold red]Error:[/] --output must be one of: plan, dockerfile, commands")
+        raise typer.Exit(1)
+    if verify and output != "dockerfile":
+        console.print("[bold red]Error:[/] --verify requires --output dockerfile")
+        raise typer.Exit(1)
+    if verify and not shutil.which("docker"):
+        console.print("[bold red]Error:[/] --verify needs Docker to build the patched image")
         raise typer.Exit(1)
 
     scanner = create_scanner(trivy_json_file)
@@ -330,6 +423,7 @@ def heal(
         api_key=cfg.provider_api_key,
         provider_base_url=cfg.provider_base_url,
         ollama_base_url=cfg.ollama_base_url,
+        temperature=cfg.temperature,
     )
     collected: list[str] = []
     try:
@@ -342,7 +436,7 @@ def heal(
             vuln_cap=vuln_cap,
         ):
             print(chunk, end="", flush=True)
-            if save:
+            if save or verify:
                 collected.append(chunk)
         print()  # final newline
     except RuntimeError as e:
@@ -356,6 +450,9 @@ def heal(
     if save:
         Path(save).write_text("".join(collected), encoding="utf-8")
         console.print(f"\n[bold green]✅ Saved to[/] [cyan]{save}[/]")
+
+    if verify:
+        _verify_patched_image("".join(collected), result, severities, fix_only, vuln_cap)
 
 
 @app.command()
@@ -384,6 +481,7 @@ def doctor():
     console.print(f"  fix_only = [cyan]{cfg.fix_only}[/]")
     console.print(f"  output   = [cyan]{cfg.output}[/]")
     console.print(f"  vuln_cap = [cyan]{cfg.vuln_cap}[/]")
+    console.print(f"  temp     = [cyan]{cfg.temperature}[/]")
     console.print(f"  port     = [cyan]{cfg.server_port}[/]")
     console.print()
 

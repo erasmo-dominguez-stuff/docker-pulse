@@ -65,6 +65,7 @@ dockerpulse heal <image> [OPTIONS]
 | `--model MODEL` | `-m` | Override the LLM model (any Ollama or remote model) |
 | `--trivy-json FILE` | | Use a pre-generated Trivy JSON |
 | `--save FILE` | | Write the generated output to a file |
+| `--verify` | | Build the generated Dockerfile, re-scan it and report which CVEs it removed. Needs `--output dockerfile` and Docker |
 
 ### Examples
 
@@ -79,6 +80,9 @@ dockerpulse heal python:3.8-slim \
   --output dockerfile \
   --save Dockerfile.hardened
 
+# Prove the Dockerfile works: build it, re-scan, report fixed / remaining / new CVEs
+dockerpulse heal python:3.8-slim --output dockerfile --fix-only --verify
+
 # Shell commands for automation
 dockerpulse heal python:3.8-slim --output commands --fix-only
 
@@ -90,9 +94,19 @@ dockerpulse heal nginx:latest --model llama3:8b
 
 | `--output` | Generated content |
 |---|---|
-| `plan` (default) | Prose remediation plan with prioritisation and reasoning |
+| `plan` (default) | Remediation plan. Sections 1–2 (risk summary and CVE table with package manager and action) are computed from the scan; the model writes sections 3–6 (base image, Dockerfile changes, hardening, residual risk) |
 | `dockerfile` | Hardened Dockerfile: digest-pinned `FROM`, version-pinned packages, `USER nobody` |
 | `commands` | Shell `apt-get install` / `apk add` commands ready to copy-paste |
+
+### Verifying the Dockerfile (`--verify`)
+
+`--verify` closes the loop in a single pass: it builds the generated Dockerfile from an empty context, re-scans the resulting image with the same `--severity` / `--fix-only` filters, deletes the temporary image, and prints:
+
+- **Fixed** — CVEs present before and gone after.
+- **Remaining** — CVEs still present. The report says how many of them were never sent to the LLM because of `vuln_cap`.
+- **New** — CVEs that appear only in the patched image.
+
+The build executes the `RUN` steps the model wrote, so only use it on images and models you trust. If the Dockerfile does not build, the build error is shown and the command exits with code 1. There are no retries: the model is not asked to fix its own Dockerfile.
 
 ---
 

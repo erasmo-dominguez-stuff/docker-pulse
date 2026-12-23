@@ -18,14 +18,23 @@ def parse_trivy_json(raw_json: str, target: str) -> ScanResult:
 
     # Extract content-addressable digest from Trivy metadata when available.
     # RepoDigests entries look like: "python@sha256:abc123..."
+    metadata = data.get("Metadata") or {}
     digest: str | None = None
-    repo_digests = data.get("Metadata", {}).get("RepoDigests", [])
+    repo_digests = metadata.get("RepoDigests") or []
     if repo_digests:
         digest = repo_digests[0]
+
+    # Base OS as detected by Trivy, e.g. {"Family": "alpine", "Name": "3.22.1"}
+    os_meta = metadata.get("OS") or {}
+
+    # USER from the image config. Trivy omits empty values, so absent means "unknown".
+    image_config = (metadata.get("ImageConfig") or {}).get("config") or {}
+    image_user = image_config.get("User")
 
     vulns: list[Vulnerability] = []
 
     for result in data.get("Results", []):
+        pkg_type = result.get("Type")
         for v in result.get("Vulnerabilities") or []:
             vulns.append(
                 Vulnerability(
@@ -35,10 +44,19 @@ def parse_trivy_json(raw_json: str, target: str) -> ScanResult:
                     fixed_in=v.get("FixedVersion"),
                     severity=v["Severity"].lower(),
                     description=v.get("Description", ""),
+                    pkg_type=pkg_type,
                 )
             )
 
-    return ScanResult(target=target, scanner="trivy", vulnerabilities=vulns, digest=digest)
+    return ScanResult(
+        target=target,
+        scanner="trivy",
+        vulnerabilities=vulns,
+        digest=digest,
+        os_family=os_meta.get("Family"),
+        os_name=os_meta.get("Name"),
+        image_user=image_user,
+    )
 
 
 # ── TrivyScanner helpers ─────────────────────────────────────────────────────
@@ -108,7 +126,26 @@ class TrivyScanner(Scanner):
         result = parse_trivy_json(raw_json, image)
         if result.digest is None:
             result = result.model_copy(update={"digest": self._get_digest(image)})
+        if result.image_user is None:
+            result = result.model_copy(update={"image_user": self._get_user(image)})
         return result
+
+    @staticmethod
+    def _get_user(image: str) -> str | None:
+        """Return the USER configured in *image* from the local Docker daemon.
+
+        ``""`` means the image runs as root; ``None`` means it could not be determined.
+        """
+        if not shutil.which("docker"):
+            return None
+        proc = subprocess.run(
+            ["docker", "inspect", image, "--format", "{{.Config.User}}"],
+            capture_output=True,
+            text=True,
+        )
+        if proc.returncode != 0:
+            return None
+        return proc.stdout.strip()
 
     @staticmethod
     def _get_digest(image: str) -> str | None:

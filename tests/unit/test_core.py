@@ -91,7 +91,9 @@ class TestRunHeal:
         with patch("dockerpulse.core.orchestrator.load_prompt", return_value="sys"):
             result = run_heal(_scan(), provider)
 
-        assert result == "Upgrade to python:3.12-slim."
+        # Sections 1-2 come from the scan; the model's answer follows them.
+        assert result.startswith("## 1 · Risk Summary")
+        assert result.endswith("Upgrade to python:3.12-slim.")
 
     def test_user_prompt_includes_image_and_cve(self) -> None:
         from dockerpulse.core.orchestrator import run_heal
@@ -262,7 +264,11 @@ class TestRunHealStream:
         provider.stream_complete.return_value = iter(["Hello", " world", "!"])
 
         with patch("dockerpulse.core.orchestrator.load_prompt", return_value="sys"):
-            assert list(run_heal_stream(_scan(), provider)) == ["Hello", " world", "!"]
+            chunks = list(run_heal_stream(_scan(), provider))
+
+        # The plan opens with the scan-derived sections, then the model's tokens.
+        assert chunks[0].startswith("## 1 · Risk Summary")
+        assert chunks[1:] == ["Hello", " world", "!"]
 
     def test_no_vulns_yields_clean_message(self) -> None:
         from dockerpulse.core.orchestrator import run_heal_stream
@@ -373,4 +379,4 @@ class TestFactory:
 
             create_provider("llama3:latest")
 
-        mock_cls.assert_called_once_with(model="llama3:latest", base_url=None)
+        mock_cls.assert_called_once_with(model="llama3:latest", base_url=None, temperature=None)

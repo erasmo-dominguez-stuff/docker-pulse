@@ -24,6 +24,7 @@ model    = "deepseek-coder:6.7b"      # model name (Ollama local or remote)
 severity = "critical,high"            # filter: critical, high, medium, low (comma-separated)
 fix_only = false                      # only include CVEs that have a known fix
 vuln_cap = 10                         # max CVEs sent to the LLM per request
+temperature = 0.1                     # sampling temperature (lower = more deterministic)
 
 [ollama]
 base_url = "http://localhost:11434/v1"
@@ -59,6 +60,7 @@ Environment variables override both TOML files. Useful for CI/CD or Docker deplo
 | `DOCKERPULSE_SEVERITY` | all | Comma-separated severity filter |
 | `DOCKERPULSE_FIX_ONLY` | `false` | Only include CVEs that have a known fix |
 | `DOCKERPULSE_VULN_CAP` | `10` | Max CVEs sent to the LLM per request |
+| `DOCKERPULSE_TEMPERATURE` | `0.1` | Sampling temperature sent with every LLM request |
 | `OLLAMA_BASE_URL` | `http://localhost:11434/v1` | Ollama endpoint |
 | `DOCKERPULSE_API_KEY` | — | External provider API key |
 | `DOCKERPULSE_PROVIDER_URL` | — | External provider base URL |
@@ -77,6 +79,7 @@ Environment variables override both TOML files. Useful for CI/CD or Docker deplo
 | `severity` | string | `""` (all) | Comma-separated severity levels to include |
 | `fix_only` | bool | `false` | Exclude CVEs with no fix available |
 | `vuln_cap` | int | `10` | Maximum CVEs forwarded to the LLM — prevents token overflow |
+| `temperature` | float | `0.1` | Sampling temperature sent to the provider. Low values keep version pins and Dockerfile directives stable between runs. Some cloud models reject a non-default value; if the provider returns a 400, use a different model |
 
 ### `[ollama]`
 
