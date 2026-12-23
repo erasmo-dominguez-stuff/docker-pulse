@@ -49,11 +49,17 @@ class OpenAICompatibleProvider(AIProvider):
         model: str,
         base_url: str,
         api_key: str,
+        temperature: float | None = None,
     ) -> None:
         self._base_url = base_url
         self._name = _provider_name(base_url)
         self._client = OpenAI(api_key=api_key, base_url=base_url)
         self.model = model
+        self.temperature = temperature
+
+    def _sampling(self) -> dict[str, float]:
+        """Sampling kwargs for the request; empty when temperature is unset."""
+        return {} if self.temperature is None else {"temperature": self.temperature}
 
     def _wrap(self, exc: Exception) -> RuntimeError:
         if isinstance(exc, openai.APIConnectionError):
@@ -94,6 +100,7 @@ class OpenAICompatibleProvider(AIProvider):
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": user_prompt},
                 ],
+                **self._sampling(),
             )
             _log.debug(
                 "complete: %s done in %.1fs",
@@ -125,6 +132,7 @@ class OpenAICompatibleProvider(AIProvider):
                     {"role": "user", "content": user_prompt},
                 ],
                 stream=True,
+                **self._sampling(),
             )
             for chunk in stream:
                 delta = chunk.choices[0].delta.content

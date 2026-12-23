@@ -1,0 +1,18 @@
+# Ollama Modelfile for DockerPulse.
+#
+# Wraps the default model with a larger context window. Ollama's OpenAI-compatible
+# endpoint (the one DockerPulse uses) cannot set num_ctx per request, and the
+# server default can truncate long Trivy reports before they reach the model.
+#
+# DockerPulse already sends its own system prompt and temperature on every request,
+# so neither is set here.
+#
+# Build and use:
+#   ollama create dockerpulse-coder -f examples/ollama/Modelfile
+#   DOCKERPULSE_MODEL=dockerpulse-coder dockerpulse heal python:3.8-slim
+#
+# A larger num_ctx increases memory use; lower it if Ollama reports OOM.
+
+FROM deepseek-coder:6.7b
+
+PARAMETER num_ctx 8192

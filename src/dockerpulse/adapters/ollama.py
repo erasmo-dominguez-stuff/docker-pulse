@@ -16,10 +16,16 @@ class OllamaProvider(AIProvider):
         self,
         model: str = "deepseek-coder:6.7b",
         base_url: str | None = None,
+        temperature: float | None = None,
     ) -> None:
         self._base_url = base_url or os.getenv("OLLAMA_BASE_URL", "http://localhost:11434/v1")
         self._client = OpenAI(api_key="ollama", base_url=self._base_url)
         self.model = model
+        self.temperature = temperature
+
+    def _sampling(self) -> dict[str, float]:
+        """Sampling kwargs for the request; empty when temperature is unset."""
+        return {} if self.temperature is None else {"temperature": self.temperature}
 
     def _host(self) -> str:
         return self._base_url.rstrip("/").removesuffix("/v1")
@@ -62,6 +68,7 @@ class OllamaProvider(AIProvider):
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": user_prompt},
                 ],
+                **self._sampling(),
             )
             _log.debug("complete: done in %.1fs", time.monotonic() - t0)
             return response.choices[0].message.content
@@ -83,6 +90,7 @@ class OllamaProvider(AIProvider):
                     {"role": "user", "content": user_prompt},
                 ],
                 stream=True,
+                **self._sampling(),
             )
             for chunk in stream:
                 delta = chunk.choices[0].delta.content

@@ -23,11 +23,14 @@ def create_provider(
     api_key: str | None = None,
     provider_base_url: str | None = None,
     ollama_base_url: str | None = None,
+    temperature: float | None = None,
 ) -> AIProvider:
     """Return an AIProvider.
 
     - If *api_key* is set → ``OpenAICompatibleProvider`` (Groq, Cerebras, etc.)
     - Otherwise          → ``OllamaProvider`` (local, no key needed)
+
+    *temperature* is forwarded to the provider; ``None`` leaves the server default.
     """
     if api_key:
         from dockerpulse.adapters.openai import OpenAICompatibleProvider
@@ -41,5 +44,6 @@ def create_provider(
             model=model,
             base_url=provider_base_url,
             api_key=api_key,
+            temperature=temperature,
         )
-    return OllamaProvider(model=model, base_url=ollama_base_url)
+    return OllamaProvider(model=model, base_url=ollama_base_url, temperature=temperature)

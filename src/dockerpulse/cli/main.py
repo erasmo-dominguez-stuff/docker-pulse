@@ -330,6 +330,7 @@ def heal(
         api_key=cfg.provider_api_key,
         provider_base_url=cfg.provider_base_url,
         ollama_base_url=cfg.ollama_base_url,
+        temperature=cfg.temperature,
     )
     collected: list[str] = []
     try:
@@ -384,6 +385,7 @@ def doctor():
     console.print(f"  fix_only = [cyan]{cfg.fix_only}[/]")
     console.print(f"  output   = [cyan]{cfg.output}[/]")
     console.print(f"  vuln_cap = [cyan]{cfg.vuln_cap}[/]")
+    console.print(f"  temp     = [cyan]{cfg.temperature}[/]")
     console.print(f"  port     = [cyan]{cfg.server_port}[/]")
     console.print()
 

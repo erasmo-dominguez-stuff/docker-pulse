@@ -373,4 +373,4 @@ class TestFactory:
 
             create_provider("llama3:latest")
 
-        mock_cls.assert_called_once_with(model="llama3:latest", base_url=None)
+        mock_cls.assert_called_once_with(model="llama3:latest", base_url=None, temperature=None)
